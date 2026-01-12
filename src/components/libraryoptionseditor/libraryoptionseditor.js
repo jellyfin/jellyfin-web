@@ -529,7 +529,7 @@ function adjustSortableListElement(elem, index, allElements) {
 }
 
 function showImageOptionsForType(type) {
-    import('../imageOptionsEditor/imageOptionsEditor').then(({default: ImageOptionsEditor}) => {
+    import('../imageOptionsEditor/imageOptionsEditor').then(({ default: ImageOptionsEditor }) => {
         let typeOptions = getTypeOptions(currentLibraryOptions, type);
         if (!typeOptions) {
             typeOptions = {
