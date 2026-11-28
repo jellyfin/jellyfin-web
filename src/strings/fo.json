@@ -1756,7 +1756,7 @@
     "HeaderEnabledFieldsHelp": "Frável upplýsingar til tess at læsa tilsvarandi teigarnar og harvið forða teimum í at verða broyttir.",
     "LabelChapterImageResolutionHelp": "Loysnið ið kapittulmyndir skulu framleiðast í. At broyta hetta hevur onga ávirkan á fyribilskapittulmyndir ið longu eru framleiddar.",
     "LabelDummyChapterDurationHelp": "Tíðarbil í sekundum í millum fyribilskapitlar. Áset 0 til tess at óvirkja framleiðslu av fyribilskapittulmyndum. At broyta hetta hevur onga ávirkan á fyribilskapittulmyndir ið longu eru framleiddar.",
-    "LabelKodiMetadataEnableExtraThumbsHelp": "Niðurtiknar myndir kunnu verða vístar til bæði í \"extrafanart\" og \"extrathumbs\"-teigunum fyri besta sínamillumvirkni við Kodi.",
+    "LabelKodiMetadataEnableExtraThumbsHelp": "Niðurtiknar myndir kunnu verða vístar til bæði í \"extrafanart\" og \"extrathumbs\"-teigunum fyri besta sínámillumvirkni við Kodi.",
     "LabelMaxMuxingQueueSize": "Hámark á pakkibíðirøð",
     "LabelMaxMuxingQueueSizeHelp": "Hámark av pakkum ið kunnu verða í tippinum tá bíða verður eftir innleiðing av øllum stroymunum. Fært tú villuna \"Too many packets buffered for output stream\" í FFmpeg gerðalistum kanst tú royna at hækka tað. Tilmælda markvirði er 2048.",
     "LabelNoChangelog": "Eingin broytingalisti fylgir við hesi útgávuni.",
