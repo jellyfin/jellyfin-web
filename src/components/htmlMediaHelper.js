@@ -150,7 +150,7 @@ export function seekOnPlaybackStart(instance, element, ticks) {
             const events = ['durationchange', 'loadeddata', 'play', 'loadedmetadata'];
             const onMediaChange = function(e) {
                 if (element.duration >= seconds) {
-                    removeEventListener(element, events, onMediaChange);
+                    removeListeners();
 
                     if (element.currentTime === 0) {
                         // seek only when video position is exactly zero,
@@ -162,6 +162,13 @@ export function seekOnPlaybackStart(instance, element, ticks) {
                     }
                 }
             };
+
+            const removeListeners = () => {
+                element.removeEventListener('emptied', removeListeners);
+                removeEventListener(element, events, onMediaChange);
+            };
+
+            element.addEventListener('emptied', removeListeners);
             addEventListener(element, events, onMediaChange);
         }
     }
@@ -186,11 +193,17 @@ export async function waitVideoReady(element) {
 
         const onMediaChange = () => {
             if (element.videoWidth > 0) {
-                removeEventListener(element, events, onMediaChange);
+                removeListeners();
                 resolve();
             }
         };
 
+        const removeListeners = () => {
+            element.removeEventListener('emptied', removeListeners);
+            removeEventListener(element, events, onMediaChange);
+        };
+
+        element.addEventListener('emptied', removeListeners);
         addEventListener(element, events, onMediaChange);
     });
 }
