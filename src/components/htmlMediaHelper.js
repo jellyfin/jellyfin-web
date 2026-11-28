@@ -4,6 +4,7 @@ import appSettings from '../scripts/settings/appSettings';
 import browser from '../scripts/browser';
 import Events from '../utils/events.ts';
 import { MediaError } from 'types/mediaError';
+import { addEventListener, removeEventListener } from 'utils/dom';
 
 export function getSavedVolume() {
     return appSettings.get('volume') || 1;
@@ -149,9 +150,7 @@ export function seekOnPlaybackStart(instance, element, ticks) {
             const events = ['durationchange', 'loadeddata', 'play', 'loadedmetadata'];
             const onMediaChange = function(e) {
                 if (element.duration >= seconds) {
-                    events.forEach(name => {
-                        element.removeEventListener(name, onMediaChange);
-                    });
+                    removeEventListener(element, events, onMediaChange);
 
                     if (element.currentTime === 0) {
                         // seek only when video position is exactly zero,
@@ -163,9 +162,7 @@ export function seekOnPlaybackStart(instance, element, ticks) {
                     }
                 }
             };
-            events.forEach(name => {
-                element.addEventListener(name, onMediaChange);
-            });
+            addEventListener(element, events, onMediaChange);
         }
     }
 }
@@ -189,17 +186,12 @@ export async function waitVideoReady(element) {
 
         const onMediaChange = () => {
             if (element.videoWidth > 0) {
-                events.forEach(name => {
-                    element.removeEventListener(name, onMediaChange);
-                });
-
+                removeEventListener(element, events, onMediaChange);
                 resolve();
             }
         };
 
-        events.forEach(name => {
-            element.addEventListener(name, onMediaChange);
-        });
+        addEventListener(element, events, onMediaChange);
     });
 }
 
