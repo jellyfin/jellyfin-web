@@ -335,6 +335,14 @@ export class BookPlayer {
                 }
                 const downloadHref = getLibraryApi(api).getDownloadUrl({ itemId: item.Id });
                 const book = epubjs(downloadHref, { openAs: 'epub' });
+                const setLoaded = async (location) => {
+                    document.querySelector('.epub-container').style.opacity = '';
+                    this.loaded = true;
+
+                    this.setTheme(this.theme, this.fontSize);
+                    if (location) await this.rendition?.display(location);
+                    loading.hide();
+                };
 
                 const rendition = book.renderTo('bookPlayerContainer', {
                     width: '100%',
@@ -351,25 +359,37 @@ export class BookPlayer {
                     epubElem.style.opacity = '0';
 
                     this.bindEvents();
+                    if (this.cancellationToken) reject();
 
-                    return this.rendition.book.locations.generate(1024).then(async () => {
+                    rendition.on('relocated', (location) => {
+                        // only start reporting progress once the locations have been generated
+                        if (!book.locations.total) return;
+
+                        this.progress = book.locations.percentageFromCfi(location.start.cfi);
+                        Events.trigger(this, 'pause');
+                    });
+
+                    // remove the default 100ms delay between sections
+                    this.rendition.book.locations.pause = 0;
+
+                    // load books immediately when they have no progress
+                    if (options.startPositionTicks == 0.0) setLoaded();
+
+                    // use cached locations when available to avoid generating them on every playback request
+                    const cachedLocations = userSettings.getBookPlayerLocations(item.Id, item.Etag);
+                    const generateLocations = cachedLocations ? Promise.resolve(book.locations.load(cachedLocations)) : book.locations.generate(1024);
+
+                    return generateLocations.then(async () => {
                         if (this.cancellationToken) reject();
+                        userSettings.setBookPlayerLocations(item.Id, item.Etag, JSON.parse(book.locations.save()));
 
                         const percentageTicks = options.startPositionTicks / 10000000;
+                        const resumeLocation = book.locations.cfiFromPercentage(percentageTicks);
+
                         if (percentageTicks !== 0.0) {
-                            const resumeLocation = book.locations.cfiFromPercentage(percentageTicks);
-                            await rendition.display(resumeLocation);
+                            await setLoaded(resumeLocation);
                         }
 
-                        this.loaded = true;
-                        epubElem.style.opacity = '';
-                        rendition.on('relocated', (locations) => {
-                            this.progress = book.locations.percentageFromCfi(locations.start.cfi);
-                            Events.trigger(this, 'pause');
-                        });
-
-                        this.setTheme(this.theme, this.fontSize);
-                        loading.hide();
                         return resolve();
                     });
                 }, () => {
