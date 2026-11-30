@@ -23,7 +23,7 @@ const fetchActiveRecordings = async (
 export const useActiveRecordings = () => {
     const { api, user } = useApi();
     const { data: liveTvInfo } = useLiveTvInfo();
-    // IsEnabled is always true because of the built-in Live TV service, so check the enabled users instead
+    // EnabledUsers only includes users with Live TV access when a tuner or Live TV plugin is configured
     const isLiveTvEnabled = !!user?.Id && !!liveTvInfo?.EnabledUsers?.includes(user.Id);
 
     return useQuery({
