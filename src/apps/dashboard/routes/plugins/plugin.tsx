@@ -5,7 +5,6 @@ import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import FormGroup from '@mui/material/FormGroup';
-import Grid from '@mui/material/Grid';
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import Switch from '@mui/material/Switch';
@@ -30,6 +29,7 @@ import PluginDetailsTable from 'apps/dashboard/features/plugins/components/Plugi
 import PluginRevisions from 'apps/dashboard/features/plugins/components/PluginRevisions';
 import type { PluginDetails } from 'apps/dashboard/features/plugins/types/PluginDetails';
 
+import Grid from '@/components/common/Grid';
 import ConfirmDialog from 'components/ConfirmDialog';
 import Image from 'components/Image';
 import Page from 'components/Page';
@@ -325,9 +325,7 @@ const PluginPage: FC = () => {
                     </Alert>
                 ))}
 
-                {/* eslint-disable-next-line @typescript-eslint/no-deprecated */}
                 <Grid container spacing={2} sx={{ marginTop: 0 }}>
-                    {/* eslint-disable-next-line @typescript-eslint/no-deprecated */}
                     <Grid item xs={12} lg={8}>
                         <Stack spacing={2}>
                             <Typography variant='h1'>
@@ -344,7 +342,6 @@ const PluginPage: FC = () => {
                         </Stack>
                     </Grid>
 
-                    {/* eslint-disable-next-line @typescript-eslint/no-deprecated */}
                     <Grid item lg={4} sx={{ display: { xs: 'none', lg: 'initial' } }}>
                         <Image
                             isLoading={isLoading}
@@ -354,7 +351,6 @@ const PluginPage: FC = () => {
                         />
                     </Grid>
 
-                    {/* eslint-disable-next-line @typescript-eslint/no-deprecated */}
                     <Grid item xs={12} lg={8} sx={{ order: { xs: 1, lg: 'initial' } }}>
                         {!!pluginDetails?.versions.length && (
                             <>
@@ -369,7 +365,6 @@ const PluginPage: FC = () => {
                         )}
                     </Grid>
 
-                    {/* eslint-disable-next-line @typescript-eslint/no-deprecated */}
                     <Grid item xs={12} lg={4}>
                         <Stack spacing={2} direction={{ xs: 'column', sm: 'row-reverse', lg: 'column' }}>
                             <Stack spacing={1} sx={{ flexBasis: '50%' }}>

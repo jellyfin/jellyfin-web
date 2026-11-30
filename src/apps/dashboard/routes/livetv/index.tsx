@@ -22,7 +22,8 @@ import ListItemText from '@mui/material/ListItemText';
 import Alert from '@mui/material/Alert';
 import List from '@mui/material/List';
 import Provider from 'apps/dashboard/features/livetv/components/Provider';
-import Grid from '@mui/material/Grid';
+
+import Grid from '@/components/common/Grid';
 
 const CONFIG_KEY = 'livetv';
 
@@ -98,10 +99,8 @@ export const Component = () => {
                         </Button>
 
                         <Box>
-                            {/* eslint-disable-next-line @typescript-eslint/no-deprecated */}
                             <Grid container spacing={2}>
                                 {config.TunerHosts?.map(tunerHost => (
-                                    /* eslint-disable-next-line @typescript-eslint/no-deprecated */
                                     <Grid
                                         key={tunerHost.Id}
                                         item

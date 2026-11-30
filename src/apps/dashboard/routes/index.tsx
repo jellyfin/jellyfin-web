@@ -1,11 +1,11 @@
 import { TaskState } from '@jellyfin/sdk/lib/generated-client/models/task-state';
 import { OutboundWebSocketMessageType } from '@jellyfin/sdk/lib/websocket';
 import Box from '@mui/material/Box';
-import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
+import Grid from '@/components/common/Grid';
 import ConfirmDialog from 'components/ConfirmDialog';
 import Page from 'components/Page';
 import { useApi } from 'hooks/useApi';
@@ -106,9 +106,7 @@ export const Component = () => {
                 confirmButtonColor='error'
             />
             <Box className='content-primary'>
-                {/* eslint-disable-next-line @typescript-eslint/no-deprecated */}
                 <Grid container spacing={3}>
-                    {/* eslint-disable-next-line @typescript-eslint/no-deprecated */}
                     <Grid item xs={12} md={7} lg={7} xl={6}>
                         <Stack spacing={3}>
                             <ServerInfoWidget
@@ -122,11 +120,9 @@ export const Component = () => {
                             <DevicesWidget />
                         </Stack>
                     </Grid>
-                    {/* eslint-disable-next-line @typescript-eslint/no-deprecated */}
                     <Grid item xs={12} md={5} lg={5} xl={3}>
                         <ActivityLogWidget />
                     </Grid>
-                    {/* eslint-disable-next-line @typescript-eslint/no-deprecated */}
                     <Grid item xs={12} md={6} lg={12} xl={3}>
                         <Stack spacing={3}>
                             <AlertsLogWidget />

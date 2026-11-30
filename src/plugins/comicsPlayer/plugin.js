@@ -272,7 +272,6 @@ export class ComicsPlayer {
         import('swiper/css/bundle');
 
         return this.archiveSource.load()
-
             .then(() => import('swiper/bundle'))
             .then(({ Swiper }) => {
                 loading.hide();

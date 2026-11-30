@@ -9,7 +9,6 @@ import useLiveTasks from 'apps/dashboard/features/tasks/hooks/useLiveTasks';
 import { useStartTask } from 'apps/dashboard/features/tasks/api/useStartTask';
 import TaskProgress from 'apps/dashboard/features/tasks/components/TaskProgress';
 import { TaskState } from '@jellyfin/sdk/lib/generated-client/models/task-state';
-import Grid from '@mui/material/Grid';
 import LibraryCard from 'apps/dashboard/features/libraries/components/LibraryCard';
 import Loading from 'components/loading/LoadingComponent';
 import MediaLibraryCreator from 'components/mediaLibraryCreator/mediaLibraryCreator';
@@ -19,6 +18,8 @@ import Add from '@mui/icons-material/Add';
 import Alert from '@mui/material/Alert';
 import { useApi } from 'hooks/useApi';
 import { invalidateVirtualFolders } from 'apps/dashboard/features/libraries/api/invalidateVirtualFolders';
+
+import Grid from '@/components/common/Grid';
 
 export const Component = () => {
     const { user } = useApi();
@@ -84,10 +85,8 @@ export const Component = () => {
                         </Stack>
 
                         <Box>
-                            {/* eslint-disable-next-line @typescript-eslint/no-deprecated */}
                             <Grid container spacing={2}>
                                 {virtualFolders?.map(virtualFolder => (
-                                    /* eslint-disable-next-line @typescript-eslint/no-deprecated */
                                     <Grid
                                         key={virtualFolder?.ItemId}
                                         item
