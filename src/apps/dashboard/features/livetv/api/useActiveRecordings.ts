@@ -35,8 +35,6 @@ export const useActiveRecordings = () => {
             enableImageTypes: [ ImageType.Primary, ImageType.Thumb, ImageType.Backdrop ],
             enableTotalRecordCount: false
         }, { signal }),
-        enabled: !!api && isLiveTvEnabled,
-        // The server does not send a timely WebSocket message when a recording starts or ends
-        refetchInterval: 30 * 1000
+        enabled: !!api && isLiveTvEnabled
     });
 };
