@@ -5,11 +5,12 @@ import ItemsContainer from 'elements/emby-itemscontainer/ItemsContainer';
 import ItemsScroller from 'components/common/ItemsScroller';
 import { setCardData } from 'components/cardbuilder/cardBuilder';
 import { CardShape } from 'components/cardbuilder/utils/shape';
-import { ServerConnections } from 'lib/jellyfin-apiclient';
+import { useApi } from 'hooks/useApi';
 import type { CardOptions } from 'types/cardOptions';
 import { QUERY_KEY, useActiveRecordings } from 'apps/dashboard/features/livetv/api/useActiveRecordings';
 
 const ActiveRecordingsWidget = () => {
+    const { serverId } = useApi();
     const { data: recordings, refetch } = useActiveRecordings();
     const items = recordings?.Items;
 
@@ -29,11 +30,11 @@ const ActiveRecordingsWidget = () => {
             cardLayout: false,
             centerText: true,
             preferThumb: 'auto',
-            serverId: ServerConnections.currentApiClient()?.serverId()
+            serverId
         };
         setCardData(items ?? [], options);
         return options;
-    }, [ items ]);
+    }, [ items, serverId ]);
 
     if (!items?.length) return null;
 
