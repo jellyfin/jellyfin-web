@@ -111,7 +111,10 @@ function onDrop(evt, itemsContainer) {
         itemId,
         newIndex
     })
-        .catch(itemsContainer.refreshItems)
+        .catch(function () {
+            // NOTE: This must be called within a normal function so refreshItems has the correct `this` context
+            itemsContainer.refreshItems();
+        })
         .finally(loading.hide);
 }
 

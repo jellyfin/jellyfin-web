@@ -117,7 +117,7 @@ export function logout() {
 }
 
 export function getPluginUrl(name) {
-    return 'ConfigurationPage?name=' + encodeURIComponent(name);
+    return `configurationpage?name=${encodeURIComponent(name)}`;
 }
 
 export function getConfigurationResourceUrl(name) {
