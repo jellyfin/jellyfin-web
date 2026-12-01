@@ -469,7 +469,7 @@
     "DownloadsValue": "{0} atsisiuntimų",
     "DrmChannelsNotImported": "Kanalai su DRM nebus įkeliami.",
     "EditMetadata": "Redaguoti metaduomenis",
-    "EnableNextVideoInfoOverlay": "Rodyti informaciją apie tolimesnį vaizdo įrašą grojimo metu",
+    "EnableNextVideoInfoOverlay": "Rodyti kito vaizdo įrašo informaciją leidimo metu",
     "EnableNextVideoInfoOverlayHelp": "Vaizdo įrašo pabaigoje rodoma informacija apie tolimesnį vaizdo įrašą, esantį grojaraštyje.",
     "EnablePhotos": "Rodyti nuotraukas",
     "EnablePhotosHelp": "Atvaizdai bus aptikti ir rodomi kartu su kitais medijos failais.",
