@@ -22,18 +22,18 @@ class MediaSegmentManager extends PlaybackSubscriber {
     private lastTime = -1;
     private mediaSegmentTypeActions: Record<Partial<MediaSegmentType>, MediaSegmentAction> | undefined;
     private mediaSegments: MediaSegmentDto[] = [];
-    private playbackGeneration = 0;
+    private playbackId = 0;
 
-    private async fetchMediaSegments(api: Api, itemId: string, includeSegmentTypes: MediaSegmentType[], playbackGeneration: number) {
+    private async fetchMediaSegments(api: Api, itemId: string, includeSegmentTypes: MediaSegmentType[], playbackId: number) {
         try {
             const { data: mediaSegments } = await getMediaSegmentApi(api)
                 .getItemSegments({ itemId, includeSegmentTypes });
-            if (playbackGeneration === this.playbackGeneration) {
+            if (playbackId === this.playbackId) {
                 this.mediaSegments = mediaSegments.Items || [];
             }
         } catch (err) {
             console.error('[MediaSegmentManager] failed to fetch segments', err);
-            if (playbackGeneration === this.playbackGeneration) {
+            if (playbackId === this.playbackId) {
                 this.mediaSegments = [];
             }
         }
@@ -86,7 +86,7 @@ class MediaSegmentManager extends PlaybackSubscriber {
     }
 
     onPlayerPlaybackStart(_e: Event, state: PlayerState) {
-        this.playbackGeneration++;
+        this.playbackId++;
         this.hasSegments = !!state.MediaSource?.HasSegments;
 
         const itemId = state.MediaSource?.Id;
@@ -121,7 +121,7 @@ class MediaSegmentManager extends PlaybackSubscriber {
             api,
             itemId,
             Object.keys(this.mediaSegmentTypeActions).map(t => t as keyof typeof MediaSegmentType),
-            this.playbackGeneration);
+            this.playbackId);
     }
 
     onPlayerTimeUpdate() {
