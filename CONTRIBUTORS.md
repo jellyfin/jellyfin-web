@@ -112,6 +112,7 @@
 - [shindouj](https://github.com/shindouj)
 - [FredMcAwesome](https://github.com/FredMcAwesome)
 - [TheDreadPirate](https://github.com/thedreaddpirate)
+- [bymoxb](https://github.com/bymoxb)
 
 ## Emby Contributors
 
