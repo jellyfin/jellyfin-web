@@ -12,6 +12,11 @@ function enableNativeMenu() {
         return false;
     }
 
+    // Vega WebView renders native select popups oversized and incorrectly positioned.
+    if (browser.vega) {
+        return false;
+    }
+
     // Doesn't seem to work at all
     if (browser.tizen || browser.orsay || browser.web0s) {
         return false;
