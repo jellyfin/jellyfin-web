@@ -20,6 +20,7 @@ describe('bitrate detection diagnostics', () => {
         requests = [];
         fail = false;
         elapsed = 0;
+        mocks.endpoint.mockReset();
         mocks.endpoint.mockResolvedValue({ data: { IsInNetwork: false } });
         vi.spyOn(console, 'debug').mockImplementation(() => undefined);
         vi.spyOn(performance, 'now').mockImplementation(() => elapsed);
@@ -105,5 +106,33 @@ describe('bitrate detection diagnostics', () => {
         const { detectBitrate } = await import('./bitrateTest');
         expect(await detectBitrate(api, false)).toBe(140000000);
         expect(console.debug).toHaveBeenCalledWith('[bitratetest] selected 140000000 bps; local network true; cache age 0 ms; expires in 3600000 ms');
+    });
+
+    it('leaves the limit unspecified after a failed first probe and retries on the next call', async () => {
+        const { detectBitrate } = await import('./bitrateTest');
+        fail = true;
+
+        expect(await detectBitrate(api, false)).toBe(0);
+        expect(await detectBitrate(api, false)).toBe(0);
+        expect(requests).toEqual([ 500000, 500000 ]);
+        expect(console.debug).toHaveBeenCalledWith('[bitratetest] streaming bitrate unspecified; local network false; no reusable cached bitrate');
+        const logs = vi.mocked(console.debug).mock.calls.flat().join(' ');
+        expect(logs).toContain('requesting 500000 bytes');
+        expect(logs).not.toContain('bytes loaded');
+        expect(logs).not.toContain('0 bps');
+        expect(logs).not.toContain('expires in');
+        expect(logs).not.toContain('cache duration');
+    });
+
+    it('shares an in-flight detection between concurrent callers without duplicate probes', async () => {
+        const { detectBitrate } = await import('./bitrateTest');
+        const first = detectBitrate(api, false);
+        const second = detectBitrate(api, false);
+
+        expect(second).toBe(first);
+        expect(await Promise.all([ first, second ])).toEqual([ 5600000, 5600000 ]);
+        expect(mocks.endpoint).toHaveBeenCalledTimes(1);
+        expect(requests).toEqual([ 500000, 1000000 ]);
+        expect(console.debug).toHaveBeenCalledWith('[bitratetest] waiting for pending detection');
     });
 });

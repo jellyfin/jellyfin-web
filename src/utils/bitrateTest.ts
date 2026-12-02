@@ -128,7 +128,9 @@ const normalizeReturnBitrate = (bitrate: number) => {
     lastDetectedBitrate = result;
     lastDetectedBitrateTime = Date.now();
 
-    console.debug(`[bitratetest] measured ${bitrate} bps; browser limit ${maxRate ?? 'none'} bps; normalized ${result} bps; cache duration ${BITRATE_CACHE_DURATION} ms`);
+    if (result) {
+        console.debug(`[bitratetest] measured ${bitrate} bps; browser limit ${maxRate ?? 'none'} bps; normalized ${result} bps; cache duration ${BITRATE_CACHE_DURATION} ms`);
+    }
     return result;
 };
 
@@ -157,7 +159,7 @@ const detectBitrateInternal = (api: Api, tests: BitrateTest[], index: number, cu
             }
         },
         error => {
-            console.debug(`[bitratetest] measurement failed (${error instanceof Error ? error.message : 'unknown error'}); using last successful test or cached bitrate`);
+            console.debug(`[bitratetest] measurement failed (${error instanceof Error ? error.message : 'unknown error'})`);
             return normalizeReturnBitrate(currentBitrate || 0);
         }
     );
@@ -195,8 +197,12 @@ const detectBitrateWithEndpointInfo = (api: Api, endpointInfo: EndPointInfo) => 
             lastDetectedBitrate = result;
             lastDetectedBitrateTime = Date.now();
         }
-        const cacheAge = Date.now() - lastDetectedBitrateTime;
-        console.debug(`[bitratetest] selected ${result} bps; local network ${endpointInfo.IsInNetwork ?? 'unknown'}; cache age ${cacheAge} ms; expires in ${Math.max(0, BITRATE_CACHE_DURATION - cacheAge)} ms`);
+        if (result) {
+            const cacheAge = Date.now() - lastDetectedBitrateTime;
+            console.debug(`[bitratetest] selected ${result} bps; local network ${endpointInfo.IsInNetwork ?? 'unknown'}; cache age ${cacheAge} ms; expires in ${Math.max(0, BITRATE_CACHE_DURATION - cacheAge)} ms`);
+        } else {
+            console.debug(`[bitratetest] streaming bitrate unspecified; local network ${endpointInfo.IsInNetwork ?? 'unknown'}; no reusable cached bitrate`);
+        }
         return result;
     });
 };
