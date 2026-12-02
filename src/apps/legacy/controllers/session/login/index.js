@@ -35,7 +35,7 @@ domPurify.setConfig({
 
 const enableFocusTransform = !browser.slow && !browser.edge;
 
-async function authenticateUserByName(page, serverId, url, username, password) {
+async function authenticateUserByName(page, serverId, url, username, password, onInvalidCredentials) {
     loading.show();
     try {
         const api = ServerConnections.getApi(serverId);
@@ -55,6 +55,13 @@ async function authenticateUserByName(page, serverId, url, username, password) {
         const { response } = error;
         const UnauthorizedOrForbidden = [401, 403];
         if (response && UnauthorizedOrForbidden.includes(response.status)) {
+            // Called from an optimistic empty-password attempt (see loadUserList's click handler):
+            // ask for a password instead of showing an error toast for what is an expected outcome.
+            if (onInvalidCredentials) {
+                onInvalidCredentials();
+                return;
+            }
+
             const messageKey = response.status === 401 ? 'MessageInvalidUser' : 'MessageUnauthorizedUser';
             toast(globalize.translate(messageKey));
         } else {
@@ -194,7 +201,7 @@ function loadUserList(context, serverId, users) {
         html += '<div class="' + cardBoxCssClass + '">';
         html += '<div class="cardScalable">';
         html += '<div class="cardPadder cardPadder-square"></div>';
-        html += `<div class="cardContent" data-haspw="${user.HasPassword}" data-username="${user.Name}" data-userid="${user.Id}">`;
+        html += `<div class="cardContent" data-username="${user.Name}" data-userid="${user.Id}">`;
 
         const api = ServerConnections.getApi(serverId);
         const dpr = window?.devicePixelRatio || 1;
@@ -252,17 +259,19 @@ export default function (view, params) {
             const context = view;
             const id = cardContent.getAttribute('data-userid');
             const name = cardContent.getAttribute('data-username');
-            const haspw = cardContent.getAttribute('data-haspw');
 
             if (id === 'manual') {
                 context.querySelector('#txtManualName').value = '';
                 showManualForm(context, true);
-            } else if (haspw == 'false') {
-                authenticateUserByName(context, params.serverid, getTargetUrl(), name, '');
             } else {
-                context.querySelector('#txtManualName').value = name;
-                context.querySelector('#txtManualPassword').value = '';
-                showManualForm(context, true, true);
+                // HasPassword/HasConfiguredPassword are deprecated and always return true
+                // (jellyfin/jellyfin#14950), so there's no way to tell up front whether this
+                // account needs a password. Try an empty one and only ask if the server rejects it.
+                authenticateUserByName(context, params.serverid, getTargetUrl(), name, '', function () {
+                    context.querySelector('#txtManualName').value = name;
+                    context.querySelector('#txtManualPassword').value = '';
+                    showManualForm(context, true, true);
+                });
             }
         }
     });
