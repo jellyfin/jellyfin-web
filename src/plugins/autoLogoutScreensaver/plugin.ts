@@ -22,7 +22,7 @@ class AutoLogoutScreensaver extends ScreensaverPlugin {
     hideOnKey = true;
 
     private counter: number | null = null;
-    private interval?: Nullable<ReturnType<typeof setInterval>>;
+    private interval: Nullable<ReturnType<typeof setInterval>>;
 
     private stopInterval() {
         if (this.interval) {
