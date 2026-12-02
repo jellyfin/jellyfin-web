@@ -15,6 +15,8 @@ import { createApiClient } from './utils/createApiClient';
 import getServerAddress from './utils/getServerAddress';
 
 const DEFAULT_CONNECTION_TIMEOUT = 20000;
+// Remembered logins per server before the least-recently-used one is dropped.
+const MAX_SAVED_USERS_PER_SERVER = 10;
 
 function updateServerInfo(server, systemInfo) {
     server.Name = systemInfo.ServerName;
@@ -41,6 +43,32 @@ function normalizeAddress(address) {
 
 function sortByAccess(a, b) {
     return (b.DateLastAccessed || 0) - (a.DateLastAccessed || 0);
+}
+
+// Adds or refreshes a remembered login for this server, evicting the least-recently-used
+// one if that pushes the saved count past MAX_SAVED_USERS_PER_SERVER.
+function upsertSavedUser(server, userId, accessToken) {
+    server.Users = server.Users || [];
+
+    const now = new Date().getTime();
+    const existing = server.Users.find((u) => u.UserId === userId);
+
+    if (existing) {
+        existing.AccessToken = accessToken;
+        existing.DateLastAccessed = now;
+        return;
+    }
+
+    server.Users.push({
+        UserId: userId,
+        AccessToken: accessToken,
+        DateLastAccessed: now
+    });
+
+    if (server.Users.length > MAX_SAVED_USERS_PER_SERVER) {
+        const lru = server.Users.slice().sort((a, b) => (a.DateLastAccessed || 0) - (b.DateLastAccessed || 0))[0];
+        server.Users = server.Users.filter((u) => u !== lru);
+    }
 }
 
 export default class ConnectionManager {
@@ -171,6 +199,7 @@ export default class ConnectionManager {
             if (saveCredentials) {
                 server.UserId = result.User.Id;
                 server.AccessToken = result.AccessToken;
+                upsertSavedUser(server, result.User.Id, result.AccessToken);
             } else {
                 server.UserId = null;
                 server.AccessToken = null;
@@ -192,6 +221,27 @@ export default class ConnectionManager {
 
             return onLocalUserSignIn(server, apiClient.serverAddress(), result.User);
         }
+
+        // Reactivates a remembered login (see upsertSavedUser) without a fresh auth call.
+        self.loginWithSavedCredentials = (serverId, userId) => {
+            const server = self.getServerInfo(serverId);
+            const savedUser = server?.Users?.find((u) => u.UserId === userId);
+
+            if (!savedUser?.AccessToken) {
+                return Promise.resolve({ State: ConnectionState.ServerSignIn });
+            }
+
+            savedUser.DateLastAccessed = new Date().getTime();
+
+            const credentials = credentialProvider.credentials();
+            credentialProvider.addOrUpdateServer(credentials.Servers, server);
+            credentialProvider.credentials(credentials);
+
+            server.UserId = savedUser.UserId;
+            server.AccessToken = savedUser.AccessToken;
+
+            return self.connectToServer(server, { enableAutoLogin: true });
+        };
 
         function afterConnected(apiClient, options = {}) {
             if (options.reportCapabilities !== false) {
@@ -315,14 +365,32 @@ export default class ConnectionManager {
             });
         };
 
+        // Drops this one user's remembered login on sign-out; leaves everyone else's intact.
+        function removeSavedUser(serverId, userId) {
+            if (!serverId || !userId) {
+                return;
+            }
+
+            const credentials = credentialProvider.credentials();
+            const server = credentials.Servers.find((s) => s.Id === serverId);
+
+            if (server?.Users) {
+                server.Users = server.Users.filter((u) => u.UserId !== userId);
+                credentialProvider.credentials(credentials);
+            }
+        }
+
         function logoutOfServer(apiClient) {
             const serverInfo = apiClient.serverInfo() || {};
+            const userId = apiClient.getCurrentUserId();
 
             const logoutInfo = {
-                serverId: serverInfo.Id
+                serverId: serverInfo.Id,
+                userId
             };
 
             const onLogout = () => {
+                removeSavedUser(logoutInfo.serverId, logoutInfo.userId);
                 events.trigger(self, 'localusersignedout', [logoutInfo]);
             };
 
@@ -419,15 +487,42 @@ export default class ConnectionManager {
             return null;
         }
 
+        // With more than one account on the server, who to silently sign in as is ambiguous -
+        // same convention as Netflix/Plex Home: always show the picker instead of guessing,
+        // regardless of how many logins have been remembered on this particular device before.
+        function hasMultipleAccounts(server) {
+            const serverUrl = getServerAddress(server, server.LastConnectionMode);
+
+            if (!serverUrl) {
+                return Promise.resolve(false);
+            }
+
+            return ajax({
+                url: `${serverUrl}/Users/Public`,
+                type: 'GET',
+                dataType: 'json',
+                timeout: DEFAULT_CONNECTION_TIMEOUT
+            }).then(
+                (publicUsers) => Array.isArray(publicUsers) && publicUsers.length > 1,
+                () => false
+            );
+        }
+
         self.connectToServers = (servers, options) => {
             console.log(`Begin connectToServers, with ${servers.length} servers`);
 
             const firstServer = servers.length ? servers[0] : null;
             // See if we have any saved credentials and can auto sign in
             if (firstServer) {
-                return self.connectToServer(firstServer, options).then((result) => {
-                    console.log('resolving connectToServers with result.State: ' + result.State);
-                    return result;
+                return hasMultipleAccounts(firstServer).then((multipleAccounts) => {
+                    const connectOptions = multipleAccounts ?
+                        Object.assign({}, options, { enableAutoLogin: false }) :
+                        options;
+
+                    return self.connectToServer(firstServer, connectOptions).then((result) => {
+                        console.log('resolving connectToServers with result.State: ' + result.State);
+                        return result;
+                    });
                 });
             }
 

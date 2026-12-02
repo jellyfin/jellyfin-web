@@ -7,7 +7,7 @@ import { getBrandingOptionsQuery } from '@/apps/dashboard/features/branding/api/
 import { AppFeature } from 'constants/appFeature';
 import { getPublicUsersQuery } from '@/hooks/api/usePublicUsers';
 import { getQuickConnectEnabledQuery } from '@/hooks/useQuickConnect';
-import { ServerConnections } from 'lib/jellyfin-apiclient';
+import { ConnectionState, ServerConnections } from 'lib/jellyfin-apiclient';
 import { appHost } from 'components/apphost';
 import appSettings from 'scripts/settings/appSettings';
 import dom from 'utils/dom';
@@ -257,12 +257,37 @@ export default function (view, params) {
             if (id === 'manual') {
                 context.querySelector('#txtManualName').value = '';
                 showManualForm(context, true);
-            } else if (haspw == 'false') {
-                authenticateUserByName(context, params.serverid, getTargetUrl(), name, '');
             } else {
-                context.querySelector('#txtManualName').value = name;
-                context.querySelector('#txtManualPassword').value = '';
-                showManualForm(context, true, true);
+                const server = ServerConnections.getServerInfo(params.serverid);
+                const hasSavedLogin = server?.Users?.some((u) => u.UserId === id);
+
+                if (hasSavedLogin) {
+                    // Already remembered on this device - reactivate the saved token instead of
+                    // authenticating again.
+                    loading.show();
+                    ServerConnections.loginWithSavedCredentials(params.serverid, id).then((result) => {
+                        loading.hide();
+
+                        if (result.State === ConnectionState.SignedIn) {
+                            ServerConnections.setLocalApiClient(result.ApiClient);
+                            Dashboard.navigate(getTargetUrl());
+                        } else {
+                            // The saved token no longer works (e.g. revoked server-side).
+                            context.querySelector('#txtManualName').value = name;
+                            context.querySelector('#txtManualPassword').value = '';
+                            showManualForm(context, true, true);
+                        }
+                    });
+                    return;
+                }
+
+                if (haspw == 'false') {
+                    authenticateUserByName(context, params.serverid, getTargetUrl(), name, '');
+                } else {
+                    context.querySelector('#txtManualName').value = name;
+                    context.querySelector('#txtManualPassword').value = '';
+                    showManualForm(context, true, true);
+                }
             }
         }
     });

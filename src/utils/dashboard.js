@@ -116,6 +116,18 @@ export function logout() {
     });
 }
 
+// Unlike logout(), this leaves the current user's saved credentials and the server's other
+// remembered logins untouched - it only navigates to the picker for the current server.
+export function switchUser() {
+    const apiClient = ServerConnections.currentApiClient();
+
+    if (apiClient) {
+        navigate('login?serverid=' + apiClient.serverInfo().Id);
+    } else {
+        navigate('login');
+    }
+}
+
 export function getPluginUrl(name) {
     return `configurationpage?name=${encodeURIComponent(name)}`;
 }
@@ -253,6 +265,7 @@ const Dashboard = {
     selectServer,
     serverAddress,
     showLoadingMsg,
+    switchUser,
     datetime,
     DirectoryBrowser,
     dialogHelper,

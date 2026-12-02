@@ -8,6 +8,7 @@ import Logout from '@mui/icons-material/Logout';
 import PhonelinkLock from '@mui/icons-material/PhonelinkLock';
 import Settings from '@mui/icons-material/Settings';
 import Storage from '@mui/icons-material/Storage';
+import SwitchAccount from '@mui/icons-material/SwitchAccount';
 import Divider from '@mui/material/Divider';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
@@ -55,6 +56,11 @@ const AppUserMenu: FC<AppUserMenuProps> = ({
 
     const onLogoutClick = useCallback(() => {
         Dashboard.logout();
+        onMenuClose();
+    }, [ onMenuClose ]);
+
+    const onSwitchUserClick = useCallback(() => {
+        Dashboard.switchUser();
         onMenuClose();
     }, [ onMenuClose ]);
 
@@ -190,6 +196,17 @@ const AppUserMenu: FC<AppUserMenuProps> = ({
                     </ListItemText>
                 </MenuItem>
             )}
+
+            <MenuItem
+                onClick={onSwitchUserClick}
+            >
+                <ListItemIcon>
+                    <SwitchAccount />
+                </ListItemIcon>
+                <ListItemText>
+                    {globalize.translate('ButtonSwitchUser')}
+                </ListItemText>
+            </MenuItem>
 
             <MenuItem
                 onClick={onLogoutClick}

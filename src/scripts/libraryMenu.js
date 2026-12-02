@@ -350,6 +350,7 @@ function refreshLibraryInfoInDrawer(user) {
         }
 
         html += `<a is="emby-linkbutton" class="navMenuOption lnkMediaFolder btnSettings" data-itemid="settings" href="#"><span class="material-icons navMenuOptionIcon settings" aria-hidden="true"></span><span class="navMenuOptionText">${globalize.translate('Settings')}</span></a>`;
+        html += `<a is="emby-linkbutton" class="navMenuOption lnkMediaFolder btnSwitchUser" data-itemid="switchuser" href="#"><span class="material-icons navMenuOptionIcon switch_account" aria-hidden="true"></span><span class="navMenuOptionText">${globalize.translate('ButtonSwitchUser')}</span></a>`;
         html += `<a is="emby-linkbutton" class="navMenuOption lnkMediaFolder btnLogout" data-itemid="logout" href="#"><span class="material-icons navMenuOptionIcon exit_to_app" aria-hidden="true"></span><span class="navMenuOptionText">${globalize.translate('ButtonSignOut')}</span></a>`;
 
         if (appHost.supports(AppFeature.ExitMenu)) {
@@ -375,6 +376,11 @@ function refreshLibraryInfoInDrawer(user) {
     const btnExit = navDrawerScrollContainer.querySelector('.exitApp');
     if (btnExit) {
         btnExit.addEventListener('click', onExitAppClick);
+    }
+
+    const btnSwitchUser = navDrawerScrollContainer.querySelector('.btnSwitchUser');
+    if (btnSwitchUser) {
+        btnSwitchUser.addEventListener('click', onSwitchUserClick);
     }
 
     const btnLogout = navDrawerScrollContainer.querySelector('.btnLogout');
@@ -510,6 +516,10 @@ function onSettingsClick() {
 
 function onExitAppClick() {
     appHost.exit();
+}
+
+function onSwitchUserClick() {
+    Dashboard.switchUser();
 }
 
 function onLogoutClick() {
