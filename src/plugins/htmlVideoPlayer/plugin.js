@@ -1,4 +1,6 @@
 import DOMPurify from 'dompurify';
+import { getSubtitleApi } from '@jellyfin/sdk/lib/utils/api/subtitle-api';
+import { getSystemApi } from '@jellyfin/sdk/lib/utils/api/system-api';
 import debounce from 'lodash-es/debounce';
 import Screenfull from 'screenfull';
 
@@ -480,24 +482,19 @@ export class HtmlVideoPlayer {
 
             console.debug(`prefetching hls playlist: ${hlsPlaylistUrl}`);
 
-            return ServerConnections.getApiClient(item.ServerId).ajax({
+            return ServerConnections.getApi(item.ServerId).axiosInstance.get(hlsPlaylistUrl)
+                .then(() => {
+                    console.debug(`completed prefetching hls playlist: ${hlsPlaylistUrl}`);
+                    streamInfo.url = hlsPlaylistUrl;
+                })
+                .catch(async (error) => {
+                    if (await isPlaybackLimitError(error)) {
+                        throw new PlaybackLimitError();
+                    }
 
-                type: 'GET',
-                url: hlsPlaylistUrl
-
-            }).then(function () {
-                console.debug(`completed prefetching hls playlist: ${hlsPlaylistUrl}`);
-
-                loading.hide();
-                streamInfo.url = hlsPlaylistUrl;
-            }, async function (error) {
-                loading.hide();
-                if (await isPlaybackLimitError(error)) {
-                    throw new PlaybackLimitError();
-                }
-
-                console.error(`error prefetching hls playlist: ${hlsPlaylistUrl}`);
-            });
+                    console.error(`error prefetching hls playlist: ${hlsPlaylistUrl}`);
+                })
+                .finally(loading.hide);
         } else {
             return Promise.resolve();
         }
@@ -1426,16 +1423,13 @@ export class HtmlVideoPlayer {
         const supportedFonts = ['application/vnd.ms-opentype', 'application/x-truetype-font', 'font/otf', 'font/ttf', 'font/woff', 'font/woff2'];
         const availableFonts = [];
         const attachments = this._currentPlayOptions.mediaSource.MediaAttachments || [];
-        const apiClient = ServerConnections.getApiClient(item);
+        const api = ServerConnections.getApi(item.ServerId);
         attachments.forEach(i => {
             // we only require font files and ignore embedded media attachments like covers as there are cases where ffmpeg fails to extract those
             if (supportedFonts.includes(i.MimeType)) {
                 // embedded font url
-                availableFonts.push(apiClient.getUrl(i.DeliveryUrl));
+                availableFonts.push(api.getUri(i.DeliveryUrl));
             }
-        });
-        const fallbackFontList = apiClient.getUrl('/FallbackFont/Fonts', {
-            ApiKey: apiClient.accessToken()
         });
         const htmlVideoPlayer = this;
         import('@jellyfin/libass-wasm').then(({ default: SubtitlesOctopus }) => {
@@ -1473,7 +1467,7 @@ export class HtmlVideoPlayer {
             };
 
             Promise.all([
-                apiClient.getNamedConfiguration('encoding'),
+                getSystemApi(api).getNamedConfiguration({ key: 'encoding' }).then(({ data }) => data),
                 // Worker in Tizen 5 doesn't resolve relative path with async request
                 resolveUrl(options.workerUrl),
                 resolveUrl(options.legacyWorkerUrl)
@@ -1482,12 +1476,12 @@ export class HtmlVideoPlayer {
                 options.legacyWorkerUrl = legacyWorkerUrl;
 
                 if (config.EnableFallbackFont) {
-                    apiClient.getJSON(fallbackFontList).then((fontFiles = []) => {
+                    getSubtitleApi(api).getFallbackFontList().then(({ data: fontFiles = [] }) => {
                         fontFiles.forEach(font => {
-                            const fontUrl = apiClient.getUrl(`/FallbackFont/Fonts/${encodeURIComponent(font.Name)}`, {
-                                ApiKey: apiClient.accessToken()
-                            });
-                            availableFonts.push(fontUrl);
+                            availableFonts.push(api.getUri(
+                                `/FallbackFont/Fonts/${encodeURIComponent(font.Name)}`,
+                                { ApiKey: api.accessToken }
+                            ));
                         });
                         this.#currentAssRenderer = new SubtitlesOctopus(options);
                     });
