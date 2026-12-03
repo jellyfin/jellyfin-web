@@ -8,7 +8,8 @@ function fadeOut(elem: Element, iterations: number) {
         { opacity: '1', offset: 0 },
         { opacity: '0', offset: 1 }];
     const timing = { duration: 1000, iterations: iterations };
-    return elem?.animate(keyframes, timing);
+    if (elem?.animate) return elem.animate(keyframes, timing);
+    else return;
 }
 
 class AutoLogoutScreensaver extends ScreensaverPlugin {
@@ -65,14 +66,6 @@ class AutoLogoutScreensaver extends ScreensaverPlugin {
                 document.body.appendChild(elem);
             }
 
-            // For background and text, we apply the colors of the theme in use.
-            const ref = document.getElementsByClassName('backgroundContainer')[0];
-            const computedStyles = window.getComputedStyle(ref);
-            if (computedStyles) {
-                elem.style.color = computedStyles.getPropertyValue('--jf-palette-text-primary');
-                elem.style.backgroundColor = computedStyles.getPropertyValue('--jf-palette-background-default');
-            }
-
             const elem2 = document.createElement('div');
             elem2.classList.add('autoLogoutText');
             elem.appendChild(elem2);
@@ -84,6 +77,8 @@ class AutoLogoutScreensaver extends ScreensaverPlugin {
 
             this.countdown();
             this.interval = setInterval(this.countdown.bind(this), 1000);
+        }).catch(() => {
+            Dashboard.logout();
         });
     }
 
