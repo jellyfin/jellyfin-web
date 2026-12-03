@@ -73,6 +73,7 @@ function hasKeyboard(browser) {
 
 function iOSversion() {
     // MacIntel: Apple iPad Pro 11 iOS 13.1
+    // eslint-disable-next-line @typescript-eslint/no-deprecated
     if (/iP(hone|od|ad)|MacIntel/.test(navigator.platform)) {
         const tests = [
             // Original test for getting full iOS version number in iOS 2.0+
@@ -81,6 +82,7 @@ function iOSversion() {
             /Version\/(\d+)/
         ];
         for (const test of tests) {
+            // eslint-disable-next-line @typescript-eslint/no-deprecated
             const matches = RegExp(test).exec(navigator.appVersion);
             if (matches) {
                 return [
