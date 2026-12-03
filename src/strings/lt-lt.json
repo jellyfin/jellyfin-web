@@ -470,7 +470,7 @@
     "DrmChannelsNotImported": "Kanalai su DRM nebus įkeliami.",
     "EditMetadata": "Redaguoti metaduomenis",
     "EnableNextVideoInfoOverlay": "Rodyti kito vaizdo įrašo informaciją leidimo metu",
-    "EnableNextVideoInfoOverlayHelp": "Vaizdo įrašo pabaigoje rodoma informacija apie tolimesnį vaizdo įrašą, esantį grojaraštyje.",
+    "EnableNextVideoInfoOverlayHelp": "Vaizdo įrašo pabaigoje rodoma informacija apie kitą vaizdo įrašą, esantį grojaraštyje.",
     "EnablePhotos": "Rodyti nuotraukas",
     "EnablePhotosHelp": "Atvaizdai bus aptikti ir rodomi kartu su kitais medijos failais.",
     "AspectRatio": "Kraštinių santykis",
