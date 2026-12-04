@@ -43,7 +43,7 @@ class AutoLogoutScreensaver extends ScreensaverPlugin {
                 Dashboard.logout();
                 if (elem) {
                     setTimeout(() => {
-                        // Since this screensaver
+                        // call the manager hide method to emulate a normal event based exit.
                         ScreenSaverManager.hide();
                     }, 1000);
                 }
