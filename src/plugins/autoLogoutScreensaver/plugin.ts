@@ -1,6 +1,7 @@
 import Dashboard from '@/utils/dashboard';
 import globalize from '@/lib/globalize';
 import { ScreensaverPlugin } from '@/types/plugin';
+import ScreenSaverManager from '@/scripts/screensavermanager';
 import type { Nullable } from '@/types/nullable';
 
 function fadeOut(elem: Element, iterations: number) {
@@ -40,12 +41,19 @@ class AutoLogoutScreensaver extends ScreensaverPlugin {
                 const elem = document.querySelector('.autoLogoutScreenSaver') as HTMLElement;
                 if (elem) fadeOut(elem as Element, 1);
                 Dashboard.logout();
+                if (elem) {
+                    setTimeout(() => {
+                        // Since this screensaver
+                        ScreenSaverManager.hide();
+                    }, 1000);
+                }
             } else {
                 fadeOut(msgCounter as Element, 1);
                 this.counter --;
             }
         } catch {
             Dashboard.logout();
+            ScreenSaverManager.hide();
         };
     }
 
@@ -77,12 +85,12 @@ class AutoLogoutScreensaver extends ScreensaverPlugin {
             this.interval = setInterval(this.countdown.bind(this), 1000);
         } catch {
             Dashboard.logout();
+            ScreenSaverManager.hide();
         };
     }
 
     hide() {
         this.stopInterval();
-
         const elem = document.querySelector('.autoLogoutScreenSaver');
         if (elem) {
             return new Promise<void>((resolve) => {
