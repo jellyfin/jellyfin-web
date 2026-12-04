@@ -50,6 +50,18 @@ function getScreensaverPlugin(isLoggedIn) {
 function ScreenSaverManager() {
     let activeScreenSaver;
     let blockCount = 0;
+    const self = this;
+
+    Events.on(ServerConnections, 'localusersignedin', function () {
+        // Screensaver can be activated from now on.
+        self.unblock();
+    });
+
+    Events.on(ServerConnections, 'localusersignedout', function () {
+        // Keep hold of the screensaver while there is no user logged in.
+        self.block();
+        if (activeScreenSaver) self.hide();
+    });
 
     function showScreenSaver(screensaver) {
         if (activeScreenSaver) {
