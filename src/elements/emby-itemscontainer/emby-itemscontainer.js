@@ -15,12 +15,9 @@ import inputManager from 'scripts/inputManager';
 import dom from 'utils/dom';
 import Events from 'utils/events';
 
-const ItemsContainerPrototype = Object.create(HTMLDivElement.prototype);
+import { REFRESH_DELAY_MS, USER_DATA_REFRESH_DELAY_MS } from './constants';
 
-/** Delay before refreshing the container after a background change. */
-const REFRESH_DELAY_MS = 10000;
-/** Delay before refreshing the container after a user data change, so the change shows up promptly. */
-const USER_DATA_REFRESH_DELAY_MS = 1000;
+const ItemsContainerPrototype = Object.create(HTMLDivElement.prototype);
 
 function onClick(e) {
     const itemsContainer = this;
@@ -250,13 +247,15 @@ function onPlaybackStopped(e, stopInfo) {
     const state = stopInfo.state;
 
     const eventsToMonitor = getEventsToMonitor(itemsContainer);
+    // The stop report is still in flight when this event fires, so delay the refresh to give the server (and the
+    // query cache invalidation once the report is sent) time to catch up
     if (state.NowPlayingItem && state.NowPlayingItem.MediaType === 'Video') {
         if (eventsToMonitor.indexOf('videoplayback') !== -1) {
-            itemsContainer.notifyRefreshNeeded(true);
+            itemsContainer.notifyRefreshNeeded(false, USER_DATA_REFRESH_DELAY_MS);
             return;
         }
     } else if (state.NowPlayingItem?.MediaType === 'Audio' && eventsToMonitor.indexOf('audioplayback') !== -1) {
-        itemsContainer.notifyRefreshNeeded(true);
+        itemsContainer.notifyRefreshNeeded(false, USER_DATA_REFRESH_DELAY_MS);
         return;
     }
 }

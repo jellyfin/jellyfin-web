@@ -2,9 +2,10 @@ import { OutboundWebSocketMessageType } from '@jellyfin/sdk/lib/websocket';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, type FC } from 'react';
 
+import { playbackManager } from 'components/playback/playbackmanager';
 import { EventType } from 'constants/eventType';
 import { useApi } from 'hooks/useApi';
-import Events from 'utils/events';
+import Events, { type Event } from 'utils/events';
 
 /**
  * Per-user query keys whose results depend on user data (played state, resume position, favorites).
@@ -16,7 +17,7 @@ const USER_DATA_QUERY_KEYS = [
     'LatestMedia',
     'NextUp',
     'ResumeItems'
-];
+] as const;
 
 /** Component that handles mapping events to query client actions. */
 const QueryClientEventHandler: FC = () => {
@@ -54,6 +55,31 @@ const QueryClientEventHandler: FC = () => {
     useEffect(() => (
         api?.subscribe([OutboundWebSocketMessageType.UserDataChanged], invalidateItemQueries)
     ), [api, invalidateItemQueries]);
+
+    useEffect(() => {
+        // The playback stop report is sent asynchronously after the playbackstop event, so wait for it to be sent
+        // before invalidating, otherwise the queries could refetch the pre-stop state. This also covers the case where
+        // the UserDataChanged message is never received (i.e. the websocket is disconnected).
+        let isStopPending = false;
+
+        const onPlaybackStop = () => {
+            isStopPending = true;
+        };
+
+        const onReportPlayback = (_e: Event, isSent: boolean) => {
+            if (!isStopPending || !isSent) return;
+            isStopPending = false;
+            void invalidateItemQueries();
+        };
+
+        Events.on(playbackManager, 'playbackstop', onPlaybackStop);
+        Events.on(playbackManager, 'reportplayback', onReportPlayback);
+
+        return () => {
+            Events.off(playbackManager, 'playbackstop', onPlaybackStop);
+            Events.off(playbackManager, 'reportplayback', onReportPlayback);
+        };
+    }, [invalidateItemQueries]);
 
     return null;
 };

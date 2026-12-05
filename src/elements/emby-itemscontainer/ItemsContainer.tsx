@@ -23,6 +23,8 @@ import focusManager from 'components/focusManager';
 import type { ParentId } from 'types/library';
 import type { PlaybackStopInfo } from 'types/playbackStopInfo';
 
+import { REFRESH_DELAY_MS } from './constants';
+
 function disableEvent(e: MouseEvent) {
     e.preventDefault();
     e.stopPropagation();
@@ -187,7 +189,7 @@ const ItemsContainer: FC<PropsWithChildren<ItemsContainerProps>> = ({
             if (isInForeground === true) {
                 reloadItems();
             } else {
-                timerRef.current = setTimeout(() => reloadItems(), 10000);
+                timerRef.current = setTimeout(() => reloadItems(), REFRESH_DELAY_MS);
             }
         },
         [reloadItems]
