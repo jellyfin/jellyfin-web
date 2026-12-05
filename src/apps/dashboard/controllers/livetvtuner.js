@@ -75,6 +75,7 @@ function fillTunerHostInfo(view, info) {
     view.querySelector('.chkStreamSharing').checked = info.AllowStreamSharing;
     view.querySelector('.chkIgnoreDts').checked = info.IgnoreDts;
     view.querySelector('.chkReadInputAtNativeFramerate').checked = info.ReadAtNativeFramerate;
+    view.querySelector('.chkPreserveChannelIcons').checked = info.PreserveChannelIcons;
     view.querySelector('.txtFallbackMaxStreamingBitrate').value = info.FallbackMaxStreamingBitrate / 1e6 || '30';
     view.querySelector('.txtTunerCount').value = info.TunerCount || '0';
 }
@@ -95,7 +96,8 @@ function submitForm(page) {
         AllowStreamSharing: page.querySelector('.chkStreamSharing').checked,
         EnableStreamLooping: page.querySelector('.chkStreamLoop').checked,
         IgnoreDts: page.querySelector('.chkIgnoreDts').checked,
-        ReadAtNativeFramerate: page.querySelector('.chkReadInputAtNativeFramerate').checked
+        ReadAtNativeFramerate: page.querySelector('.chkReadInputAtNativeFramerate').checked,
+        PreserveChannelIcons: page.querySelector('.chkPreserveChannelIcons').checked
     };
 
     if (isM3uVariant(info.Type)) {
@@ -203,6 +205,7 @@ function onTypeChange() {
     }
 
     view.querySelector('.fldReadInputAtNativeFramerate').classList.toggle('hide', !supportsReadInputAtNativeFramerate);
+    view.querySelector('.fldPreserveChannelIcons').classList.toggle('hide', !supportsReadInputAtNativeFramerate);
 
     if (supportsTunerCount) {
         view.querySelector('.fldTunerCount').classList.remove('hide');
