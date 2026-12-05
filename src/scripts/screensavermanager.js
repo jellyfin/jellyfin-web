@@ -29,8 +29,12 @@ Events.on(playbackManager, 'playbackstop', function (_e, stopInfo) {
 });
 
 function getScreensaverPlugin(isLoggedIn) {
-    let option = 'logoscreensaver';
-    if (isLoggedIn) option = userSettings.get('screensaver', false);
+    let option;
+    try {
+        option = userSettings.get('screensaver', false);
+    } catch {
+        option = isLoggedIn ? 'backdropscreensaver' : 'logoscreensaver';
+    }
 
     const plugins = pluginManager.ofType(PluginType.Screensaver);
 
@@ -113,6 +117,7 @@ function ScreenSaverManager() {
         }
 
         const screensaver = getScreensaverPlugin(isLoggedIn);
+
         if (screensaver) {
             showScreenSaver(screensaver);
         }
