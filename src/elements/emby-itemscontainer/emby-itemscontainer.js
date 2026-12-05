@@ -15,7 +15,7 @@ import inputManager from 'scripts/inputManager';
 import dom from 'utils/dom';
 import Events from 'utils/events';
 
-import { REFRESH_DELAY_MS, USER_DATA_REFRESH_DELAY_MS } from './constants';
+import { PLAYBACK_REPORTED_REFRESH_DELAY_MS, REFRESH_DELAY_MS, USER_DATA_REFRESH_DELAY_MS } from './constants';
 
 const ItemsContainerPrototype = Object.create(HTMLDivElement.prototype);
 
@@ -248,7 +248,7 @@ function onPlaybackStopped(e, stopInfo) {
 
     const eventsToMonitor = getEventsToMonitor(itemsContainer);
     // The stop report is still in flight when this event fires, so delay the refresh to give the server time to
-    // record it and the query cache to be invalidated (see QueryClientEventHandler)
+    // record it. onPlaybackReported refreshes again once the report has been sent.
     if (state.NowPlayingItem && state.NowPlayingItem.MediaType === 'Video') {
         if (eventsToMonitor.indexOf('videoplayback') !== -1) {
             itemsContainer.notifyRefreshNeeded(false, USER_DATA_REFRESH_DELAY_MS);
@@ -257,6 +257,19 @@ function onPlaybackStopped(e, stopInfo) {
     } else if (state.NowPlayingItem?.MediaType === 'Audio' && eventsToMonitor.indexOf('audioplayback') !== -1) {
         itemsContainer.notifyRefreshNeeded(false, USER_DATA_REFRESH_DELAY_MS);
         return;
+    }
+}
+
+function onPlaybackReported(e, isServerItem, method) {
+    if (!isServerItem || method !== 'reportPlaybackStopped') {
+        return;
+    }
+
+    const eventsToMonitor = getEventsToMonitor(this);
+    if (eventsToMonitor.indexOf('videoplayback') !== -1 || eventsToMonitor.indexOf('audioplayback') !== -1) {
+        // Refresh after a short delay, so QueryClientEventHandler has invalidated the cached queries regardless of the
+        // order the event handlers run in
+        this.notifyRefreshNeeded(false, PLAYBACK_REPORTED_REFRESH_DELAY_MS);
     }
 }
 
@@ -309,6 +322,7 @@ ItemsContainerPrototype.attachedCallback = function () {
     this._wsUnsubscribers = subscribeToApiClient(ServerConnections.currentApiClient());
 
     addNotificationEvent(this, 'playbackstop', onPlaybackStopped, playbackManager);
+    addNotificationEvent(this, 'reportplayback', onPlaybackReported, playbackManager);
 
     if (this.getAttribute('data-dragreorder') === 'true') {
         this.enableDragReordering(true);
@@ -332,6 +346,12 @@ ItemsContainerPrototype.detachedCallback = function () {
     this._wsUnsubscribers = [];
 
     removeNotificationEvent(this, 'playbackstop', playbackManager);
+    removeNotificationEvent(this, 'reportplayback', playbackManager);
+
+    if (this.refreshTimeout) {
+        clearTimeout(this.refreshTimeout);
+        this.refreshTimeout = null;
+    }
 
     this.fetchData = null;
     this.getItemsHtml = null;

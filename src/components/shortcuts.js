@@ -100,7 +100,9 @@ function notifyRefreshNeeded(childElement, itemsContainer) {
     itemsContainer = itemsContainer || dom.parentWithAttribute(childElement, 'is', 'emby-itemscontainer');
 
     if (itemsContainer) {
-        // Legacy webcomponent: directly call a method on the items container if it exists.
+        // Legacy webcomponent: directly call a method on the items container if it exists. Trigger the global event
+        // first so the cached queries are invalidated before the container refetches them.
+        Events.trigger(document, EventType.REFRESH_NEEDED, [childElement]);
         itemsContainer.notifyRefreshNeeded(true);
     } else {
         // React component: trigger a global event that the items container listens for.

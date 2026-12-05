@@ -1,5 +1,5 @@
 import { OutboundWebSocketMessageType } from '@jellyfin/sdk/lib/websocket';
-import { useQueryClient } from '@tanstack/react-query';
+import { type InvalidateQueryFilters, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, type FC } from 'react';
 
 import { PlaybackManagerEvent } from 'apps/legacy/features/playback/constants/playbackManagerEvent';
@@ -29,13 +29,18 @@ const QueryClientEventHandler: FC = () => {
         queryClient.clear()
     ), [queryClient]);
 
-    const invalidateItemQueries = useCallback(() => (
+    const invalidateUserDataQueries = useCallback((refetchType?: InvalidateQueryFilters['refetchType']) => (
         Promise.all(
             USER_DATA_QUERY_KEYS.map(key => queryClient.invalidateQueries({
-                queryKey: ['User', user?.Id, key]
+                queryKey: ['User', user?.Id, key],
+                refetchType
             }))
         )
     ), [queryClient, user?.Id]);
+
+    const invalidateItemQueries = useCallback(() => (
+        invalidateUserDataQueries()
+    ), [invalidateUserDataQueries]);
 
     useEffect(() => {
         Events.on(document, EventType.LANGUAGE_CHANGE, clearQueries);
@@ -59,12 +64,12 @@ const QueryClientEventHandler: FC = () => {
 
     useEffect(() => {
         // The playback stop report is sent asynchronously after the playbackstop event, so invalidate once the server
-        // has accepted it. Queries read before then could have cached the pre-stop state. This only marks the queries
-        // as stale, the next read (i.e. an items container refresh) refetches them. A container that refreshes before
-        // the report completes still relies on the UserDataChanged message to schedule another refresh.
-        const onReportPlayback = (_e: Event, isSent: boolean, method?: string) => {
-            if (isSent && method === 'reportPlaybackStopped') {
-                void invalidateItemQueries();
+        // has accepted it, since queries read before then could have cached the pre-stop state. Items containers
+        // monitoring playback refresh shortly after the same event. Active queries are not refetched
+        // here, the UserDataChanged message the server sends for the stop takes care of those.
+        const onReportPlayback = (_e: Event, isServerItem: boolean, method?: string) => {
+            if (isServerItem && method === 'reportPlaybackStopped') {
+                void invalidateUserDataQueries('none');
             }
         };
 
@@ -73,7 +78,7 @@ const QueryClientEventHandler: FC = () => {
         return () => {
             Events.off(playbackManager, PlaybackManagerEvent.ReportPlayback, onReportPlayback);
         };
-    }, [invalidateItemQueries]);
+    }, [invalidateUserDataQueries]);
 
     return null;
 };
