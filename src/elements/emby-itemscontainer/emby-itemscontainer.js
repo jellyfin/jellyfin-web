@@ -385,15 +385,26 @@ ItemsContainerPrototype.notifyRefreshNeeded = function (isInForeground, delayMs 
         return;
     }
 
+    // Don't let a change with a longer delay (i.e. a background change) postpone a pending refresh with a shorter delay
+    // (i.e. a user data change). Changes with the same or a shorter delay still debounce the pending refresh.
+    if (isInForeground !== true && this.refreshTimeout && this.refreshTimeoutDelay < delayMs) {
+        return;
+    }
+
     const timeout = this.refreshTimeout;
     if (timeout) {
         clearTimeout(timeout);
+        this.refreshTimeout = null;
     }
 
     if (isInForeground === true) {
         this.refreshItems();
     } else {
-        this.refreshTimeout = setTimeout(this.refreshItems.bind(this), delayMs);
+        this.refreshTimeoutDelay = delayMs;
+        this.refreshTimeout = setTimeout(() => {
+            this.refreshTimeout = null;
+            this.refreshItems();
+        }, delayMs);
     }
 };
 
