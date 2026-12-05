@@ -1,11 +1,11 @@
 import { BaseItemKind } from '@jellyfin/sdk/lib/generated-client/models/base-item-kind';
 import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client/models/base-item-dto';
 import { CollectionType } from '@jellyfin/sdk/lib/generated-client/models/collection-type';
-import { useQuery } from '@tanstack/react-query';
+import { type FetchStatus, useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { CardShape } from 'components/cardbuilder/utils/shape';
 import { useApi } from '../../../../../hooks/useApi';
-import { addSection, getCardOptionsFromType, getItemTypesFromCollectionType, getTitleFromType, isLivetv, sortSections } from '../utils/search';
+import { addSection, getCardOptionsFromType, getItemTypesFromCollectionType, getTitleFromType, isLivetv, isMovies, isMusic, isTVShows, sortSections } from '../utils/search';
 import { usePeopleSearch } from './usePeopleSearch';
 import { useStudiosSearch } from './useStudiosSearch';
 import { useVideoSearch } from './useVideoSearch';
@@ -16,28 +16,33 @@ import { useProgramsSearch } from './useProgramsSearch';
 import { LIVETV_CARD_OPTIONS } from '../constants/liveTvCardOptions';
 import { PersonKind } from '@jellyfin/sdk/lib/generated-client/models/person-kind';
 
+// A disabled query stays pending with an idle fetch status, so only the searches that run are waited for
+const isWaiting = (query: { isPending: boolean, fetchStatus: FetchStatus }) => query.isPending && query.fetchStatus !== 'idle';
+
 export const useSearchItems = (
     parentId?: string,
     collectionType?: CollectionType,
     searchTerm?: string
 ) => {
-    const { data: artists, isLoading: isArtistsLoading } = usePeopleSearch(parentId, collectionType, searchTerm, { personTypes: [PersonKind.Artist, PersonKind.AlbumArtist] });
-    const { data: people, isLoading: isPeopleLoading } = usePeopleSearch(parentId, collectionType, searchTerm, { excludePersonTypes: [PersonKind.Artist, PersonKind.AlbumArtist] });
-    const { data: studios, isLoading: isStudiosLoading } = useStudiosSearch(parentId, collectionType, searchTerm);
-    const { data: videos, isLoading: isVideosLoading } = useVideoSearch(parentId, collectionType, searchTerm);
-    const { data: programs, isLoading: isProgramsLoading } = useProgramsSearch(parentId, collectionType, searchTerm);
-    const { data: liveTvSections, isLoading: isLiveTvLoading } = useLiveTvSearch(parentId, collectionType, searchTerm);
+    const isArtistsSearch = !collectionType || isMusic(collectionType);
+    const isPeopleSearch = !collectionType || isMovies(collectionType) || isTVShows(collectionType);
+
+    const artistsQuery = usePeopleSearch(parentId, collectionType, searchTerm, isArtistsSearch, { personTypes: [PersonKind.Artist, PersonKind.AlbumArtist] });
+    const peopleQuery = usePeopleSearch(parentId, collectionType, searchTerm, isPeopleSearch, { excludePersonTypes: [PersonKind.Artist, PersonKind.AlbumArtist] });
+    const studiosQuery = useStudiosSearch(parentId, collectionType, searchTerm);
+    const videosQuery = useVideoSearch(parentId, collectionType, searchTerm);
+    const programsQuery = useProgramsSearch(parentId, collectionType, searchTerm);
+    const liveTvQuery = useLiveTvSearch(parentId, collectionType, searchTerm);
     const { api, user } = useApi();
     const userId = user?.Id;
 
     const isLiveTvCollection = !!collectionType && isLivetv(collectionType);
+    const itemTypes: BaseItemKind[] = useMemo(() => getItemTypesFromCollectionType(collectionType), [collectionType]);
 
-    // The main search runs in parallel with the searches above instead of waiting for them
-    const { data: searchData, isLoading: isItemsLoading } = useQuery({
+    // Runs in parallel with the searches above
+    const itemsQuery = useQuery({
         queryKey: ['Search', 'Items', collectionType, parentId, searchTerm],
         queryFn: ({ signal }) => {
-            const itemTypes: BaseItemKind[] = getItemTypesFromCollectionType(collectionType);
-
             return fetchItemsByType(
                 api!,
                 userId,
@@ -54,18 +59,25 @@ export const useSearchItems = (
         enabled: !!api && !!userId && !isLiveTvCollection
     });
 
-    // isLoading is false for disabled queries, so only the searches that run for this collection are waited for
     const isPending = (
         !api
         || !userId
-        || isArtistsLoading
-        || isPeopleLoading
-        || isStudiosLoading
-        || isVideosLoading
-        || isProgramsLoading
-        || isLiveTvLoading
-        || isItemsLoading
+        || isWaiting(artistsQuery)
+        || isWaiting(peopleQuery)
+        || isWaiting(studiosQuery)
+        || isWaiting(videosQuery)
+        || isWaiting(programsQuery)
+        || isWaiting(liveTvQuery)
+        || isWaiting(itemsQuery)
     );
+
+    const artists = artistsQuery.data;
+    const people = peopleQuery.data;
+    const studios = studiosQuery.data;
+    const videos = videosQuery.data;
+    const programs = programsQuery.data;
+    const liveTvSections = liveTvQuery.data;
+    const searchData = itemsQuery.data;
 
     const data = useMemo(() => {
         if (isPending) {
@@ -99,8 +111,6 @@ export const useSearchItems = (
         });
 
         if (searchData?.Items) {
-            const itemTypes: BaseItemKind[] = getItemTypesFromCollectionType(collectionType);
-
             for (const itemType of itemTypes) {
                 const items: BaseItemDto[] = [];
                 for (const searchItem of searchData.Items) {
@@ -116,7 +126,7 @@ export const useSearchItems = (
     }, [
         isPending,
         isLiveTvCollection,
-        collectionType,
+        itemTypes,
         artists,
         people,
         studios,

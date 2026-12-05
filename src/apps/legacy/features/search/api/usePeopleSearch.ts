@@ -4,7 +4,6 @@ import { useQuery } from '@tanstack/react-query';
 import { AxiosRequestConfig } from 'axios';
 import { useApi } from 'hooks/useApi';
 import { QUERY_OPTIONS } from '../constants/queryOptions';
-import { isMovies, isTVShows } from '../utils/search';
 import { PersonApiGetPersonsRequest } from '@jellyfin/sdk/lib/generated-client/api/person-api';
 import { getPersonApi } from '@jellyfin/sdk/lib/utils/api/person-api';
 
@@ -26,15 +25,14 @@ const fetchPeople = async (
 };
 
 export const usePeopleSearch = (
-    parentId?: string,
-    collectionType?: CollectionType,
-    searchTerm?: string,
+    parentId: string | undefined,
+    collectionType: CollectionType | undefined,
+    searchTerm: string | undefined,
+    isEnabled: boolean,
     params?: PersonApiGetPersonsRequest
 ) => {
     const { api, user } = useApi();
     const userId = user?.Id;
-
-    const isPeopleEnabled = (!collectionType || isMovies(collectionType) || isTVShows(collectionType));
 
     return useQuery({
         queryKey: ['Search', 'People', collectionType, parentId, searchTerm, params],
@@ -47,6 +45,6 @@ export const usePeopleSearch = (
             },
             { signal }
         ),
-        enabled: !!api && !!userId && isPeopleEnabled
+        enabled: !!api && !!userId && isEnabled
     });
 };

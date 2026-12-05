@@ -113,6 +113,7 @@
 - [TheDreadPirate](https://github.com/thedreaddpirate)
 - [bymoxb](https://github.com/bymoxb)
 - [maxileith](https://github.com/maxileith)
+- [Chris Leppanen](https://github.com/twistor)
 
 ## Emby Contributors
 
