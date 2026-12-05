@@ -247,8 +247,8 @@ function onPlaybackStopped(e, stopInfo) {
     const state = stopInfo.state;
 
     const eventsToMonitor = getEventsToMonitor(itemsContainer);
-    // The stop report is still in flight when this event fires, so delay the refresh to give the server (and the
-    // query cache invalidation once the report is sent) time to catch up
+    // The stop report is still in flight when this event fires, so delay the refresh to give the server time to
+    // record it and the query cache to be invalidated (see QueryClientEventHandler)
     if (state.NowPlayingItem && state.NowPlayingItem.MediaType === 'Video') {
         if (eventsToMonitor.indexOf('videoplayback') !== -1) {
             itemsContainer.notifyRefreshNeeded(false, USER_DATA_REFRESH_DELAY_MS);

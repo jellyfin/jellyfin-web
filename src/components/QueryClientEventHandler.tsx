@@ -2,6 +2,7 @@ import { OutboundWebSocketMessageType } from '@jellyfin/sdk/lib/websocket';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, type FC } from 'react';
 
+import { PlaybackManagerEvent } from 'apps/legacy/features/playback/constants/playbackManagerEvent';
 import { playbackManager } from 'components/playback/playbackmanager';
 import { EventType } from 'constants/eventType';
 import { useApi } from 'hooks/useApi';
@@ -57,27 +58,20 @@ const QueryClientEventHandler: FC = () => {
     ), [api, invalidateItemQueries]);
 
     useEffect(() => {
-        // The playback stop report is sent asynchronously after the playbackstop event, so wait for it to be sent
-        // before invalidating, otherwise the queries could refetch the pre-stop state. This also covers the case where
-        // the UserDataChanged message is never received (i.e. the websocket is disconnected).
-        let isStopPending = false;
-
-        const onPlaybackStop = () => {
-            isStopPending = true;
+        // The playback stop report is sent asynchronously after the playbackstop event, so invalidate once the server
+        // has accepted it. Queries read before then could have cached the pre-stop state. This only marks the queries
+        // as stale, the next read (i.e. an items container refresh) refetches them. A container that refreshes before
+        // the report completes still relies on the UserDataChanged message to schedule another refresh.
+        const onReportPlayback = (_e: Event, isSent: boolean, method?: string) => {
+            if (isSent && method === 'reportPlaybackStopped') {
+                void invalidateItemQueries();
+            }
         };
 
-        const onReportPlayback = (_e: Event, isSent: boolean) => {
-            if (!isStopPending || !isSent) return;
-            isStopPending = false;
-            void invalidateItemQueries();
-        };
-
-        Events.on(playbackManager, 'playbackstop', onPlaybackStop);
-        Events.on(playbackManager, 'reportplayback', onReportPlayback);
+        Events.on(playbackManager, PlaybackManagerEvent.ReportPlayback, onReportPlayback);
 
         return () => {
-            Events.off(playbackManager, 'playbackstop', onPlaybackStop);
-            Events.off(playbackManager, 'reportplayback', onReportPlayback);
+            Events.off(playbackManager, PlaybackManagerEvent.ReportPlayback, onReportPlayback);
         };
     }, [invalidateItemQueries]);
 
