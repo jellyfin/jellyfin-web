@@ -84,7 +84,7 @@ function ScreenSaverManager() {
             throw new Error('There is no active screensaver.');
         }
 
-        event.preventDefault();
+        event?.preventDefault();
 
         console.debug('Hiding screensaver ' + activeScreenSaver.name);
 
