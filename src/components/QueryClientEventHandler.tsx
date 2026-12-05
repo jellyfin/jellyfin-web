@@ -6,6 +6,18 @@ import { EventType } from 'constants/eventType';
 import { useApi } from 'hooks/useApi';
 import Events from 'utils/events';
 
+/**
+ * Per-user query keys whose results depend on user data (played state, resume position, favorites).
+ * These need to be invalidated when user data changes, otherwise the home sections keep serving the cached (and
+ * persisted) results until they become stale.
+ */
+const USER_DATA_QUERY_KEYS = [
+    'Items',
+    'LatestMedia',
+    'NextUp',
+    'ResumeItems'
+];
+
 /** Component that handles mapping events to query client actions. */
 const QueryClientEventHandler: FC = () => {
     const queryClient = useQueryClient();
@@ -16,9 +28,11 @@ const QueryClientEventHandler: FC = () => {
     ), [queryClient]);
 
     const invalidateItemQueries = useCallback(() => (
-        queryClient.invalidateQueries({
-            queryKey: ['User', user?.Id, 'Items']
-        })
+        Promise.all(
+            USER_DATA_QUERY_KEYS.map(key => queryClient.invalidateQueries({
+                queryKey: ['User', user?.Id, key]
+            }))
+        )
     ), [queryClient, user?.Id]);
 
     useEffect(() => {
