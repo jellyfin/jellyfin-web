@@ -38,7 +38,7 @@ export interface PlaybackSubscriber {
     onPlayerTimeUpdate?(e: Event): void
     onPlayerUnpause?(e: Event): void
     onPlayerVolumeChange?(e: Event): void
-    onReportPlayback?(e: Event, isServerItem: boolean): void
+    onReportPlayback?(e: Event, isServerItem: boolean, method?: string): void
 }
 
 // eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging

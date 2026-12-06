@@ -100,7 +100,7 @@ function reportPlayback(playbackManagerInstance, state, player, reportPlaylist, 
     const reportPlaybackPromise = apiClient[method](info);
     // Notify that report has been sent
     reportPlaybackPromise.then(() => {
-        Events.trigger(playbackManagerInstance, 'reportplayback', [true]);
+        Events.trigger(playbackManagerInstance, 'reportplayback', [true, method]);
     });
 }
 
