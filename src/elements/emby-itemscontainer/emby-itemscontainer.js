@@ -3,6 +3,7 @@ import { OutboundWebSocketMessageType } from '@jellyfin/sdk/lib/websocket';
 import 'webcomponents.js/webcomponents-lite';
 import Sortable from 'sortablejs';
 
+import { PlaybackManagerEvent } from 'apps/legacy/features/playback/constants/playbackManagerEvent';
 import focusManager from 'components/focusManager';
 import imageLoader from 'components/images/imageLoader';
 import layoutManager from 'components/layoutManager';
@@ -267,8 +268,8 @@ function onPlaybackReported(e, isServerItem, method) {
 
     const eventsToMonitor = getEventsToMonitor(this);
     if (eventsToMonitor.indexOf('videoplayback') !== -1 || eventsToMonitor.indexOf('audioplayback') !== -1) {
-        // Refresh after a short delay, so QueryClientEventHandler has invalidated the cached queries regardless of the
-        // order the event handlers run in
+        // Events handlers run synchronously, so deferring the refresh makes it run after QueryClientEventHandler has
+        // invalidated the cached queries, regardless of the order the handlers were registered in
         this.notifyRefreshNeeded(false, PLAYBACK_REPORTED_REFRESH_DELAY_MS);
     }
 }
@@ -321,8 +322,8 @@ ItemsContainerPrototype.attachedCallback = function () {
 
     this._wsUnsubscribers = subscribeToApiClient(ServerConnections.currentApiClient());
 
-    addNotificationEvent(this, 'playbackstop', onPlaybackStopped, playbackManager);
-    addNotificationEvent(this, 'reportplayback', onPlaybackReported, playbackManager);
+    addNotificationEvent(this, PlaybackManagerEvent.PlaybackStop, onPlaybackStopped, playbackManager);
+    addNotificationEvent(this, PlaybackManagerEvent.ReportPlayback, onPlaybackReported, playbackManager);
 
     if (this.getAttribute('data-dragreorder') === 'true') {
         this.enableDragReordering(true);
@@ -345,8 +346,8 @@ ItemsContainerPrototype.detachedCallback = function () {
     });
     this._wsUnsubscribers = [];
 
-    removeNotificationEvent(this, 'playbackstop', playbackManager);
-    removeNotificationEvent(this, 'reportplayback', playbackManager);
+    removeNotificationEvent(this, PlaybackManagerEvent.PlaybackStop, playbackManager);
+    removeNotificationEvent(this, PlaybackManagerEvent.ReportPlayback, playbackManager);
 
     if (this.refreshTimeout) {
         clearTimeout(this.refreshTimeout);
