@@ -1,6 +1,6 @@
 import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client/models/base-item-dto';
-import type { GroupRepeatMode } from '@jellyfin/sdk/lib/generated-client/models/group-repeat-mode';
-import type { GroupShuffleMode } from '@jellyfin/sdk/lib/generated-client/models/group-shuffle-mode';
+import { GroupRepeatMode } from '@jellyfin/sdk/lib/generated-client/models/group-repeat-mode';
+import { GroupShuffleMode } from '@jellyfin/sdk/lib/generated-client/models/group-shuffle-mode';
 
 import { randomInt } from '@/utils/number';
 import type { Nullable } from '@/types/nullable';
@@ -46,8 +46,8 @@ class PlayQueueManager {
     constructor() {
         this._sortedPlaylist = [];
         this._playlist = [];
-        this._repeatMode = 'RepeatNone';
-        this._shuffleMode = 'Sorted';
+        this._repeatMode = GroupRepeatMode.RepeatNone;
+        this._shuffleMode = GroupShuffleMode.Sorted;
     }
 
     getPlaylist() {
@@ -63,7 +63,7 @@ class PlayQueueManager {
 
         this._currentPlaylistItemId = null;
         this._playlist = items;
-        this._repeatMode = 'RepeatNone';
+        this._repeatMode = GroupRepeatMode.RepeatNone;
     }
 
     queue(items: BaseItemDto[]) {
@@ -88,7 +88,7 @@ class PlayQueueManager {
             this._playlist[j] = temp;
         }
         this._playlist.unshift(currentPlaylistItem);
-        this._shuffleMode = 'Shuffle';
+        this._shuffleMode = GroupShuffleMode.Shuffle;
     }
 
     sortShuffledPlaylist() {
@@ -97,7 +97,7 @@ class PlayQueueManager {
             this._playlist.push(item);
         }
         this._sortedPlaylist = [];
-        this._shuffleMode = 'Sorted';
+        this._shuffleMode = GroupShuffleMode.Sorted;
     }
 
     clearPlaylist(clearCurrentItem = false) {
@@ -157,19 +157,13 @@ class PlayQueueManager {
             };
         }
 
-        // Widened so the nullable playlist item ids below can be looked up
-        const ids: ReadonlyArray<Nullable<string>> = playlistItemIds;
+        // Items without an id can never be removed by id
+        const isRemoved = (id: Nullable<string>) => id != null && playlistItemIds.includes(id);
 
-        const currentPlaylistItemId = this.getCurrentPlaylistItemId();
-        const isCurrentIndex = ids.indexOf(currentPlaylistItemId) !== -1;
+        const isCurrentIndex = isRemoved(this.getCurrentPlaylistItemId());
 
-        this._sortedPlaylist = this._sortedPlaylist.filter(function (item) {
-            return !ids.includes(item.PlaylistItemId);
-        });
-
-        this._playlist = this._playlist.filter(function (item) {
-            return !ids.includes(item.PlaylistItemId);
-        });
+        this._sortedPlaylist = this._sortedPlaylist.filter(item => !isRemoved(item.PlaylistItemId));
+        this._playlist = this._playlist.filter(item => !isRemoved(item.PlaylistItemId));
 
         return {
             result: 'removed',
@@ -214,13 +208,12 @@ class PlayQueueManager {
         this._sortedPlaylist = [];
         this._playlist = [];
         this._currentPlaylistItemId = null;
-        this._repeatMode = 'RepeatNone';
-        this._shuffleMode = 'Sorted';
+        this._repeatMode = GroupRepeatMode.RepeatNone;
+        this._shuffleMode = GroupShuffleMode.Sorted;
     }
 
     setRepeatMode(value: GroupRepeatMode) {
-        const repeatModes: GroupRepeatMode[] = ['RepeatOne', 'RepeatAll', 'RepeatNone'];
-        if (repeatModes.includes(value)) {
+        if (Object.values(GroupRepeatMode).includes(value)) {
             this._repeatMode = value;
         } else {
             throw new TypeError('invalid value provided for setRepeatMode');
@@ -233,10 +226,10 @@ class PlayQueueManager {
 
     setShuffleMode(value: GroupShuffleMode) {
         switch (value) {
-            case 'Shuffle':
+            case GroupShuffleMode.Shuffle:
                 this.shufflePlaylist();
                 break;
-            case 'Sorted':
+            case GroupShuffleMode.Sorted:
                 this.sortShuffledPlaylist();
                 break;
             default:
@@ -246,11 +239,11 @@ class PlayQueueManager {
 
     toggleShuffleMode() {
         switch (this._shuffleMode) {
-            case 'Shuffle':
-                this.setShuffleMode('Sorted');
+            case GroupShuffleMode.Shuffle:
+                this.setShuffleMode(GroupShuffleMode.Sorted);
                 break;
-            case 'Sorted':
-                this.setShuffleMode('Shuffle');
+            case GroupShuffleMode.Sorted:
+                this.setShuffleMode(GroupShuffleMode.Shuffle);
                 break;
             default:
                 throw new TypeError('current value for shufflequeue is invalid');
@@ -267,10 +260,10 @@ class PlayQueueManager {
         const playlistLength = playlist.length;
 
         switch (this.getRepeatMode()) {
-            case 'RepeatOne':
+            case GroupRepeatMode.RepeatOne:
                 newIndex = this.getCurrentPlaylistIndex();
                 break;
-            case 'RepeatAll':
+            case GroupRepeatMode.RepeatAll:
                 newIndex = this.getCurrentPlaylistIndex() + 1;
                 if (newIndex >= playlistLength) {
                     newIndex = 0;

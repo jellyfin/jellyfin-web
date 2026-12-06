@@ -4,6 +4,8 @@
  */
 
 import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client/models/base-item-dto';
+import { GroupRepeatMode } from '@jellyfin/sdk/lib/generated-client/models/group-repeat-mode';
+import type { GroupShuffleMode } from '@jellyfin/sdk/lib/generated-client/models/group-shuffle-mode';
 
 import type { MovePlaylistItemResult, NextItemInfo } from '@/components/playback/PlayQueueManager';
 import type { Nullable } from '@/types/nullable';
@@ -144,7 +146,7 @@ class QueueManager {
     /**
      * Placeholder for original PlayQueueManager method.
      */
-    getRepeatMode(): string {
+    getRepeatMode(): GroupRepeatMode {
         return this.queueCore.getRepeatMode();
     }
 
@@ -165,7 +167,7 @@ class QueueManager {
     /**
      * Placeholder for original PlayQueueManager method.
      */
-    getShuffleMode(): string {
+    getShuffleMode(): GroupShuffleMode {
         return this.queueCore.getShuffleMode();
     }
 
@@ -177,10 +179,10 @@ class QueueManager {
         let newIndex: number;
 
         switch (this.getRepeatMode()) {
-            case 'RepeatOne':
+            case GroupRepeatMode.RepeatOne:
                 newIndex = this.getCurrentPlaylistIndex();
                 break;
-            case 'RepeatAll':
+            case GroupRepeatMode.RepeatAll:
                 newIndex = this.getCurrentPlaylistIndex() + 1;
                 if (newIndex >= playlist.length) {
                     newIndex = 0;
