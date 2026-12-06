@@ -1,6 +1,7 @@
 import { getLibraryApi } from '@jellyfin/sdk/lib/utils/api/library-api';
 import { Archive } from 'libarchive.js';
 
+import { PlayerEvent } from 'apps/legacy/features/playback/constants/playerEvent';
 import { PluginType } from 'constants/pluginType';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import screenSaverManager from 'scripts/screensavermanager';
@@ -61,7 +62,7 @@ export class ComicsPlayer {
             src: this.item
         };
 
-        Events.trigger(this, 'stopped', [stopInfo]);
+        Events.trigger(this, PlayerEvent.Stopped, [stopInfo]);
 
         const mediaSourceId = this.item.Id;
         userSettings.setComicsPlayerSettings(this.comicsPlayerSettings, mediaSourceId);
@@ -316,7 +317,7 @@ export class ComicsPlayer {
                 // save current page ( a page is an image file inside the archive )
                 this.swiperInstance.on('slideChange', () => {
                     this.currentPage = this.swiperInstance.activeIndex;
-                    Events.trigger(this, 'pause');
+                    Events.trigger(this, PlayerEvent.Pause);
                 });
             });
     }

@@ -1,3 +1,4 @@
+import { PlayerEvent } from 'apps/legacy/features/playback/constants/playerEvent';
 import { PluginType } from 'constants/pluginType';
 import globalize from 'lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
@@ -472,14 +473,14 @@ function bindEvents(instance, player) {
     };
 
     instance.onTimeUpdate = localOnTimeUpdate;
-    Events.on(player, 'timeupdate', localOnTimeUpdate);
+    Events.on(player, PlayerEvent.TimeUpdate, localOnTimeUpdate);
 }
 
 function unbindEvents(instance, player) {
     const localOnTimeUpdate = instance.onTimeUpdate;
 
     if (localOnTimeUpdate) {
-        Events.off(player, 'timeupdate', localOnTimeUpdate);
+        Events.off(player, PlayerEvent.TimeUpdate, localOnTimeUpdate);
     }
 }
 

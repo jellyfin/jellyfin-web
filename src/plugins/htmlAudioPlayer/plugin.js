@@ -1,3 +1,4 @@
+import { PlayerEvent } from 'apps/legacy/features/playback/constants/playerEvent';
 import { AppFeature } from 'constants/appFeature';
 import { PluginType } from 'constants/pluginType';
 import { MediaError } from 'types/mediaError';
@@ -326,7 +327,7 @@ class HtmlAudioPlayer {
             // Don't trigger events after user stop
             if (!self._isFadingOut) {
                 self._currentTime = time;
-                Events.trigger(self, 'timeupdate');
+                Events.trigger(self, PlayerEvent.TimeUpdate);
             }
         }
 
@@ -336,7 +337,7 @@ class HtmlAudioPlayer {
                 if (browser.safari && self.gainNode) {
                     self.gainNode.gain.value = this.volume * self.normalizationGain;
                 }
-                Events.trigger(self, 'volumechange');
+                Events.trigger(self, PlayerEvent.VolumeChange);
             }
         }
 
@@ -347,19 +348,19 @@ class HtmlAudioPlayer {
 
                 htmlMediaHelper.seekOnPlaybackStart(self, e.target, self._currentPlayOptions.playerStartPositionTicks);
             }
-            Events.trigger(self, 'playing');
+            Events.trigger(self, PlayerEvent.Playing);
         }
 
         function onPlay() {
-            Events.trigger(self, 'unpause');
+            Events.trigger(self, PlayerEvent.Unpause);
         }
 
         function onPause() {
-            Events.trigger(self, 'pause');
+            Events.trigger(self, PlayerEvent.Pause);
         }
 
         function onWaiting() {
-            Events.trigger(self, 'waiting');
+            Events.trigger(self, PlayerEvent.Waiting);
         }
 
         function onError() {

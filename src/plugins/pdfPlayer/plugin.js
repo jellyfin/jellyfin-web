@@ -1,5 +1,6 @@
 import { getLibraryApi } from '@jellyfin/sdk/lib/utils/api/library-api';
 
+import { PlayerEvent } from 'apps/legacy/features/playback/constants/playerEvent';
 import { PluginType } from 'constants/pluginType';
 
 import loading from '../../components/loading/loading';
@@ -53,7 +54,7 @@ export class PdfPlayer {
             src: this.item
         };
 
-        Events.trigger(this, 'stopped', [stopInfo]);
+        Events.trigger(this, PlayerEvent.Stopped, [stopInfo]);
 
         const elem = this.mediaElement;
         if (elem) {
@@ -242,7 +243,7 @@ export class PdfPlayer {
         this.loadPage(this.progress + 2);
         this.progress = this.progress + 1;
 
-        Events.trigger(this, 'pause');
+        Events.trigger(this, PlayerEvent.Pause);
     }
 
     previous() {
@@ -250,7 +251,7 @@ export class PdfPlayer {
         this.loadPage(this.progress);
         this.progress = this.progress - 1;
 
-        Events.trigger(this, 'pause');
+        Events.trigger(this, PlayerEvent.Pause);
     }
 
     loadPage(number) {

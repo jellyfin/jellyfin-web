@@ -1,3 +1,4 @@
+import { PlaybackManagerEvent } from 'apps/legacy/features/playback/constants/playbackManagerEvent';
 import autoFocuser from 'components/autoFocuser';
 import cardBuilder from 'components/cardbuilder/cardBuilder';
 import { getBackdropShape } from 'components/cardbuilder/utils/shape';
@@ -372,13 +373,13 @@ export default function (view, params) {
             }
         }
 
-        Events.on(playbackManager, 'playbackstop', onPlaybackStop);
+        Events.on(playbackManager, PlaybackManagerEvent.PlaybackStop, onPlaybackStop);
         self._unsubscribeUserData = apiClient.subscribe([OutboundWebSocketMessageType.UserDataChanged], onUserDataChanged);
         inputManager.on(window, onInputCommand);
     });
     view.addEventListener('viewbeforehide', function () {
         inputManager.off(window, onInputCommand);
-        Events.off(playbackManager, 'playbackstop', onPlaybackStop);
+        Events.off(playbackManager, PlaybackManagerEvent.PlaybackStop, onPlaybackStop);
         self._unsubscribeUserData?.();
         self._unsubscribeUserData = null;
     });
