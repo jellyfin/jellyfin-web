@@ -3,30 +3,30 @@
  * @module components/subtitleSettings/subtitleAppearanceHelper
  */
 
-function getTextStyles(settings, preview) {
-    const list = [];
+export const ANCHOR_BOTTOM_CLASS = 'subtitlesAnchorBottom';
 
+function getFontSize(settings) {
     switch (settings.textSize || '') {
         case 'smaller':
-            list.push({ name: 'font-size', value: '.8em' });
-            break;
+            return '.8em';
         case 'small':
-            list.push({ name: 'font-size', value: 'inherit' });
-            break;
+            return 'inherit';
         case 'larger':
-            list.push({ name: 'font-size', value: '2em' });
-            break;
+            return '2em';
         case 'extralarge':
-            list.push({ name: 'font-size', value: '2.2em' });
-            break;
+            return '2.2em';
         case 'large':
-            list.push({ name: 'font-size', value: '1.72em' });
-            break;
+            return '1.72em';
         case 'medium':
         default:
-            list.push({ name: 'font-size', value: '1.36em' });
-            break;
+            return '1.36em';
     }
+}
+
+function getTextStyles(settings) {
+    const list = [];
+
+    list.push({ name: 'font-size', value: getFontSize(settings) });
 
     switch (settings.textWeight || '') {
         case 'bold':
@@ -98,35 +98,52 @@ function getTextStyles(settings, preview) {
             break;
     }
 
-    if (!preview) {
-        const pos = parseInt(settings.verticalPosition, 10);
-        const lineHeight = 1.35; // FIXME: It is better to read this value from element
-        if (pos < 0) {
-            const margin = Math.abs(pos + 1) * lineHeight;
-            list.push({ name: 'margin-bottom', value: `${margin}em` });
-            list.push({ name: 'margin-top', value: '' });
-        } else {
-            const margin = pos * lineHeight;
-            list.push({ name: 'margin-bottom', value: '' });
-            list.push({ name: 'margin-top', value: `${margin}em` });
-        }
-    }
-
     return list;
+}
+
+function getVerticalPosition(settings) {
+    return Number.parseInt(settings.verticalPosition, 10);
+}
+
+/**
+ * Whether the text is anchored to the bottom edge of the window.
+ * Negative positions count lines up from the bottom, zero and positive positions count lines down from the top.
+ */
+function isAnchoredToBottom(settings) {
+    return getVerticalPosition(settings) < 0;
 }
 
 function getWindowStyles(settings, preview) {
     const list = [];
 
     if (!preview) {
-        const pos = parseInt(settings.verticalPosition, 10);
-        if (pos < 0) {
-            list.push({ name: 'top', value: '' });
-            list.push({ name: 'bottom', value: '0' });
-        } else {
-            list.push({ name: 'top', value: '0' });
-            list.push({ name: 'bottom', value: '' });
-        }
+        // The window spans the whole screen; the text is pushed to the anchored edge (see ANCHOR_BOTTOM_CLASS)
+        list.push({ name: 'top', value: '0' });
+        list.push({ name: 'bottom', value: '0' });
+    }
+
+    return list;
+}
+
+/**
+ * The vertical offset is applied as the height of a spacer element between the text and the anchored edge,
+ * so it can shrink to the space the text leaves instead of pushing the text off screen.
+ */
+function getSpacerStyles(settings, preview) {
+    const list = [];
+
+    if (!preview) {
+        const pos = getVerticalPosition(settings);
+        const lineHeight = 1.35; // FIXME: It is better to read this value from element
+        const lines = pos < 0 ? Math.abs(pos + 1) : pos;
+        const offset = `${Number((lines * lineHeight).toFixed(3))}em`;
+
+        // Same font size as the text, so the offset is measured in text lines
+        list.push(
+            { name: 'font-size', value: getFontSize(settings) },
+            { name: '-webkit-flex-basis', value: offset },
+            { name: 'flex-basis', value: offset }
+        );
     }
 
     return list;
@@ -134,8 +151,9 @@ function getWindowStyles(settings, preview) {
 
 export function getStyles(settings, preview) {
     return {
-        text: getTextStyles(settings, preview),
-        window: getWindowStyles(settings, preview)
+        text: getTextStyles(settings),
+        window: getWindowStyles(settings, preview),
+        spacer: getSpacerStyles(settings, preview)
     };
 }
 
@@ -155,6 +173,14 @@ export function applyStyles(elements, appearanceSettings) {
     }
     if (elements.window) {
         applyStyleList(styles.window, elements.window);
+
+        if (!elements.preview) {
+            // Anchoring uses flexbox properties set in stylesheets, so they get vendor prefixes for older engines
+            elements.window.classList.toggle(ANCHOR_BOTTOM_CLASS, isAnchoredToBottom(appearanceSettings));
+        }
+    }
+    if (elements.spacer) {
+        applyStyleList(styles.spacer, elements.spacer);
     }
 }
 export default {

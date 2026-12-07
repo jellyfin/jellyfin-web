@@ -4,7 +4,10 @@
     height: 100%;
     top: 0;
     left: 0;
-    z-index: 1000;
+
+    /* Cover the whole screen like subtitles over the video player: above the app bar and drawer
+       (MUI appBar 1100 / drawer 1200, legacy .skinHeader 999), but below dialogs (MUI modal 1300) */
+    z-index: 1250;
     pointer-events: none;
     transition: 0.2s;
 }
@@ -13,14 +16,39 @@
     opacity: 0;
 }
 
+/* Mirrors .videoSubtitles in the video player, so the preview matches the rendered subtitles */
 .subtitleappearance-fullpreview-window {
     position: absolute;
-    width: 100%;
+    left: 0;
+    right: 0;
     font-size: 170%;
     text-align: center;
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-top: env(safe-area-inset-top);
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    align-items: center;
+}
+
+.subtitleappearance-fullpreview-window.subtitlesAnchorBottom {
+    justify-content: flex-end;
+}
+
+.subtitleappearance-fullpreview-spacer {
+    flex-grow: 0;
+    flex-shrink: 1;
+    min-height: 0;
+    order: -1;
+}
+
+.subtitlesAnchorBottom > .subtitleappearance-fullpreview-spacer {
+    order: 1;
 }
 
 .subtitleappearance-fullpreview-text {
-    display: inline-block;
     max-width: 70%;
+    flex-shrink: 0;
 }
