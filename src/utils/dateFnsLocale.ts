@@ -64,7 +64,6 @@ const LOCALE_MAP: Record<string, string> = {
 
 const DEFAULT_LOCALE = 'en-US';
 
-let localeString = DEFAULT_LOCALE;
 let locale = enUS;
 
 export function fetchLocale(localeName: string) {
@@ -77,11 +76,43 @@ export function normalizeLocale(localeName: string) {
         || DEFAULT_LOCALE;
 }
 
-export async function updateLocale(newLocale: string) {
+let latestRequestId = 0;
+let pendingUpdate: Promise<void> = Promise.resolve();
+
+/**
+ * Loads and activates the date-fns locale for the given culture.
+ * Only the most recent request is applied, even if an earlier one finishes later.
+ * The returned promise never rejects: on failure the previous locale is kept.
+ */
+export function updateLocale(newLocale: string) {
     console.debug('[dateFnsLocale] updating date-fns locale', newLocale);
-    localeString = normalizeLocale(newLocale);
-    console.debug('[dateFnsLocale] mapped to date-fns locale', localeString);
-    locale = await fetchLocale(localeString);
+    const requestedLocale = normalizeLocale(newLocale);
+    console.debug('[dateFnsLocale] mapped to date-fns locale', requestedLocale);
+
+    const requestId = ++latestRequestId;
+    const update = fetchLocale(requestedLocale)
+        .then(newLocaleModule => {
+            if (requestId !== latestRequestId) {
+                console.debug('[dateFnsLocale] ignoring outdated date-fns locale', requestedLocale);
+                return;
+            }
+            locale = newLocaleModule;
+        })
+        .catch(err => {
+            console.error('[dateFnsLocale] failed to load date-fns locale', requestedLocale, err);
+        });
+
+    pendingUpdate = update;
+    return update;
+}
+
+/**
+ * Resolves once the most recent locale update has settled. If another update is
+ * started while waiting, waits for that one too.
+ */
+export function whenLocaleReady(): Promise<void> {
+    const current = pendingUpdate;
+    return current.then(() => (current === pendingUpdate ? undefined : whenLocaleReady()));
 }
 
 export function getLocale() {
