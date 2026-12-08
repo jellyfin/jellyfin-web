@@ -4,7 +4,9 @@
     text-align: center;
     align-items: center;
     justify-content: center;
+	background: black;
     background: var(--jf-palette-background-default, black);
+	color: white;
     color: var(--jf-palette-text-primary, white);
     z-index: 999999;
     position: fixed;
