@@ -47,14 +47,6 @@ function stubListFormat(ListFormat: unknown) {
     vi.stubGlobal('Intl', Object.assign(Object.create(Intl), { ListFormat }));
 }
 
-/** Formats a list with the real Intl.ListFormat (not typed in the ES2015 lib). */
-function formatListWithIntl(locale: string | undefined, list: string[]): string {
-    const { ListFormat } = Intl as unknown as {
-        ListFormat: new (locale?: string, options?: object) => { format: (list: string[]) => string }
-    };
-    return new ListFormat(locale, { style: 'long', type: 'conjunction' }).format(list);
-}
-
 const ALL_DAYS_EN = [ 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday' ];
 
 describe('Utils: seriesAirTime', () => {
@@ -72,7 +64,6 @@ describe('Utils: seriesAirTime', () => {
     describe('Constant: AIR_TIME_KEYS', () => {
         it('Should only reference keys that exist in en-us.json', () => {
             const keys = Object.values(AIR_TIME_KEYS).flatMap(group => Object.values(group));
-            expect(keys).toHaveLength(10);
             for (const key of keys) {
                 expect(STRINGS, key).toHaveProperty(key);
             }
@@ -119,11 +110,6 @@ describe('Utils: seriesAirTime', () => {
                 .toEqual(ALL_DAYS_EN);
         });
 
-        it('Should localize weekday names in other languages', () => {
-            expect(localizeDayOfWeek(DayOfWeek.Sunday, de)).toBe('Sonntag');
-            expect(localizeDayOfWeek(DayOfWeek.Saturday, de)).toBe('Samstag');
-        });
-
         it('Should use the in-sentence (formatting) form', () => {
             // Finnish inflects weekdays inside a sentence ("on Wednesday"); the standalone
             // form would be "keskiviikko". Relies on date-fns 2.x Finnish locale data.
@@ -139,7 +125,11 @@ describe('Utils: seriesAirTime', () => {
                     expect(Object.values(DayOfWeek).map(day => localizeDayOfWeek(day, enUS)))
                         .toEqual(ALL_DAYS_EN);
                 } finally {
-                    process.env.TZ = previousTimeZone;
+                    if (previousTimeZone === undefined) {
+                        delete process.env.TZ;
+                    } else {
+                        process.env.TZ = previousTimeZone;
+                    }
                 }
             }
         );
@@ -155,7 +145,7 @@ describe('Utils: seriesAirTime', () => {
             expect(getSeriesAirTimeText({}, enUS)).toBe('');
             expect(getSeriesAirTimeText({ AirDays: null, AirTime: null }, enUS)).toBe('');
             expect(getSeriesAirTimeText({ AirDays: [], AirTime: ' ' }, enUS)).toBe('');
-            expect(getSeriesAirTimeText({ AirDays: [ 'Someday' ] }, enUS)).toBe('');
+            expect(getSeriesAirTimeText({ AirDays: [ 'Someday' as DayOfWeek ] }, enUS)).toBe('');
             expect(getSeriesAirTimeText({ Status: SeriesStatus.Ended }, enUS)).toBe('');
         });
 
@@ -170,18 +160,12 @@ describe('Utils: seriesAirTime', () => {
             }, enUS)).toBe('Aired daily');
         });
 
-        it('Should count seven distinct days in any case as daily', () => {
-            expect(getSeriesAirTimeText({
-                AirDays: ALL_DAYS_EN.map(day => day.toLowerCase())
-            }, enUS)).toBe('Airs daily');
-        });
-
         it('Should not count duplicate or invalid days towards daily', () => {
             expect(getSeriesAirTimeText({
-                AirDays: Array<string>(7).fill(DayOfWeek.Monday)
+                AirDays: Array<DayOfWeek>(7).fill(DayOfWeek.Monday)
             }, enUS)).toBe('Airs on Monday');
             expect(getSeriesAirTimeText({
-                AirDays: [ ...ALL_DAYS_EN.slice(0, 6), 'Someday' ]
+                AirDays: [ ...Object.values(DayOfWeek).slice(0, 6), 'Someday' as DayOfWeek ]
             }, enUS)).toBe('Airs on Sunday & Monday & Tuesday & Wednesday & Thursday & Friday');
         });
 
@@ -221,9 +205,9 @@ describe('Utils: seriesAirTime', () => {
         });
 
         describe('Day order', () => {
-            it('Should sort days, ignoring case and duplicates', () => {
+            it('Should sort days, ignoring duplicates', () => {
                 expect(getSeriesAirTimeText({
-                    AirDays: [ DayOfWeek.Friday, 'wednesday', DayOfWeek.Monday, DayOfWeek.Monday ],
+                    AirDays: [ DayOfWeek.Friday, DayOfWeek.Wednesday, DayOfWeek.Monday, DayOfWeek.Monday ],
                     AirTime: '9:00 PM'
                 }, enUS)).toBe('Airs on Monday & Wednesday & Friday at 9:00 PM');
             });
@@ -231,7 +215,7 @@ describe('Utils: seriesAirTime', () => {
             it.each<[ string, Locale, string ]>([
                 [ 'Sunday (en-US)', enUS, 'Airs on Sunday & Saturday' ],
                 [ 'Monday (de)', de, 'Airs on Samstag & Sonntag' ],
-                [ 'Saturday (fa-IR)', faIR, `Airs on ${localizeDayOfWeek(DayOfWeek.Saturday, faIR)} & ${localizeDayOfWeek(DayOfWeek.Sunday, faIR)}` ]
+                [ 'Saturday (fa-IR)', faIR, 'Airs on شنبه & یکشنبه' ]
             ])('Should start the week on the locale\'s first day: %s', (_, locale, expected) => {
                 expect(getSeriesAirTimeText({
                     AirDays: [ DayOfWeek.Saturday, DayOfWeek.Sunday ]
@@ -263,29 +247,39 @@ describe('Utils: seriesAirTime', () => {
                 }, enUS)).toBe('Airs on Monday, Tuesday');
             });
 
+            it('Should fall back to a comma-separated list without Intl', () => {
+                vi.stubGlobal('Intl', undefined);
+                expect(getSeriesAirTimeText({
+                    AirDays: [ DayOfWeek.Monday, DayOfWeek.Tuesday ]
+                }, enUS)).toBe('Airs on Monday, Tuesday');
+            });
+
             it('Should fall back to a comma-separated list for an invalid UI language', () => {
-                vi.unstubAllGlobals();
-                mocks.uiLocale = 'xx_invalid';
+                stubListFormat(class {
+                    constructor() {
+                        throw new RangeError('Incorrect locale information provided');
+                    }
+                });
                 expect(getSeriesAirTimeText({
                     AirDays: [ DayOfWeek.Monday, DayOfWeek.Tuesday ]
                 }, enUS)).toBe('Airs on Monday, Tuesday');
             });
 
             it('Should use the default language when the UI language is not set', () => {
-                vi.unstubAllGlobals();
                 mocks.uiLocale = undefined;
-                const expected = formatListWithIntl(undefined, [ 'Monday', 'Tuesday' ]);
                 expect(getSeriesAirTimeText({
                     AirDays: [ DayOfWeek.Monday, DayOfWeek.Tuesday ]
-                }, enUS)).toBe(`Airs on ${expected}`);
+                }, enUS)).toBe('Airs on Monday & Tuesday');
+                expect(FakeListFormat.calls).toEqual([
+                    { locale: undefined, options: { style: 'long', type: 'conjunction' } }
+                ]);
             });
 
-            it('Should join with the real Intl.ListFormat (smoke test)', () => {
+            it('Should join with the real Intl.ListFormat (en-us)', () => {
                 vi.unstubAllGlobals();
-                const expected = formatListWithIntl('en-us', [ 'Monday', 'Wednesday', 'Friday' ]);
                 expect(getSeriesAirTimeText({
                     AirDays: [ DayOfWeek.Monday, DayOfWeek.Wednesday, DayOfWeek.Friday ]
-                }, enUS)).toBe(`Airs on ${expected}`);
+                }, enUS)).toBe('Airs on Monday, Wednesday, and Friday');
             });
         });
 

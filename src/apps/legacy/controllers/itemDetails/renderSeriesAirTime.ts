@@ -32,11 +32,7 @@ export function renderSeriesAirTime(element: HTMLElement, item: BaseItemDto) {
             console.error('[renderSeriesAirTime] failed to format the air time', err);
         }
 
-        if (text) {
-            element.textContent = text;
-            element.classList.remove('hide');
-        } else {
-            element.classList.add('hide');
-        }
+        element.textContent = text;
+        element.classList.toggle('hide', !text);
     });
 }

@@ -50,12 +50,6 @@ export function localizeAirTime(airTime: string, locale: Locale = getLocale()) {
     return value;
 }
 
-/** Returns the matching `DayOfWeek` for a (case-insensitive) day name, if any. */
-function toDayOfWeek(value: string) {
-    const lowerValue = value.trim().toLowerCase();
-    return DAYS_OF_WEEK.find(day => day.toLowerCase() === lowerValue);
-}
-
 /**
  * Returns the localized name of a day of the week, in the formatting (in-sentence)
  * form, since it is substituted into a sentence.
@@ -81,9 +75,12 @@ type ListFormatConstructor = new (
 
 /** Joins a list using the locale's conjunction rules when `Intl.ListFormat` is available. */
 function formatList(list: string[], localeCode: string | undefined) {
+    // Intl itself is missing on old WebKit runtimes (webOS 1/2 and Tizen 2.x apps).
     // Intl.ListFormat is not in the ES2015 lib, is missing on some supported browsers and is
     // not polyfilled by core-js. It is read at call time so tests can stub it.
-    const ListFormat = (Intl as { ListFormat?: ListFormatConstructor }).ListFormat;
+    const ListFormat = typeof Intl === 'undefined' ?
+        undefined :
+        (Intl as { ListFormat?: ListFormatConstructor }).ListFormat;
 
     if (typeof ListFormat === 'function') {
         try {
@@ -97,14 +94,14 @@ function formatList(list: string[], localeCode: string | undefined) {
 }
 
 /** Returns a sorted, de-duplicated list of air days, starting at the locale's first day of the week. */
-function sortAirDays(airDays: string[], locale: Locale) {
+function sortAirDays(airDays: DayOfWeek[], locale: Locale) {
     const weekStartsOn = locale.options?.weekStartsOn ?? 0;
     const getOffset = (day: DayOfWeek) => (DAYS_OF_WEEK.indexOf(day) - weekStartsOn + 7) % 7;
     const days = new Set<DayOfWeek>();
 
-    for (const airDay of airDays) {
-        const day = toDayOfWeek(airDay);
-        if (day) days.add(day);
+    for (const day of airDays) {
+        // Skip unknown values so one bad day does not hide the whole schedule
+        if (DAYS_OF_WEEK.indexOf(day) !== -1) days.add(day);
     }
 
     return Array.from(days).sort((a, b) => getOffset(a) - getOffset(b));
@@ -136,7 +133,7 @@ export const AIR_TIME_KEYS = {
  * Returns an empty string when there is no schedule information.
  */
 export function getSeriesAirTimeText(
-    item: Pick<BaseItemDto, 'AirTime' | 'Status'> & { AirDays?: string[] | null },
+    item: Pick<BaseItemDto, 'AirDays' | 'AirTime' | 'Status'>,
     locale: Locale = getLocale()
 ) {
     const keys = item.Status === SeriesStatus.Ended ? AIR_TIME_KEYS.aired : AIR_TIME_KEYS.airs;

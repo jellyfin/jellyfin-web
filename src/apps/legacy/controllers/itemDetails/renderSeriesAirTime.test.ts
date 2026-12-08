@@ -59,6 +59,23 @@ describe('renderSeriesAirTime', () => {
         expect(element.classList.contains('hide')).toBe(true);
     });
 
+    it('Should clear stale text when there is no schedule', async () => {
+        element.textContent = 'old';
+        element.classList.remove('hide');
+        mocks.getSeriesAirTimeText.mockReturnValue('');
+        await renderSeriesAirTime(element, { Type: BaseItemKind.Series });
+
+        expect(element.textContent).toBe('');
+        expect(element.classList.contains('hide')).toBe(true);
+    });
+
+    it('Should format the rendered item', async () => {
+        const item = { Type: BaseItemKind.Series, AirTime: '20:00' };
+        await renderSeriesAirTime(element, item);
+
+        expect(mocks.getSeriesAirTimeText).toHaveBeenCalledWith(item);
+    });
+
     it('Should wait for the locale before formatting', async () => {
         const locale = createDeferred();
         mocks.whenLocaleReady.mockReturnValue(locale.promise);

@@ -1,6 +1,6 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { getLocale, updateLocale, whenLocaleReady } from './dateFnsLocale';
+type DateFnsLocaleModule = typeof import('./dateFnsLocale');
 
 /** Gates that control when the mocked locale modules finish loading. */
 const gates = vi.hoisted(() => {
@@ -37,6 +37,16 @@ vi.mock('date-fns/locale/fi/index.js', () => {
 const flush = () => new Promise(resolve => setTimeout(resolve, 0));
 
 describe('Utils: dateFnsLocale (concurrent updates)', () => {
+    let getLocale: DateFnsLocaleModule['getLocale'];
+    let updateLocale: DateFnsLocaleModule['updateLocale'];
+    let whenLocaleReady: DateFnsLocaleModule['whenLocaleReady'];
+
+    beforeEach(async () => {
+        // Fresh module state (locale, pending update, request counter) for every test
+        vi.resetModules();
+        ({ getLocale, updateLocale, whenLocaleReady } = await import('./dateFnsLocale'));
+    });
+
     afterEach(() => {
         vi.restoreAllMocks();
     });
