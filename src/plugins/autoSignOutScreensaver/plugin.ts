@@ -91,12 +91,7 @@ class AutoSignoutScreensaver extends ScreensaverPlugin {
     hide() {
         this.stopInterval();
         const elem = document.querySelector('.autoSignoutScreensaver');
-        if (elem) {
-            return new Promise<void>((resolve) => {
-                elem.remove();
-                resolve();
-            });
-        }
+        if (elem) elem.remove();
         return Promise.resolve();
     }
 }
