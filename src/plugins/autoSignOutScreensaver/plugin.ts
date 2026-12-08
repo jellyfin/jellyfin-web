@@ -33,7 +33,7 @@ class AutoSignoutScreensaver extends ScreensaverPlugin {
     private countdown(inst: AutoSignoutScreensaver) {
         try {
             const msgCounter = document.getElementById('autoSignoutCounter');
-			if (msgCounter) msgCounter.innerHTML = `${inst.counter}`;
+            if (msgCounter) msgCounter.innerHTML = `${inst.counter}`;
 
             if (!inst.counter) {
                 inst.stopInterval();
@@ -73,13 +73,15 @@ class AutoSignoutScreensaver extends ScreensaverPlugin {
 
             const e2 = document.createElement('div');
             if (e2) e2.innerHTML = '<span id="autoSignoutMesg" class="autoSignoutMesg"></span>';
-			e.appendChild(e2);
-			const e3 = '<span id="autoSignoutCounter" class="autoSignoutCounter"></span>';
+            e.appendChild(e2);
+            const e3 = '<span id="autoSignoutCounter" class="autoSignoutCounter"></span>';
             const e4 = document.getElementById('autoSignoutMesg');
             if (e4) e4.innerHTML = globalize.translate('SigningOut', e3);
 
             this.countdown(this);
-            this.interval = setInterval(() => {this.countdown(this)}, 1000);
+            this.interval = setInterval(() => { 
+                this.countdown(this); 
+            }, 1000);
         } catch {
             Dashboard.logout();
             ScreenSaverManager.hide();
