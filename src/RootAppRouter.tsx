@@ -1,8 +1,6 @@
 import createCache from '@emotion/cache';
 import { CacheProvider } from '@emotion/react';
 import { type Theme, ThemeProvider } from '@mui/material/styles';
-import { prefixer } from 'stylis';
-import rtlPlugin from 'stylis-plugin-rtl';
 import React, { useMemo } from 'react';
 import {
     RouterProvider,
@@ -10,6 +8,7 @@ import {
     Outlet,
     useLocation
 } from 'react-router-dom';
+import { prefixer } from 'stylis';
 
 import { DASHBOARD_APP_PATHS, DASHBOARD_APP_ROUTES } from '@/apps/dashboard/routes/routes';
 import { APP_ROUTES as MODERN_APP_ROUTES } from '@/apps/modern/routes/routes';
@@ -21,6 +20,7 @@ import layoutManager from '@/components/layoutManager';
 import BangRedirect from '@/components/router/BangRedirect';
 import { createRouterHistory } from '@/components/router/routerHistory';
 import { useLocale } from '@/hooks/useLocale';
+import { rtlTransformer } from '@/lib/stylis-plugin-rtl';
 import appTheme from '@/themes';
 import { ThemeStorageManager } from '@/themes/themeStorageManager';
 
@@ -30,7 +30,7 @@ const ltrCache = createCache({
 
 const rtlCache = createCache({
     key: 'mui-rtl',
-    stylisPlugins: [prefixer, rtlPlugin]
+    stylisPlugins: [ prefixer, rtlTransformer ]
 });
 
 const router = createHashRouter([
@@ -59,8 +59,8 @@ export default function RootAppRouter() {
  * NOTE: The app will crash if these get removed from the DOM.
  */
 function RootAppLayout() {
-    // Set the theme direction based on the locale
     const { isRtl } = useLocale();
+    // Set the theme direction based on the locale
     const theme = useMemo<Theme>(() => ({
         ...appTheme,
         direction: isRtl ? 'rtl' : 'ltr'
