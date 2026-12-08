@@ -11,7 +11,12 @@ $drawer-width: 240px;
 .dashboardDocument {
     .mainAnimatedPage:not(.metadataEditorPage) {
         @media all and (min-width: $mui-bp-md) {
-            left: $drawer-width;
+            [dir="ltr"] & {
+                left: $drawer-width;
+            }
+            [dir="rtl"] & {
+                right: $drawer-width;
+            }
         }
     }
 
