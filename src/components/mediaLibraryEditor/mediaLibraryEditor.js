@@ -27,19 +27,19 @@ function onEditLibrary() {
         return false;
     }
 
-    isCreating = true;
-    loading.show();
     const dlg = dom.parentWithClass(this, 'dlg-libraryeditor');
     // when the library has moved or symlinked, the ItemId is not correct anymore
     // this can lead to a forever spinning value on edit the library parameters
     if (!currentOptions.library.ItemId) {
-        loading.hide();
         dialogHelper.close(dlg);
         alert({
             text: globalize.translate('LibraryInvalidItemIdError')
         });
         return false;
     }
+
+    isCreating = true;
+    loading.show();
     let libraryOptions = libraryoptionseditor.getLibraryOptions(dlg.querySelector('.libraryOptions'));
     libraryOptions = Object.assign(currentOptions.library.LibraryOptions || {}, libraryOptions);
     ApiClient.updateVirtualFolderOptions(currentOptions.library.ItemId, libraryOptions).then(() => {
