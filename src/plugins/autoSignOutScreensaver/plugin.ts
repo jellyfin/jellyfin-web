@@ -70,7 +70,6 @@ class AutoSignoutScreensaver extends ScreensaverPlugin {
             if (el4) el4.innerHTML = globalize.translate('SigningOut', el3);
 
             this.counterMsg = document.getElementById('autoSignoutCounter');
-            if (!this.counterMsg) throw new Error("'autoSignoutCounter' element not found.");
 
             this.countdown();
         } catch {
