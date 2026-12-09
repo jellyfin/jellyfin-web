@@ -11,7 +11,7 @@ const getRootLanguage = (locale: string) => locale.split('-')[0];
 
 export function useLocale() {
     const { dateTimeLocale: dateTimeSetting, language } = useUserSettings();
-    const [dateFnsLocale, setDateFnsLocale] = useState<Locale>(enUS);
+    const [ dateFnsLocale, setDateFnsLocale ] = useState<Locale>(enUS);
 
     const locale: string = useMemo(() => (
         normalizeLocaleName(language || getDefaultLanguage())
