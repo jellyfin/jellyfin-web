@@ -514,7 +514,9 @@ function setTrailerButtonVisibility(page, item) {
 }
 
 function renderBackdrop(page, item) {
-    if (!layoutManager.mobile && dom.getWindowSize().innerWidth >= 1000) {
+    // Outside the mobile layout the details banner is a transparent window over the page backdrop, so render it at any width
+    // (TV never enables the banner, so it only shows a backdrop when backdrops are enabled)
+    if (!layoutManager.mobile) {
         const isBannerEnabled = !layoutManager.tv && userSettings.detailsBanner();
         // If backdrops are disabled, but the header banner is enabled, add a class to the page to disable the transparency
         page.classList.toggle('noBackdropTransparency', isBannerEnabled && !userSettings.enableBackdrops());
