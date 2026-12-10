@@ -1708,7 +1708,16 @@ export default function (view) {
             if (browser.firefox || browser.edge) {
                 dom.addEventListener(document, 'click', onClickCapture, { capture: true });
             }
-        } catch {
+        } catch (err) {
+            console.error('[VideoOsd] failed to initialize the video OSD', err);
+
+            if (playbackManager.isPlayingVideo(currentPlayer)) {
+                // Stay on the OSD so the playing video is not left orphaned behind another page,
+                // but make sure leaving the page still stops playback.
+                enableStopOnBack(true);
+                return;
+            }
+
             setBackdropTransparency(TRANSPARENCY_LEVEL.None); // reset state set in viewbeforeshow
             appRouter.goHome();
         }
