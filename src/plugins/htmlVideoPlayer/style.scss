@@ -10,7 +10,8 @@
 }
 
 .videoPlayerContainer-onTop {
-    z-index: 1000;
+    // Must cover the MUI AppBar of the modern layout (theme.zIndex.appBar = 1100)
+    z-index: 1101;
 }
 
 .videoPlayerContainer .libassjs-canvas-parent {
