@@ -7,6 +7,7 @@ import globalize from 'lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import loading from '../loading/loading';
 import focusManager from '../focusManager';
+import { formatBoolean } from '../../utils/boolean';
 import dom from '../../utils/dom';
 import '../../elements/emby-select/emby-select';
 import '../listview/listview.scss';
@@ -96,9 +97,9 @@ function renderSearchResults(context, results) {
         const minutes = Math.floor(metadata.Length / 600000000);
         const seconds = Math.floor((metadata.Length % 600000000) / 10000000);
 
-        html += '<div class="secondary listItemBodyText" style="white-space:pre-line;">' + escapeHtml(globalize.translate('LabelDurationValue', minutes + ':' + String(seconds).padStart(2, '0'))) + '</div>';
+        html += '<div class="secondary listItemBodyText" style="white-space:pre-line;">' + globalize.translate('LabelDurationValue', minutes + ':' + String(seconds).padStart(2, '0')) + '</div>';
 
-        html += '<div class="secondary listItemBodyText" style="white-space:pre-line;">' + escapeHtml(globalize.translate('LabelSyncedValue', globalize.translate(metadata.IsSynced ? 'Yes' : 'No'))) + '</div>';
+        html += '<div class="secondary listItemBodyText" style="white-space:pre-line;">' + globalize.translate('LabelSyncedValue', formatBoolean(metadata.IsSynced)) + '</div>';
 
         html += '</div>';
 
