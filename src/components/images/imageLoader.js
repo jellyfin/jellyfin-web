@@ -1,6 +1,7 @@
 import Worker from './blurhash.worker.ts'; // eslint-disable-line import/default
 import * as lazyLoader from '../lazyLoader/lazyLoaderIntersectionObserver';
 import * as userSettings from '../../scripts/settings/userSettings';
+import layoutManager from '../layoutManager';
 import './style.scss';
 
 const worker = new Worker();
@@ -87,6 +88,13 @@ export function fillImage(entry) {
             fillImageElement(target, source);
         }
     } else if (!source) {
+        // Unloading an image and setting it again later can leave the card unpainted in Chromium,
+        // so keep loaded images. TV layout still unloads cards scrolled out of view to save memory,
+        // but not when the whole page is hidden (a hidden page reports an empty bounding rect).
+        const pageHidden = !entry.boundingClientRect.width && !entry.boundingClientRect.height;
+        if (pageHidden || !layoutManager.tv) {
+            return;
+        }
         emptyImageElement(target);
     }
 }
