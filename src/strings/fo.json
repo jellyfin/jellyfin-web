@@ -802,7 +802,7 @@
     "LabelMediaSegmentProviders": "Margmiðlabrotsgreinarar",
     "MediaSegmentAction.AskToSkip": "Spyr um at leypa um",
     "MediaSegmentProvidersHelp": "Virkja og raðfest miðlabrotsgreinarar.",
-    "MediaSegmentType.Outro": "Rullutekstur",
+    "MediaSegmentType.Outro": "Rullitekstur",
     "MediaSegmentType.Intro": "Inngangur",
     "DisableCustomCss": "Óvirkja ambætaraveitta tillagaða CSS-kotu",
     "DisableVbrAudioEncodingHelp": "Hindra ambætaranum at kota VBR-ljóð til hendan viðskiftaran.",
