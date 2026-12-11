@@ -124,7 +124,7 @@ function fillImageElement(elem, url) {
     elem.classList.add('lazy-hidden');
     elem.addEventListener('animationend', onAnimationEnd);
 
-    preloaderImg.addEventListener('load', () => {
+    const apply = () => {
         requestAnimationFrame(() => {
             if (elem.tagName !== 'IMG') {
                 elem.style.backgroundImage = "url('" + url + "')";
@@ -140,7 +140,19 @@ function fillImageElement(elem, url) {
             }
             elem.classList.remove('lazy-hidden');
         });
-    });
+    };
+
+    if (typeof preloaderImg.decode === 'function') {
+        // Apply the image once it is decoded, not only downloaded.
+        // If decode() rejects although the image loaded, apply it anyway.
+        preloaderImg.decode().then(apply, () => {
+            if (preloaderImg.naturalWidth) {
+                apply();
+            }
+        });
+    } else {
+        preloaderImg.addEventListener('load', apply);
+    }
 }
 
 function emptyImageElement(elem) {
