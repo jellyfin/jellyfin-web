@@ -1,4 +1,18 @@
 import globalize from '../lib/globalize';
+import { toDecimalString } from '../utils/number';
+
+/**
+ * Gets the localized display name of a bitrate (e.g. "8 Mbps" or "720 kbps").
+ * @param {number} bitrate The bitrate in bits per second.
+ * @returns {string} The localized bitrate name.
+ */
+function getBitrateName(bitrate) {
+    const locale = globalize.getCurrentDateTimeLocale();
+    if (bitrate >= 1000000) {
+        return globalize.translate('ValueBitrateMbps', toDecimalString(bitrate / 1000000, locale));
+    }
+    return globalize.translate('ValueBitrateKbps', toDecimalString(bitrate / 1000, locale));
+}
 
 export function getVideoQualityOptions(options) {
     const maxStreamingBitrate = options.currentMaxBitrate;
@@ -9,21 +23,21 @@ export function getVideoQualityOptions(options) {
     // Quality options are indexed by bitrate. If you must duplicate them, make sure each of them are unique (by making the last digit a 1)
     // Question: the maxHeight field seems not be used anywhere, is it safe to remove those?
     const bitrateConfigurations = [
-        { name: '120 Mbps', maxHeight: 2160, bitrate: 120000000 },
-        { name: '80 Mbps', maxHeight: 2160, bitrate: 80000000 },
-        { name: '60 Mbps', maxHeight: 2160, bitrate: 60000000 },
-        { name: '40 Mbps', maxHeight: 2160, bitrate: 40000000 },
-        { name: '20 Mbps', maxHeight: 2160, bitrate: 20000000 },
-        { name: '15 Mbps', maxHeight: 1440, bitrate: 15000000 },
-        { name: '10 Mbps', maxHeight: 1440, bitrate: 10000000 },
-        { name: '8 Mbps', maxHeight: 1080, bitrate: 8000000 },
-        { name: '6 Mbps', maxHeight: 1080, bitrate: 6000000 },
-        { name: '4 Mbps', maxHeight: 720, bitrate: 4000000 },
-        { name: '3 Mbps', maxHeight: 720, bitrate: 3000000 },
-        { name: '1.5 Mbps', maxHeight: 720, bitrate: 1500000 },
-        { name: '720 kbps', maxHeight: 480, bitrate: 720000 },
-        { name: '420 kbps', maxHeight: 360, bitrate: 420000 }
-    ];
+        { maxHeight: 2160, bitrate: 120000000 },
+        { maxHeight: 2160, bitrate: 80000000 },
+        { maxHeight: 2160, bitrate: 60000000 },
+        { maxHeight: 2160, bitrate: 40000000 },
+        { maxHeight: 2160, bitrate: 20000000 },
+        { maxHeight: 1440, bitrate: 15000000 },
+        { maxHeight: 1440, bitrate: 10000000 },
+        { maxHeight: 1080, bitrate: 8000000 },
+        { maxHeight: 1080, bitrate: 6000000 },
+        { maxHeight: 720, bitrate: 4000000 },
+        { maxHeight: 720, bitrate: 3000000 },
+        { maxHeight: 720, bitrate: 1500000 },
+        { maxHeight: 480, bitrate: 720000 },
+        { maxHeight: 360, bitrate: 420000 }
+    ].map(c => ({ ...c, name: getBitrateName(c.bitrate) }));
 
     const qualityOptions = [];
 
@@ -92,15 +106,15 @@ export function getAudioQualityOptions(options) {
         qualityOptions.push(autoQualityOption);
     }
 
-    qualityOptions.push({ name: '2 Mbps', bitrate: 2000000 });
-    qualityOptions.push({ name: '1.5 Mbps', bitrate: 1500000 });
-    qualityOptions.push({ name: '1 Mbps', bitrate: 1000000 });
-    qualityOptions.push({ name: '320 kbps', bitrate: 320000 });
-    qualityOptions.push({ name: '256 kbps', bitrate: 256000 });
-    qualityOptions.push({ name: '192 kbps', bitrate: 192000 });
-    qualityOptions.push({ name: '128 kbps', bitrate: 128000 });
-    qualityOptions.push({ name: '96 kbps', bitrate: 96000 });
-    qualityOptions.push({ name: '64 kbps', bitrate: 64000 });
+    qualityOptions.push({ name: getBitrateName(2000000), bitrate: 2000000 });
+    qualityOptions.push({ name: getBitrateName(1500000), bitrate: 1500000 });
+    qualityOptions.push({ name: getBitrateName(1000000), bitrate: 1000000 });
+    qualityOptions.push({ name: getBitrateName(320000), bitrate: 320000 });
+    qualityOptions.push({ name: getBitrateName(256000), bitrate: 256000 });
+    qualityOptions.push({ name: getBitrateName(192000), bitrate: 192000 });
+    qualityOptions.push({ name: getBitrateName(128000), bitrate: 128000 });
+    qualityOptions.push({ name: getBitrateName(96000), bitrate: 96000 });
+    qualityOptions.push({ name: getBitrateName(64000), bitrate: 64000 });
 
     if (maxStreamingBitrate) {
         let selectedIndex = qualityOptions.length - 1;

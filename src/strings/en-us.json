@@ -1747,6 +1747,7 @@
     "ValueAlbumCount": "{0} albums",
     "ValueBitDepth": "{0}-bit",
     "ValueBitrateKbps": "{0} kbps",
+    "ValueBitrateMbps": "{0} Mbps",
     "ValueChannelCount": "{0} channels",
     "ValueDiscNumber": "Disc {0}",
     "ValueEpisodeCount": "{0} episodes",
