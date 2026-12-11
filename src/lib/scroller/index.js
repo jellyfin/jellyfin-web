@@ -177,7 +177,9 @@ const scrollerFactory = function (frame, options) {
             requiresReflow = false;
 
             // Reset global variables
-            frameSize = slideeElement[o.horizontal ? 'clientWidth' : 'clientHeight'];
+            // Vertical scrollers must use the visible frame height. The slidee is as tall as all of its
+            // content (e.g. every channel in the TV guide), which made toCenter() clamp to 0 and never scroll.
+            frameSize = o.horizontal ? slideeElement.clientWidth : frame.clientHeight;
             slideeSize = o.scrollWidth || Math.max(slideeElement[o.horizontal ? 'offsetWidth' : 'offsetHeight'], slideeElement[o.horizontal ? 'scrollWidth' : 'scrollHeight']);
 
             // Set position limits & relatives
