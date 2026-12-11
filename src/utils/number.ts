@@ -17,23 +17,25 @@ export function randomInt(min: number, max: number): number {
  * Gets the value of a number formatted as a string.
  * @param {number} value The value as a number.
  * @param {string} locale The locale to use for formatting (i.e. en-us).
+ * @param {Intl.NumberFormatOptions} [options] Formatting options, ignored where Intl is unsupported.
  * @returns {string} The value formatted as a string.
  */
-export function toDecimalString(value: number, locale: string): string {
+export function toDecimalString(value: number, locale: string, options: Intl.NumberFormatOptions = {}): string {
     if (toLocaleStringSupportsOptions()) {
-        return value.toLocaleString(locale);
+        return value.toLocaleString(locale, options);
     }
 
     return value.toString();
 }
 
 /**
- * Gets the value of a number formatted as a perentage.
- * @param {number} value The value as a number.
+ * Gets the value of a number formatted as a percentage.
+ * @param {number} value The value as a number (0.5 is 50%).
  * @param {string} locale The locale to use for formatting (i.e. en-us).
+ * @param {number} [maximumFractionDigits] The maximum number of decimals to show.
  * @returns {string} The value formatted as a percentage.
  */
-export function toPercentString(value: number | null | undefined, locale: string): string {
+export function toPercentString(value: number | null | undefined, locale: string, maximumFractionDigits = 0): string {
     if (value == null) {
         return '';
     }
@@ -41,11 +43,12 @@ export function toPercentString(value: number | null | undefined, locale: string
     if (toLocaleStringSupportsOptions()) {
         return value.toLocaleString(locale, {
             style: 'percent',
-            maximumFractionDigits: 0
+            maximumFractionDigits
         });
     }
 
-    return `${Math.round(value * 100)}%`;
+    const factor = 10 ** maximumFractionDigits;
+    return `${Math.round(value * 100 * factor) / factor}%`;
 }
 
 /**

@@ -3,6 +3,7 @@ import globalize from 'lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import Events from 'utils/events';
 import { getReadableSize } from 'utils/file';
+import { formatBitDepth, formatBitrate, formatChannels, formatFrameRate, formatPercent, formatSampleRate } from 'utils/units';
 
 import layoutManager from '../layoutManager';
 import { playbackManager } from '../playback/playbackmanager';
@@ -134,20 +135,20 @@ function getTranscodingStats(session, player, displayPlayMethod) {
     const targetInfos = [];
     const transcodeInfos = [];
     if (videoCodec) {
-        targetInfos.push(session.TranscodingInfo.IsVideoDirect ? (`${videoCodec.toUpperCase()} (direct)`) : videoCodec.toUpperCase());
+        targetInfos.push(session.TranscodingInfo.IsVideoDirect ? globalize.translate('ValueCodecDirect', videoCodec.toUpperCase()) : videoCodec.toUpperCase());
     }
     if (audioCodec) {
-        targetInfos.push(session.TranscodingInfo.IsAudioDirect ? (`${audioCodec.toUpperCase()} (direct)`) : audioCodec.toUpperCase());
+        targetInfos.push(session.TranscodingInfo.IsAudioDirect ? globalize.translate('ValueCodecDirect', audioCodec.toUpperCase()) : audioCodec.toUpperCase());
     }
     if (displayPlayMethod === 'Transcode') {
         if (audioChannels) {
-            targetInfos.push(`${audioChannels} Ch`);
+            targetInfos.push(formatChannels(audioChannels));
         }
         if (totalBitrate) {
-            targetInfos.push(getDisplayBitrate(totalBitrate));
+            targetInfos.push(formatBitrate(totalBitrate));
         }
         if (session.TranscodingInfo.CompletionPercentage) {
-            transcodeInfos.push(`${session.TranscodingInfo.CompletionPercentage.toFixed(1)}%`);
+            transcodeInfos.push(formatPercent(session.TranscodingInfo.CompletionPercentage, 1));
         }
         if (session.TranscodingInfo.Framerate) {
             transcodeInfos.push(getDisplayTranscodeFps(session, player));
@@ -175,14 +176,6 @@ function getTranscodingStats(session, player, displayPlayMethod) {
     return sessionStats;
 }
 
-function getDisplayBitrate(bitrate) {
-    if (bitrate > 1000000) {
-        return (bitrate / 1000000).toFixed(1) + ' Mbps';
-    } else {
-        return Math.floor(bitrate / 1000) + ' Kbps';
-    }
-}
-
 function getDisplayTranscodeFps(session, player) {
     const mediaSource = playbackManager.currentMediaSource(player) || {};
     const videoStream = (mediaSource.MediaStreams || []).find((s) => s.Type === 'Video') || {};
@@ -191,10 +184,10 @@ function getDisplayTranscodeFps(session, player) {
     const transcodeFramerate = session.TranscodingInfo.Framerate;
 
     if (!originalFramerate) {
-        return `${transcodeFramerate} fps`;
+        return formatFrameRate(transcodeFramerate, 2);
     }
 
-    return `${transcodeFramerate} fps (${(transcodeFramerate / originalFramerate).toFixed(2)}x)`;
+    return `${formatFrameRate(transcodeFramerate, 2)} (${(transcodeFramerate / originalFramerate).toFixed(2)}x)`;
 }
 
 function getMediaSourceStats(session, player) {
@@ -212,7 +205,7 @@ function getMediaSourceStats(session, player) {
         containerInfos.push(getReadableSize(mediaFileSize));
     }
     if (totalBitrate) {
-        containerInfos.push(getDisplayBitrate(totalBitrate));
+        containerInfos.push(formatBitrate(totalBitrate));
     }
     if (containerInfos.length) {
         sessionStats.push({
@@ -257,11 +250,11 @@ function getMediaSourceStats(session, player) {
         videoAttributes.push(`Lv ${videoStream.Level}`);
     }
     if (videoStream.BitRate) {
-        videoAttributes.push(getDisplayBitrate(videoStream.BitRate));
+        videoAttributes.push(formatBitrate(videoStream.BitRate));
     }
     const frameRate = videoStream.AverageFrameRate || videoStream.RealFrameRate;
     if (frameRate) {
-        videoAttributes.push(`${frameRate.toFixed(2)} fps`);
+        videoAttributes.push(formatFrameRate(frameRate, 2));
     }
     if (videoAttributes.length) {
         sessionStats.push({
@@ -272,7 +265,7 @@ function getMediaSourceStats(session, player) {
 
     const videoBitDepthInfos = [];
     if (videoStream.BitDepth) {
-        videoBitDepthInfos.push(`${videoStream.BitDepth} Bit`);
+        videoBitDepthInfos.push(formatBitDepth(videoStream.BitDepth));
     }
     if (videoStream.PixelFormat) {
         videoBitDepthInfos.push(videoStream.PixelFormat);
@@ -320,16 +313,16 @@ function getMediaSourceStats(session, player) {
 
     const audioAttributes = [];
     if (audioStream.Channels) {
-        audioAttributes.push(`${audioStream.Channels} Ch`);
+        audioAttributes.push(formatChannels(audioStream.Channels));
     }
     if (audioStream.BitRate) {
-        audioAttributes.push(getDisplayBitrate(audioStream.BitRate));
+        audioAttributes.push(formatBitrate(audioStream.BitRate));
     }
     if (audioStream.SampleRate) {
-        audioAttributes.push(`${audioStream.SampleRate} Hz`);
+        audioAttributes.push(formatSampleRate(audioStream.SampleRate));
     }
     if (audioStream.BitDepth) {
-        audioAttributes.push(`${audioStream.BitDepth} Bit`);
+        audioAttributes.push(formatBitDepth(audioStream.BitDepth));
     }
     if (audioAttributes.length) {
         sessionStats.push({

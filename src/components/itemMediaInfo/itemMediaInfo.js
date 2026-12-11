@@ -16,7 +16,7 @@ import { ServerConnections } from 'lib/jellyfin-apiclient';
 import { copy } from 'scripts/clipboard';
 import dom from 'utils/dom';
 import { getReadableSize } from 'utils/file';
-import { toDecimalString } from 'utils/number';
+import { formatBitDepth, formatBitrate, formatChannels, formatSampleRate } from 'utils/units';
 
 import 'components/formdialog.scss';
 import 'components/listview/listview.scss';
@@ -143,21 +143,16 @@ function getMediaSourceHtml(user, item, version) {
             attributes.push(createAttribute(globalize.translate('MediaInfoLayout'), stream.ChannelLayout));
         }
         if (stream.Channels) {
-            const channels = stream.Channels === 1 ?
-                globalize.translate('ValueOneChannel') :
-                globalize.translate('ValueChannelCount', stream.Channels);
-            attributes.push(createAttribute(globalize.translate('MediaInfoChannels'), channels));
+            attributes.push(createAttribute(globalize.translate('MediaInfoChannels'), formatChannels(stream.Channels)));
         }
         if (stream.BitRate) {
-            const bitrate = toDecimalString(Number.parseInt(stream.BitRate / 1000, 10), globalize.getCurrentDateTimeLocale());
-            attributes.push(createAttribute(globalize.translate('MediaInfoBitrate'), globalize.translate('ValueBitrateKbps', bitrate)));
+            attributes.push(createAttribute(globalize.translate('MediaInfoBitrate'), formatBitrate(stream.BitRate, 'kbps')));
         }
         if (stream.SampleRate) {
-            const sampleRate = toDecimalString(stream.SampleRate, globalize.getCurrentDateTimeLocale());
-            attributes.push(createAttribute(globalize.translate('MediaInfoSampleRate'), globalize.translate('ValueSampleRateHz', sampleRate)));
+            attributes.push(createAttribute(globalize.translate('MediaInfoSampleRate'), formatSampleRate(stream.SampleRate)));
         }
         if (stream.BitDepth) {
-            attributes.push(createAttribute(globalize.translate('MediaInfoBitDepth'), globalize.translate('ValueBitDepth', stream.BitDepth)));
+            attributes.push(createAttribute(globalize.translate('MediaInfoBitDepth'), formatBitDepth(stream.BitDepth)));
         }
         if (stream.VideoRange && stream.Type === 'Video') {
             attributes.push(createAttribute(globalize.translate('MediaInfoVideoRange'), stream.VideoRange));

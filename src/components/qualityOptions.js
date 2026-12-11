@@ -1,18 +1,5 @@
 import globalize from '../lib/globalize';
-import { toDecimalString } from '../utils/number';
-
-/**
- * Gets the localized display name of a bitrate (e.g. "8 Mbps" or "720 kbps").
- * @param {number} bitrate The bitrate in bits per second.
- * @returns {string} The localized bitrate name.
- */
-function getBitrateName(bitrate) {
-    const locale = globalize.getCurrentDateTimeLocale();
-    if (bitrate >= 1000000) {
-        return globalize.translate('ValueBitrateMbps', toDecimalString(bitrate / 1000000, locale));
-    }
-    return globalize.translate('ValueBitrateKbps', toDecimalString(bitrate / 1000, locale));
-}
+import { formatBitrate } from '../utils/units';
 
 export function getVideoQualityOptions(options) {
     const maxStreamingBitrate = options.currentMaxBitrate;
@@ -37,7 +24,7 @@ export function getVideoQualityOptions(options) {
         { maxHeight: 720, bitrate: 1500000 },
         { maxHeight: 480, bitrate: 720000 },
         { maxHeight: 360, bitrate: 420000 }
-    ].map(c => ({ ...c, name: getBitrateName(c.bitrate) }));
+    ].map(c => ({ ...c, name: formatBitrate(c.bitrate) }));
 
     const qualityOptions = [];
 
@@ -106,15 +93,17 @@ export function getAudioQualityOptions(options) {
         qualityOptions.push(autoQualityOption);
     }
 
-    qualityOptions.push({ name: getBitrateName(2000000), bitrate: 2000000 });
-    qualityOptions.push({ name: getBitrateName(1500000), bitrate: 1500000 });
-    qualityOptions.push({ name: getBitrateName(1000000), bitrate: 1000000 });
-    qualityOptions.push({ name: getBitrateName(320000), bitrate: 320000 });
-    qualityOptions.push({ name: getBitrateName(256000), bitrate: 256000 });
-    qualityOptions.push({ name: getBitrateName(192000), bitrate: 192000 });
-    qualityOptions.push({ name: getBitrateName(128000), bitrate: 128000 });
-    qualityOptions.push({ name: getBitrateName(96000), bitrate: 96000 });
-    qualityOptions.push({ name: getBitrateName(64000), bitrate: 64000 });
+    qualityOptions.push(
+        { name: formatBitrate(2000000), bitrate: 2000000 },
+        { name: formatBitrate(1500000), bitrate: 1500000 },
+        { name: formatBitrate(1000000), bitrate: 1000000 },
+        { name: formatBitrate(320000), bitrate: 320000 },
+        { name: formatBitrate(256000), bitrate: 256000 },
+        { name: formatBitrate(192000), bitrate: 192000 },
+        { name: formatBitrate(128000), bitrate: 128000 },
+        { name: formatBitrate(96000), bitrate: 96000 },
+        { name: formatBitrate(64000), bitrate: 64000 }
+    );
 
     if (maxStreamingBitrate) {
         let selectedIndex = qualityOptions.length - 1;
