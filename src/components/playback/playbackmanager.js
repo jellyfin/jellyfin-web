@@ -2318,10 +2318,8 @@ export class PlaybackManager {
 
         const getAdditionalParts = async (items, mediaSourceId, startIndex) => {
             const getItemAndParts = async function (item, isStartItem) {
-                if (
-                    item.PartCount && item.PartCount > 1
-                    && [ BaseItemKind.Episode, BaseItemKind.Movie ].includes(item.Type)
-                ) {
+                // The server sets PartCount for every stacked video, whatever its type.
+                if (item.PartCount > 1) {
                     const client = ServerConnections.getApiClient(item.ServerId);
                     const user = await client.getCurrentUser();
                     // When the user picked an alternate version, that version's MediaSourceId
