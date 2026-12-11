@@ -17,6 +17,7 @@ import { copy } from 'scripts/clipboard';
 import dom from 'utils/dom';
 import { getReadableSize } from 'utils/file';
 import { formatBitDepth, formatBitrate, formatChannels, formatSampleRate } from 'utils/units';
+import { formatVideoLevel, hasVideoLevel } from 'utils/videoLevel';
 
 import 'components/formdialog.scss';
 import 'components/listview/listview.scss';
@@ -68,7 +69,7 @@ function getMediaSourceHtml(user, item, version) {
         html += `${createAttribute(globalize.translate('MediaInfoContainer'), version.Container)}<br/>`;
     }
     if (version.Formats?.length) {
-        html += `${createAttribute(globalize.translate('MediaInfoFormat'), version.Formats.join(','))}<br/>`;
+        html += `${createAttribute(globalize.translate('MediaInfoFormat'), version.Formats.join(', '))}<br/>`;
     }
     if (version.Path && user?.Policy.IsAdministrator) {
         html += `${createAttribute(globalize.translate('MediaInfoPath'), version.Path, true)}<br/>`;
@@ -121,8 +122,8 @@ function getMediaSourceHtml(user, item, version) {
         if (stream.Profile) {
             attributes.push(createAttribute(globalize.translate('MediaInfoProfile'), stream.Profile));
         }
-        if (stream.Level > 0) {
-            attributes.push(createAttribute(globalize.translate('MediaInfoLevel'), stream.Level));
+        if (hasVideoLevel(stream.Codec, stream.Level)) {
+            attributes.push(createAttribute(globalize.translate('MediaInfoLevel'), formatVideoLevel(stream.Codec, stream.Level)));
         }
         if (stream.Width || stream.Height) {
             attributes.push(createAttribute(globalize.translate('MediaInfoResolution'), `${stream.Width}x${stream.Height}`));

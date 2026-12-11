@@ -11,6 +11,8 @@ import { toDecimalString, toPercentString } from './number';
  * @returns {string} The localized value with its unit.
  */
 export function formatUnit(key: string, value: number, maximumFractionDigits = 0): string {
+    // Pre-round so the result is correct even where toDecimalString falls back to
+    // value.toString() (no Intl); otherwise Intl's maximumFractionDigits handles it.
     const factor = 10 ** maximumFractionDigits;
     const rounded = Math.round(value * factor) / factor;
 

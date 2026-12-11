@@ -3,7 +3,8 @@ import globalize from 'lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import Events from 'utils/events';
 import { getReadableSize } from 'utils/file';
-import { formatBitDepth, formatBitrate, formatChannels, formatFrameRate, formatPercent, formatSampleRate } from 'utils/units';
+import { formatBitDepth, formatBitrate, formatChannels, formatFrameRate, formatPercent, formatSampleRate, formatUnit } from 'utils/units';
+import { formatVideoLevel, hasVideoLevel } from 'utils/videoLevel';
 
 import layoutManager from '../layoutManager';
 import { playbackManager } from '../playback/playbackmanager';
@@ -187,7 +188,7 @@ function getDisplayTranscodeFps(session, player) {
         return formatFrameRate(transcodeFramerate, 2);
     }
 
-    return `${formatFrameRate(transcodeFramerate, 2)} (${(transcodeFramerate / originalFramerate).toFixed(2)}x)`;
+    return `${formatFrameRate(transcodeFramerate, 2)} (${formatUnit('ValueSpeedMultiplier', transcodeFramerate / originalFramerate, 2)})`;
 }
 
 function getMediaSourceStats(session, player) {
@@ -246,8 +247,8 @@ function getMediaSourceStats(session, player) {
     if (videoStream.Profile) {
         videoAttributes.push(videoStream.Profile);
     }
-    if (videoStream.Level && videoStream.Level >= 0) {
-        videoAttributes.push(`Lv ${videoStream.Level}`);
+    if (hasVideoLevel(videoStream.Codec, videoStream.Level)) {
+        videoAttributes.push(globalize.translate('LabelVideoLevelValue', formatVideoLevel(videoStream.Codec, videoStream.Level)));
     }
     if (videoStream.BitRate) {
         videoAttributes.push(formatBitrate(videoStream.BitRate));

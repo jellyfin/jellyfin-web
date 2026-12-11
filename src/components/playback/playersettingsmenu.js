@@ -121,7 +121,7 @@ function getQualitySecondaryText(player) {
 
     if (selectedOption.autoText) {
         if (state.PlayState && state.PlayState.PlayMethod !== 'Transcode') {
-            text += ' - Direct';
+            text = globalize.translate('ValueQualityDirect', text);
         } else {
             text += ' ' + selectedOption.autoText;
         }
