@@ -169,7 +169,7 @@ function getTabs() {
     }, {
         name: globalize.translate('Schedule')
     }, {
-        name: globalize.translate('Series')
+        name: globalize.translate('SeriesTimers')
     }];
 }
 

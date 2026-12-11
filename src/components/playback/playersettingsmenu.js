@@ -71,7 +71,7 @@ function showRepeatModeMenu(player, btn) {
     });
 
     menuItems.push({
-        name: globalize.translate('None'),
+        name: globalize.translate('RepeatNone'),
         id: 'RepeatNone',
         selected: currentValue === 'RepeatNone'
     });
@@ -220,7 +220,7 @@ function showWithUser(options, player, user) {
         menuItems.push({
             name: globalize.translate('RepeatMode'),
             id: 'repeatmode',
-            asideText: repeatMode === 'RepeatNone' ? globalize.translate('None') : globalize.translate('' + repeatMode)
+            asideText: globalize.translate('' + repeatMode)
         });
     }
 

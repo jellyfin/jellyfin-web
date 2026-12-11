@@ -118,7 +118,7 @@ function buildSection(
     html += '<a is="emby-linkbutton" href="' + appRouter.getRouteUrl('livetv', {
         serverId,
         section: 'seriesrecording'
-    }) + '" class="raised"><span>' + globalize.translate('Series') + '</span></a>';
+    }) + '" class="raised"><span>' + globalize.translate('SeriesTimers') + '</span></a>';
 
     html += '</div>';
     if (options.enableOverflow) {

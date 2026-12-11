@@ -96,9 +96,9 @@ function renderSearchResults(context, results) {
         const minutes = Math.floor(metadata.Length / 600000000);
         const seconds = Math.floor((metadata.Length % 600000000) / 10000000);
 
-        html += '<div class="secondary listItemBodyText" style="white-space:pre-line;">' + globalize.translate('LabelDuration') + ': ' + minutes + ':' + String(seconds).padStart(2, '0') + '</div>';
+        html += '<div class="secondary listItemBodyText" style="white-space:pre-line;">' + escapeHtml(globalize.translate('LabelDurationValue', minutes + ':' + String(seconds).padStart(2, '0'))) + '</div>';
 
-        html += '<div class="secondary listItemBodyText" style="white-space:pre-line;">' + globalize.translate('LabelIsSynced') + ': ' + escapeHtml(metadata.IsSynced ? 'True' : 'False') + '</div>';
+        html += '<div class="secondary listItemBodyText" style="white-space:pre-line;">' + escapeHtml(globalize.translate('LabelSyncedValue', globalize.translate(metadata.IsSynced ? 'Yes' : 'No'))) + '</div>';
 
         html += '</div>';
 
