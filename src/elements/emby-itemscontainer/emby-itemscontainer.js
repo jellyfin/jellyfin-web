@@ -3,6 +3,7 @@ import { OutboundWebSocketMessageType } from '@jellyfin/sdk/lib/websocket';
 import 'webcomponents.js/webcomponents-lite';
 import Sortable from 'sortablejs';
 
+import { PlaybackManagerEvent } from 'apps/legacy/features/playback/constants/playbackManagerEvent';
 import focusManager from 'components/focusManager';
 import imageLoader from 'components/images/imageLoader';
 import layoutManager from 'components/layoutManager';
@@ -14,6 +15,8 @@ import browser from 'scripts/browser';
 import inputManager from 'scripts/inputManager';
 import dom from 'utils/dom';
 import Events from 'utils/events';
+
+import { PLAYBACK_REPORTED_REFRESH_DELAY_MS, REFRESH_DELAY_MS, USER_DATA_REFRESH_DELAY_MS } from './constants';
 
 const ItemsContainerPrototype = Object.create(HTMLDivElement.prototype);
 
@@ -157,7 +160,7 @@ function onUserDataChanged({ Data }, itemsContainer) {
     if (eventsToMonitor.indexOf('markfavorite') !== -1
             || eventsToMonitor.indexOf('markplayed') !== -1
     ) {
-        itemsContainer.notifyRefreshNeeded();
+        itemsContainer.notifyRefreshNeeded(false, USER_DATA_REFRESH_DELAY_MS);
     }
 }
 
@@ -245,14 +248,29 @@ function onPlaybackStopped(e, stopInfo) {
     const state = stopInfo.state;
 
     const eventsToMonitor = getEventsToMonitor(itemsContainer);
+    // The stop report is still in flight when this event fires, so delay the refresh to give the server time to
+    // record it. onPlaybackReported refreshes again once the report has been sent.
     if (state.NowPlayingItem && state.NowPlayingItem.MediaType === 'Video') {
         if (eventsToMonitor.indexOf('videoplayback') !== -1) {
-            itemsContainer.notifyRefreshNeeded(true);
+            itemsContainer.notifyRefreshNeeded(false, USER_DATA_REFRESH_DELAY_MS);
             return;
         }
     } else if (state.NowPlayingItem?.MediaType === 'Audio' && eventsToMonitor.indexOf('audioplayback') !== -1) {
-        itemsContainer.notifyRefreshNeeded(true);
+        itemsContainer.notifyRefreshNeeded(false, USER_DATA_REFRESH_DELAY_MS);
         return;
+    }
+}
+
+function onPlaybackReported(e, isServerItem, method) {
+    if (!isServerItem || method !== 'reportPlaybackStopped') {
+        return;
+    }
+
+    const eventsToMonitor = getEventsToMonitor(this);
+    if (eventsToMonitor.indexOf('videoplayback') !== -1 || eventsToMonitor.indexOf('audioplayback') !== -1) {
+        // Events handlers run synchronously, so deferring the refresh makes it run after QueryClientEventHandler has
+        // invalidated the cached queries, regardless of the order the handlers were registered in
+        this.notifyRefreshNeeded(false, PLAYBACK_REPORTED_REFRESH_DELAY_MS);
     }
 }
 
@@ -304,7 +322,8 @@ ItemsContainerPrototype.attachedCallback = function () {
 
     this._wsUnsubscribers = subscribeToApiClient(ServerConnections.currentApiClient());
 
-    addNotificationEvent(this, 'playbackstop', onPlaybackStopped, playbackManager);
+    addNotificationEvent(this, PlaybackManagerEvent.PlaybackStop, onPlaybackStopped, playbackManager);
+    addNotificationEvent(this, PlaybackManagerEvent.ReportPlayback, onPlaybackReported, playbackManager);
 
     if (this.getAttribute('data-dragreorder') === 'true') {
         this.enableDragReordering(true);
@@ -327,7 +346,13 @@ ItemsContainerPrototype.detachedCallback = function () {
     });
     this._wsUnsubscribers = [];
 
-    removeNotificationEvent(this, 'playbackstop', playbackManager);
+    removeNotificationEvent(this, PlaybackManagerEvent.PlaybackStop, playbackManager);
+    removeNotificationEvent(this, PlaybackManagerEvent.ReportPlayback, playbackManager);
+
+    if (this.refreshTimeout) {
+        clearTimeout(this.refreshTimeout);
+        this.refreshTimeout = null;
+    }
 
     this.fetchData = null;
     this.getItemsHtml = null;
@@ -375,21 +400,32 @@ ItemsContainerPrototype.refreshItems = function () {
     return this.fetchData().then(onDataFetched.bind(this));
 };
 
-ItemsContainerPrototype.notifyRefreshNeeded = function (isInForeground) {
+ItemsContainerPrototype.notifyRefreshNeeded = function (isInForeground, delayMs = REFRESH_DELAY_MS) {
     if (this.paused) {
         this.needsRefresh = true;
+        return;
+    }
+
+    // Don't let a change with a longer delay (i.e. a background change) postpone a pending refresh with a shorter delay
+    // (i.e. a user data change). Changes with the same or a shorter delay still debounce the pending refresh.
+    if (isInForeground !== true && this.refreshTimeout && this.refreshTimeoutDelay < delayMs) {
         return;
     }
 
     const timeout = this.refreshTimeout;
     if (timeout) {
         clearTimeout(timeout);
+        this.refreshTimeout = null;
     }
 
     if (isInForeground === true) {
         this.refreshItems();
     } else {
-        this.refreshTimeout = setTimeout(this.refreshItems.bind(this), 10000);
+        this.refreshTimeoutDelay = delayMs;
+        this.refreshTimeout = setTimeout(() => {
+            this.refreshTimeout = null;
+            this.refreshItems();
+        }, delayMs);
     }
 };
 
