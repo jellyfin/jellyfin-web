@@ -43,6 +43,7 @@ import * as userSettings from 'scripts/settings/userSettings';
 import Dashboard from 'utils/dashboard';
 import Events from 'utils/events';
 import { getItemBackdropImageUrl } from 'lib/jellyfin-apiclient/utils/backdropImage';
+import { renderSeriesAirTime } from './renderSeriesAirTime';
 
 import 'elements/emby-itemscontainer/emby-itemscontainer';
 import 'elements/emby-checkbox/emby-checkbox';
@@ -1050,7 +1051,7 @@ function renderDetails(page, instance, item, apiClient, context) {
     }
 
     renderTags(page, item);
-    renderSeriesAirTime(page, item);
+    renderSeriesAirTime(page.querySelector('#seriesAirTime'), item);
 }
 
 function enableScrollX() {
@@ -1287,34 +1288,6 @@ function renderSimilarItems(page, item, context) {
             similarContent.innerHTML = html;
             imageLoader.lazyChildren(similarContent);
         });
-    }
-}
-
-function renderSeriesAirTime(page, item) {
-    const seriesAirTime = page.querySelector('#seriesAirTime');
-    if (item.Type != 'Series') {
-        seriesAirTime.classList.add('hide');
-        return;
-    }
-    let html = '';
-    if (item.AirDays?.length) {
-        if (item.AirDays.length == 7) {
-            html += 'daily';
-        } else {
-            html += item.AirDays.map(function (a) {
-                return a + 's';
-            }).join(',');
-        }
-    }
-    if (item.AirTime) {
-        html += ' at ' + item.AirTime;
-    }
-    if (html) {
-        html = (item.Status == 'Ended' ? 'Aired ' : 'Airs ') + html;
-        seriesAirTime.innerHTML = html;
-        seriesAirTime.classList.remove('hide');
-    } else {
-        seriesAirTime.classList.add('hide');
     }
 }
 
