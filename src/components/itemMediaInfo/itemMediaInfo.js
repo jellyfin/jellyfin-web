@@ -14,8 +14,11 @@ import toast from 'components/toast/toast';
 import globalize from 'lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import { copy } from 'scripts/clipboard';
+import { formatBoolean } from 'utils/boolean';
 import dom from 'utils/dom';
 import { getReadableSize } from 'utils/file';
+import { formatBitDepth, formatBitrate, formatChannels, formatSampleRate } from 'utils/units';
+import { formatVideoLevel, hasVideoLevel } from 'utils/videoLevel';
 
 import 'components/formdialog.scss';
 import 'components/listview/listview.scss';
@@ -61,13 +64,13 @@ function setMediaInfo(user, page, item) {
 function getMediaSourceHtml(user, item, version) {
     let html = '<div class="mediaInfoSource">';
     if (version.Name) {
-        html += `<div><h2 class="mediaInfoStreamType">${escapeHtml(version.Name)}${copyButtonHtml}</h2></div>\n`;
+        html += `<div><h3 class="mediaInfoStreamType">${escapeHtml(version.Name)}${copyButtonHtml}</h3></div>\n`;
     }
     if (version.Container) {
         html += `${createAttribute(globalize.translate('MediaInfoContainer'), version.Container)}<br/>`;
     }
     if (version.Formats?.length) {
-        html += `${createAttribute(globalize.translate('MediaInfoFormat'), version.Formats.join(','))}<br/>`;
+        html += `${createAttribute(globalize.translate('MediaInfoFormat'), version.Formats.join(', '))}<br/>`;
     }
     if (version.Path && user?.Policy.IsAdministrator) {
         html += `${createAttribute(globalize.translate('MediaInfoPath'), version.Path, true)}<br/>`;
@@ -77,6 +80,8 @@ function getMediaSourceHtml(user, item, version) {
         html += `${createAttribute(globalize.translate('MediaInfoSize'), size)}<br/>`;
     }
     version.MediaStreams.sort(itemHelper.sortTracks);
+    // Streams are nested under the version heading when there is one
+    const streamHeadingTag = version.Name ? 'h4' : 'h3';
     for (const stream of version.MediaStreams) {
         if (stream.Type === 'Data') {
             continue;
@@ -98,7 +103,7 @@ function getMediaSourceHtml(user, item, version) {
         }
 
         const displayType = globalize.translate(translateString);
-        html += `\n<h2 class="mediaInfoStreamType">${displayType}${copyButtonHtml}</h2>\n`;
+        html += `\n<${streamHeadingTag} class="mediaInfoStreamType">${displayType}${copyButtonHtml}</${streamHeadingTag}>\n`;
         const attributes = [];
         if (stream.DisplayTitle) {
             attributes.push(createAttribute(globalize.translate('MediaInfoTitle'), stream.DisplayTitle));
@@ -113,13 +118,13 @@ function getMediaSourceHtml(user, item, version) {
             attributes.push(createAttribute(globalize.translate('MediaInfoCodecTag'), stream.CodecTag));
         }
         if (stream.IsAVC != null) {
-            attributes.push(createAttribute('AVC', (stream.IsAVC ? 'Yes' : 'No')));
+            attributes.push(createAttribute(globalize.translate('MediaInfoAvc'), formatBoolean(stream.IsAVC)));
         }
         if (stream.Profile) {
             attributes.push(createAttribute(globalize.translate('MediaInfoProfile'), stream.Profile));
         }
-        if (stream.Level > 0) {
-            attributes.push(createAttribute(globalize.translate('MediaInfoLevel'), stream.Level));
+        if (hasVideoLevel(stream.Codec, stream.Level)) {
+            attributes.push(createAttribute(globalize.translate('MediaInfoLevel'), formatVideoLevel(stream.Codec, stream.Level)));
         }
         if (stream.Width || stream.Height) {
             attributes.push(createAttribute(globalize.translate('MediaInfoResolution'), `${stream.Width}x${stream.Height}`));
@@ -129,9 +134,9 @@ function getMediaSourceHtml(user, item, version) {
         }
         if (stream.Type === 'Video') {
             if (stream.IsAnamorphic != null) {
-                attributes.push(createAttribute(globalize.translate('MediaInfoAnamorphic'), (stream.IsAnamorphic ? 'Yes' : 'No')));
+                attributes.push(createAttribute(globalize.translate('MediaInfoAnamorphic'), formatBoolean(stream.IsAnamorphic)));
             }
-            attributes.push(createAttribute(globalize.translate('MediaInfoInterlaced'), (stream.IsInterlaced ? 'Yes' : 'No')));
+            attributes.push(createAttribute(globalize.translate('MediaInfoInterlaced'), formatBoolean(stream.IsInterlaced)));
         }
         if (stream.ReferenceFrameRate && stream.Type === 'Video') {
             attributes.push(createAttribute(globalize.translate('MediaInfoFramerate'), stream.ReferenceFrameRate));
@@ -140,16 +145,16 @@ function getMediaSourceHtml(user, item, version) {
             attributes.push(createAttribute(globalize.translate('MediaInfoLayout'), stream.ChannelLayout));
         }
         if (stream.Channels) {
-            attributes.push(createAttribute(globalize.translate('MediaInfoChannels'), `${stream.Channels} ch`));
+            attributes.push(createAttribute(globalize.translate('MediaInfoChannels'), formatChannels(stream.Channels)));
         }
         if (stream.BitRate) {
-            attributes.push(createAttribute(globalize.translate('MediaInfoBitrate'), `${parseInt(stream.BitRate / 1000, 10)} kbps`));
+            attributes.push(createAttribute(globalize.translate('MediaInfoBitrate'), formatBitrate(stream.BitRate, 'kbps')));
         }
         if (stream.SampleRate) {
-            attributes.push(createAttribute(globalize.translate('MediaInfoSampleRate'), `${stream.SampleRate} Hz`));
+            attributes.push(createAttribute(globalize.translate('MediaInfoSampleRate'), formatSampleRate(stream.SampleRate)));
         }
         if (stream.BitDepth) {
-            attributes.push(createAttribute(globalize.translate('MediaInfoBitDepth'), `${stream.BitDepth} bit`));
+            attributes.push(createAttribute(globalize.translate('MediaInfoBitDepth'), formatBitDepth(stream.BitDepth)));
         }
         if (stream.VideoRange && stream.Type === 'Video') {
             attributes.push(createAttribute(globalize.translate('MediaInfoVideoRange'), stream.VideoRange));
@@ -172,13 +177,13 @@ function getMediaSourceHtml(user, item, version) {
                 attributes.push(createAttribute(globalize.translate('MediaInfoDvLevel'), stream.DvLevel));
             }
             if (stream.RpuPresentFlag != null) {
-                attributes.push(createAttribute(globalize.translate('MediaInfoRpuPresentFlag'), stream.RpuPresentFlag));
+                attributes.push(createAttribute(globalize.translate('MediaInfoRpuPresentFlag'), formatBoolean(stream.RpuPresentFlag)));
             }
             if (stream.ElPresentFlag != null) {
-                attributes.push(createAttribute(globalize.translate('MediaInfoElPresentFlag'), stream.ElPresentFlag));
+                attributes.push(createAttribute(globalize.translate('MediaInfoElPresentFlag'), formatBoolean(stream.ElPresentFlag)));
             }
             if (stream.BlPresentFlag != null) {
-                attributes.push(createAttribute(globalize.translate('MediaInfoBlPresentFlag'), stream.BlPresentFlag));
+                attributes.push(createAttribute(globalize.translate('MediaInfoBlPresentFlag'), formatBoolean(stream.BlPresentFlag)));
             }
             if (stream.DvBlSignalCompatibilityId != null) {
                 attributes.push(createAttribute(globalize.translate('MediaInfoDvBlSignalCompatibilityId'), stream.DvBlSignalCompatibilityId));
@@ -203,12 +208,14 @@ function getMediaSourceHtml(user, item, version) {
             attributes.push(createAttribute(globalize.translate('MediaInfoRotation'), stream.Rotation));
         }
         if (stream.NalLengthSize) {
-            attributes.push(createAttribute('NAL', stream.NalLengthSize));
+            attributes.push(createAttribute(globalize.translate('MediaInfoNalLengthSize'), stream.NalLengthSize));
         }
         if (stream.Type === 'Subtitle' || stream.Type === 'Audio') {
-            attributes.push(createAttribute(globalize.translate('MediaInfoDefault'), (stream.IsDefault ? 'Yes' : 'No')));
-            attributes.push(createAttribute(globalize.translate('MediaInfoForced'), (stream.IsForced ? 'Yes' : 'No')));
-            attributes.push(createAttribute(globalize.translate('MediaInfoExternal'), (stream.IsExternal ? 'Yes' : 'No')));
+            attributes.push(
+                createAttribute(globalize.translate('MediaInfoDefault'), formatBoolean(stream.IsDefault)),
+                createAttribute(globalize.translate('MediaInfoForced'), formatBoolean(stream.IsForced)),
+                createAttribute(globalize.translate('MediaInfoExternal'), formatBoolean(stream.IsExternal))
+            );
         }
         if (stream.Type === 'Video' && version.Timestamp) {
             attributes.push(createAttribute(globalize.translate('MediaInfoTimestamp'), version.Timestamp));

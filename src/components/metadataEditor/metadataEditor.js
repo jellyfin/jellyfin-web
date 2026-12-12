@@ -463,12 +463,9 @@ function loadExternalIds(context, item, externalIds) {
 
         const id = 'txt1' + idInfo.Key;
 
-        let fullName = idInfo.Name;
-        if (idInfo.Type) {
-            fullName = idInfo.Name + ' ' + globalize.translate(idInfo.Type);
-        }
-
-        const labelText = globalize.translate('LabelDynamicExternalId', escapeHtml(fullName));
+        const labelText = idInfo.Type ?
+            globalize.translate('LabelDynamicExternalIdWithType', escapeHtml(idInfo.Name), escapeHtml(globalize.translate(idInfo.Type))) :
+            globalize.translate('LabelDynamicExternalId', escapeHtml(idInfo.Name));
 
         html += '<div class="inputContainer">';
         html += '<div class="flex align-items-center">';

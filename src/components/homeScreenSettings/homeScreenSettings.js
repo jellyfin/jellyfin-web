@@ -166,7 +166,7 @@ function getLandingScreenOptions(type) {
                 value: LibraryTab.Guide
             },
             {
-                name: globalize.translate('Channels'),
+                name: globalize.translate('LiveTvChannels'),
                 value: LibraryTab.Channels
             },
             {
@@ -178,7 +178,7 @@ function getLandingScreenOptions(type) {
                 value: LibraryTab.Schedule
             },
             {
-                name: globalize.translate('Series'),
+                name: globalize.translate('SeriesTimers'),
                 value: LibraryTab.SeriesTimers
             }
         );

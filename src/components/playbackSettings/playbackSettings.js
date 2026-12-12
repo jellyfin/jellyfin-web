@@ -69,7 +69,7 @@ function populateMediaSegments(container, userSettings) {
         MediaSegmentType.Commercial,
         MediaSegmentType.Outro
     ].map(segmentType => {
-        const segmentTypeLabel = globalize.translate('LabelMediaSegmentsType', globalize.translate(`MediaSegmentType.${segmentType}`));
+        const segmentTypeLabel = globalize.translate(`MediaSegmentType.${segmentType}`);
         const id = getId(segmentType);
         selectedValues[id] = getMediaSegmentAction(userSettings, segmentType);
         return `<div class="selectContainer">
