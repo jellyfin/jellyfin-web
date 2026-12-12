@@ -107,6 +107,10 @@ export declare global {
         Events: Events;
         TaskButton: typeof import('./scripts/taskbutton').default;
         appMode?: string;
+        /** Custom Elements v0 polyfill (webcomponents.js) */
+        CustomElements?: {
+            upgradeSubtree(node: Node): void;
+        };
         NativeShell?: NativeShell;
         Loading: {
             show();
