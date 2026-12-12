@@ -145,10 +145,40 @@ function setCurrentSrc(instance, elem, options) {
         // 3. This function creates an <iframe> (and YouTube player)
         //    after the API code downloads.
         window.onYouTubeIframeAPIReady = function () {
-            instance.currentYoutubePlayer = new YT.Player('player', {
-                height: instance.videoDialog.offsetHeight,
-                width: instance.videoDialog.offsetWidth,
-                videoId: params.get('v'),
+            const iframe = document.createElement('iframe');
+            const url = new URL(`https://www.youtube.com/embed/${encodeURIComponent(params.get('v'))}`);
+
+            url.search = new URLSearchParams({
+                controls: '0',
+                enablejsapi: '1',
+                modestbranding: '1',
+                rel: '0',
+                showinfo: '0',
+                fs: '0',
+                playsinline: '1',
+                origin: window.location.origin
+            }).toString();
+
+            iframe.id = 'player';
+            iframe.width = instance.videoDialog.offsetWidth;
+            iframe.height = instance.videoDialog.offsetHeight;
+
+            // YouTube requires referrer information for embedded playback.
+            // Override the document's no-referrer policy before navigation.
+            iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+
+            iframe.allowFullscreen = true;
+            iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+            iframe.style.border = '0';
+            iframe.src = url.href;
+
+            if (elem) {
+                elem.replaceWith(iframe);
+            } else {
+                instance.videoDialog.appendChild(iframe);
+            }
+
+            instance.currentYoutubePlayer = new YT.Player(iframe, {
                 events: {
                     'onReady': onPlayerReady,
                     'onStateChange': function (event) {
@@ -161,15 +191,6 @@ function setCurrentSrc(instance, elem, options) {
                         }
                     },
                     'onError': (e) => reject(errorCodes[e.data] || 'ErrorDefault')
-                },
-                playerVars: {
-                    controls: 0,
-                    enablejsapi: 1,
-                    modestbranding: 1,
-                    rel: 0,
-                    showinfo: 0,
-                    fs: 0,
-                    playsinline: 1
                 }
             });
 
