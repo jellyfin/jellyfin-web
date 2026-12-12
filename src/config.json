@@ -48,6 +48,7 @@
   "menuLinks": [],
   "servers": [],
   "plugins": [
+    "autoSignOutScreensaver/plugin",
     "playAccessValidation/plugin",
     "experimentalWarnings/plugin",
     "htmlAudioPlayer/plugin",
