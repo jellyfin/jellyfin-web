@@ -97,7 +97,7 @@ const ParentalControl = ({ userId }: ParentalControlProps) => {
             name: globalize.translate('Books'),
             value: UnratedItem.Book
         }, {
-            name: globalize.translate('Channels'),
+            name: globalize.translate('InternetChannels'),
             value: UnratedItem.ChannelContent
         }, {
             name: globalize.translate('LiveTV'),

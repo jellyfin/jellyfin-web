@@ -163,7 +163,7 @@ function getTabs() {
     }, {
         name: globalize.translate('Guide')
     }, {
-        name: globalize.translate('Channels')
+        name: globalize.translate('LiveTvChannels')
     }, {
         name: globalize.translate('Recordings')
     }, {

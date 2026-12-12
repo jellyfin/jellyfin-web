@@ -104,7 +104,7 @@ function buildSection(
     html += '<a is="emby-linkbutton" href="' + appRouter.getRouteUrl('livetv', {
         serverId,
         section: 'channels'
-    }) + '" class="raised"><span>' + globalize.translate('Channels') + '</span></a>';
+    }) + '" class="raised"><span>' + globalize.translate('LiveTvChannels') + '</span></a>';
 
     html += '<a is="emby-linkbutton" href="' + appRouter.getRouteUrl('recordedtv', {
         serverId
