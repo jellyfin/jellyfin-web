@@ -67,6 +67,7 @@ describe('imageLoader', () => {
         const elem = document.createElement(tag);
         elem.classList.add('lazy');
         elem.setAttribute('data-src', url);
+        document.body.appendChild(elem);
         return elem;
     };
     const enter = elem => imageLoader.fillImage({ target: elem, isIntersecting: true, boundingClientRect: VISIBLE });
@@ -347,6 +348,59 @@ describe('imageLoader', () => {
 
         expect(elem.getAttribute('src')).toBe(url);
         expect(elem.hasAttribute('data-src')).toBe(false);
+        expect(elem.classList.contains('lazy-hidden')).toBe(false);
+    });
+
+    it('starts a lazyImage call before queued card images when a slot frees', () => {
+        const cards = [ 0, 1, 2, 3, 4, 5 ].map(i => createCard(`http://localhost/${i}.jpg`));
+        cards.forEach(enter);
+        expect(images()).toHaveLength(4);
+
+        const elem = document.createElement('div');
+        imageLoader.lazyImage(elem, 'http://localhost/backdrop.jpg');
+        expect(images()).toHaveLength(4);
+
+        images()[0].fire('load');
+
+        expect(images()).toHaveLength(5);
+        expect(images()[4].src).toBe('http://localhost/backdrop.jpg');
+    });
+
+    it('retries a failed lazyImage preload that has no data-src', () => {
+        const url = 'http://localhost/backdrop.jpg';
+        const elem = document.createElement('div');
+        document.body.appendChild(elem);
+        expect(elem.hasAttribute('data-src')).toBe(false);
+
+        imageLoader.lazyImage(elem, url);
+        images()[0].fire('error');
+
+        vi.advanceTimersByTime(999);
+        expect(images()).toHaveLength(1);
+        vi.advanceTimersByTime(1);
+        expect(images()).toHaveLength(2);
+        expect(images()[1].src).toBe(url);
+
+        images()[1].fire('load');
+        flushFrames();
+
+        expect(elem.style.backgroundImage).toContain(url);
+        expect(elem.classList.contains('lazy-hidden')).toBe(false);
+    });
+
+    it('does not retry a failed preload once the element is detached', () => {
+        const elem = document.createElement('div');
+        document.body.appendChild(elem);
+
+        imageLoader.lazyImage(elem, 'http://localhost/backdrop.jpg');
+        images()[0].fire('error');
+        expect(elem.classList.contains('lazy-hidden')).toBe(false);
+        elem.remove();
+
+        vi.advanceTimersByTime(1000);
+        vi.advanceTimersByTime(10000);
+
+        expect(images()).toHaveLength(1);
         expect(elem.classList.contains('lazy-hidden')).toBe(false);
     });
 

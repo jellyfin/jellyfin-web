@@ -10,7 +10,7 @@ const UNLOAD_DELAY_MS = 5000;
 // A preload holding a slot this long stops blocking the queue (it keeps loading and still applies)
 const PRELOAD_SLOT_TIMEOUT_MS = 15000;
 
-// FIFO of { elem, state } jobs waiting for a preload slot
+// Jobs { elem, state } waiting for a preload slot: FIFO, priority jobs are put at the head
 const pendingQueue = [];
 let activeCount = 0;
 
@@ -34,7 +34,8 @@ export function lazyImage(elem, source = elem.getAttribute('data-src')) {
         return;
     }
 
-    fillImageElement(elem, source);
+    // One-off images (backdrop, logo, artwork) jump ahead of queued card images
+    fillImageElement(elem, source, true);
 }
 
 function drawBlurhash(target, pixels, width, height) {
@@ -157,7 +158,7 @@ function onAnimationEnd(event) {
     elem.removeEventListener('animationend', onAnimationEnd);
 }
 
-function fillImageElement(elem, url) {
+function fillImageElement(elem, url, priority = false) {
     if (url === undefined) {
         throw new TypeError('url cannot be undefined');
     }
@@ -187,7 +188,8 @@ function fillImageElement(elem, url) {
         retryTimer: null,
         slotTimer: null,
         queued: false,
-        slotHeld: false
+        slotHeld: false,
+        priority: !!priority
     };
     elem.imageLoadState = state;
 
@@ -199,7 +201,12 @@ function fillImageElement(elem, url) {
 
 function enqueueJob(elem, state) {
     state.queued = true;
-    pendingQueue.push({ elem, state });
+    const job = { elem, state };
+    if (state.priority) {
+        pendingQueue.unshift(job);
+    } else {
+        pendingQueue.push(job);
+    }
     pumpQueue();
 }
 
@@ -313,11 +320,18 @@ function clearSlotTimer(state) {
 function onRetry(elem, state) {
     state.retryTimer = null;
 
-    if (elem.imageLoadState === state && elem.hasAttribute('data-src')) {
+    // Detached element (e.g. a destroyed view's backdrop or logo): nothing to retry.
+    // Strict check so browsers without isConnected (Chrome < 54) fall through.
+    if (elem.isConnected === false) {
+        if (elem.imageLoadState === state) {
+            elem.imageLoadState = null;
+        }
+        return;
+    }
+
+    if (elem.imageLoadState === state) {
         elem.classList.add('lazy-hidden');
         enqueueJob(elem, state);
-    } else if (elem.imageLoadState === state) {
-        elem.imageLoadState = null;
     }
 }
 
