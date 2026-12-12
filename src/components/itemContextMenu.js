@@ -203,11 +203,15 @@ export async function getCommands(options) {
                 && user.Policy.EnableContentDownloading
                 && user.Policy.EnableVideoPlaybackTranscoding
                 && user.Policy.EnableAudioPlaybackTranscoding) {
-                commands.push({
-                    name: 'Download for offline viewing',
-                    id: 'download-transcoded',
-                    icon: 'download_for_offline'
-                });
+                const api = ServerConnections.getApi(item.ServerId);
+                const { isOfflineDownloadsSupported } = await import('./offlineDownload/api');
+                if (api && await isOfflineDownloadsSupported(api, item.Id)) {
+                    commands.push({
+                        name: globalize.translate('DownloadForOfflineViewing'),
+                        id: 'download-transcoded',
+                        icon: 'download_for_offline'
+                    });
+                }
             }
 
             commands.push({
@@ -426,9 +430,9 @@ function executeCommand(item, id, options) {
                 break;
             case 'download-transcoded':
                 import('./offlineDownload').then(({ showOfflineDownload }) => {
-                    return showOfflineDownload(apiClient, item);
+                    return showOfflineDownload(api, item);
                 }).then(getResolveFunction(resolve, id)).catch((error) => {
-                    if (error) toast(error.message || 'Offline download failed.');
+                    if (error) toast(error.message || globalize.translate('OfflineDownloadFailed'));
                     getResolveFunction(resolve, id)();
                 });
                 break;

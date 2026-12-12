@@ -1,39 +1,12 @@
+import globalize from 'lib/globalize';
+
+import { LEASE_MS } from './constants';
+import type { OfflineResumeRecord } from './types';
+
 // Local partial bytes only; never persist access tokens. Server expiry is authoritative.
 let database: Promise<IDBDatabase> | null = null;
-const LEASE_MS = 120000;
-
-export interface SaveFilePickerAcceptOption {
-    description?: string;
-    accept: Record<string, string[]>;
-}
-
-export interface SaveFilePickerOptions {
-    suggestedName?: string;
-    types?: SaveFilePickerAcceptOption[];
-}
-
-export interface PartialWritableStream {
-    write(data: Uint8Array): Promise<void>;
-    seek(position: number): Promise<void>;
-    close(): Promise<void>;
-    abort(): Promise<void>;
-}
-
-export interface SaveFileHandle {
-    requestPermission(descriptor: { mode: 'read' | 'readwrite' }): Promise<PermissionState>;
-    getFile(): Promise<File>;
-    createWritable(options?: { keepExistingData?: boolean }): Promise<PartialWritableStream>;
-}
-
-export interface OfflineResumeRecord {
-    key: string;
-    etag: string;
-    size: number;
-    offset: number;
-    expiresAt: number;
-    handle?: SaveFileHandle;
-    fileModified?: number;
-}
+const TOMBSTONE_PREFIX = 'jellyfin-offline-released:';
+const pagehideCleanups = new Map<string, () => void>();
 
 interface OfflineResumeChunk {
     key: string;
@@ -44,7 +17,63 @@ interface OfflineResumeChunk {
 interface OfflineResumeLease {
     key: string;
     owner: string;
-    until: number;
+    expiresAt: number;
+}
+
+function readTombstone(key: string): string | null {
+    try {
+        return localStorage.getItem(TOMBSTONE_PREFIX + key);
+    } catch {
+        return null;
+    }
+}
+
+function writeTombstone(key: string, owner: string): void {
+    try {
+        localStorage.setItem(TOMBSTONE_PREFIX + key, owner);
+    } catch {
+        // Ignore storage errors (e.g. private browsing restrictions).
+    }
+}
+
+function removeTombstone(key: string, expectedOwner?: string): void {
+    try {
+        const storageKey = TOMBSTONE_PREFIX + key;
+        if (expectedOwner && localStorage.getItem(storageKey) !== expectedOwner) {
+            return;
+        }
+        localStorage.removeItem(storageKey);
+    } catch {
+        // Ignore storage errors.
+    }
+}
+
+function cleanupKey(key: string, owner: string): string {
+    return `${key}:${owner}`;
+}
+
+function unregisterPagehide(key: string, owner: string): void {
+    const id = cleanupKey(key, owner);
+    const cleanup = pagehideCleanups.get(id);
+    if (cleanup) {
+        cleanup();
+        pagehideCleanups.delete(id);
+    }
+}
+
+function registerPagehide(key: string, owner: string): void {
+    unregisterPagehide(key, owner);
+    if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') {
+        return;
+    }
+    const onPagehide = () => {
+        writeTombstone(key, owner);
+        void release(key, owner, { preserveTombstone: true }).catch(() => undefined);
+    };
+    window.addEventListener('pagehide', onPagehide, { once: true });
+    pagehideCleanups.set(cleanupKey(key, owner), () => {
+        window.removeEventListener('pagehide', onPagehide);
+    });
 }
 
 function db(): Promise<IDBDatabase> {
@@ -108,18 +137,27 @@ async function run<T = void>(
 const range = (key: string) => IDBKeyRange.bound([key, 0], [key, Number.MAX_SAFE_INTEGER]);
 
 export async function acquire(key: string, owner: string): Promise<boolean> {
-    return run<boolean>(['leases'], 'readwrite', (tx, done, fail) => {
+    const acquired = await run<boolean>(['leases'], 'readwrite', (tx, done, fail) => {
         const store = tx.objectStore('leases');
         const request = store.get(key) as IDBRequest<OfflineResumeLease | undefined>;
         request.onsuccess = () => {
-            if (request.result && request.result.owner !== owner && request.result.until > Date.now()) {
-                fail('This download is already open in another tab. Pause it there first.');
-                return;
+            const existing = request.result;
+            const now = Date.now();
+            if (existing && existing.owner !== owner && existing.expiresAt > now) {
+                const tombstoneOwner = readTombstone(key);
+                if (tombstoneOwner !== existing.owner) {
+                    fail(globalize.translate('OfflineDownloadActiveInOtherTab'));
+                    return;
+                }
+                removeTombstone(key, existing.owner);
             }
-            store.put({ key, owner, until: Date.now() + LEASE_MS });
+            store.put({ key, owner, expiresAt: now + LEASE_MS });
             done(true);
         };
     });
+    removeTombstone(key);
+    registerPagehide(key, owner);
+    return acquired;
 }
 
 export async function renew(key: string, owner: string): Promise<boolean> {
@@ -128,23 +166,33 @@ export async function renew(key: string, owner: string): Promise<boolean> {
         const request = store.get(key) as IDBRequest<OfflineResumeLease | undefined>;
         request.onsuccess = () => {
             if (request.result?.owner !== owner) {
-                fail('This download was resumed in another tab. This tab will stop without overwriting it.');
+                fail(globalize.translate('OfflineDownloadActiveInOtherTab'));
                 return;
             }
-            store.put({ key, owner, until: Date.now() + LEASE_MS });
+            store.put({ key, owner, expiresAt: Date.now() + LEASE_MS });
             done(true);
         };
     });
 }
 
-export async function release(key: string, owner: string): Promise<void> {
-    return run<void>(['leases'], 'readwrite', (tx) => {
+export async function release(
+    key: string,
+    owner: string,
+    options: { preserveTombstone?: boolean } = {}
+): Promise<void> {
+    unregisterPagehide(key, owner);
+    await run<void>(['leases'], 'readwrite', (tx) => {
         const store = tx.objectStore('leases');
         const request = store.get(key) as IDBRequest<OfflineResumeLease | undefined>;
         request.onsuccess = () => {
-            if (request.result?.owner === owner) store.delete(key);
+            if (request.result?.owner === owner) {
+                store.delete(key);
+            }
         };
     });
+    if (!options.preserveTombstone) {
+        removeTombstone(key, owner);
+    }
 }
 
 export async function get(key: string): Promise<OfflineResumeRecord | undefined> {
@@ -159,7 +207,7 @@ export async function put(record: OfflineResumeRecord, owner: string): Promise<b
         const lease = tx.objectStore('leases').get(record.key) as IDBRequest<OfflineResumeLease | undefined>;
         lease.onsuccess = () => {
             if (lease.result?.owner !== owner) {
-                fail('Download ownership changed to another tab.');
+                fail(globalize.translate('OfflineDownloadActiveInOtherTab'));
                 return;
             }
             tx.objectStore('records').put(record);
@@ -173,7 +221,7 @@ export async function append(record: OfflineResumeRecord, bytes: Uint8Array, own
         const lease = tx.objectStore('leases').get(record.key) as IDBRequest<OfflineResumeLease | undefined>;
         lease.onsuccess = () => {
             if (lease.result?.owner !== owner) {
-                fail('Download ownership changed to another tab.');
+                fail(globalize.translate('OfflineDownloadActiveInOtherTab'));
                 return;
             }
             const request = tx.objectStore('records').get(record.key) as IDBRequest<OfflineResumeRecord | undefined>;
@@ -229,7 +277,8 @@ export async function prune(): Promise<void> {
         request.onsuccess = () => done(request.result);
     });
     for (const record of records) {
-        // A closed browser cannot run a timer: local expired bytes are purged on the next visit.
-        if (record.expiresAt <= Date.now()) await drop(record.key);
+        if (record.expiresAt <= Date.now()) {
+            await drop(record.key);
+        }
     }
 }
