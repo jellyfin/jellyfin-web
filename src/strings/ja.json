@@ -1172,7 +1172,7 @@
     "QuickConnect": "クイックコネクト",
     "Programs": "番組",
     "Writers": "脚本",
-    "WizardCompleted": "いまやるべきことは終わりました。Jellyfin はメディアライブラリーの情報収集をはじめました。アプリのいくつかを確認てまわったら、<b>終了</b>をクリックして<b>ダッシュボード</b>に戻ります。",
+    "WizardCompleted": "いまやるべきことは終わりました。Jellyfin はメディアライブラリーの情報収集をはじめました。アプリのいくつかを確認してまわったら、<b>終了</b>をクリックして<b>ダッシュボード</b>に戻ります。",
     "ViewAlbumArtist": "アルバムアーティストを表示",
     "VideoAudio": "動画の音声",
     "Video": "動画",
@@ -1722,7 +1722,7 @@
     "PreviewLyrics": "歌詞をプレビュー",
     "SearchForLyrics": "歌詞を検索",
     "DateModified": "変更日",
-    "AllowStreamSharingHelp": "Jellyfin によるチューナーの MPEGTS ストリームの複製と、この複製したストリームをクライアントに共有を許可します。これは、総ストリーム数の制限があるチューナーには便利ですが、再生の問題を引き起こす可能性もあります。",
+    "AllowStreamSharingHelp": "Jellyfin によるチューナーの MPEG-TS ストリームの複製と、この複製したストリームをクライアントに共有を許可します。これは、総ストリーム数の制限があるチューナーには便利ですが、再生の問題を引き起こす可能性もあります。",
     "AllowFmp4TranscodingContainerHelp": "このチューナーの fMP4トランスコードコンテナを許可して、HEVC と HDR コンテンツを有効にします。すべてのチューナーがこのコンテナに対応しているわけではありません。再生に問題が発生したら無効にしてください。",
     "AutoSubtitleStylingHelp": "このモードではデバイスの種類に応じて、ネイティブ字幕とカスタム字幕のスタイリングメカニズムが自動的に切り替わります。",
     "CustomSubtitleStylingHelp": "字幕のスタイル設定はほとんどのデバイスで機能しますが、パフォーマンス上のオーバーヘッドが伴います。",
@@ -1945,5 +1945,7 @@
     "LabelPlayerSizes": "プレーヤーサイズ",
     "LabelPlaybackQuality": "フレームドロップ・破損",
     "AudioLanguages": "音声言語",
-    "SubtitleLanguages": "字幕言語"
+    "SubtitleLanguages": "字幕言語",
+    "ManageMetadata": "メタデータ管理",
+    "ManageServer": "サーバー管理"
 }
