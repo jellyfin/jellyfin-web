@@ -458,13 +458,6 @@ export function getPrimaryImageAspectRatio(items) {
     return result;
 }
 
-export function fillImages(elems) {
-    for (let i = 0, length = elems.length; i < length; i++) {
-        const elem = elems[i];
-        fillImage(elem);
-    }
-}
-
 export function setLazyImage(element, url) {
     element.classList.add('lazy');
     element.setAttribute('data-src', url);
@@ -473,7 +466,6 @@ export function setLazyImage(element, url) {
 
 export default {
     setLazyImage: setLazyImage,
-    fillImages: fillImages,
     fillImage: fillImage,
     lazyImage: lazyImage,
     lazyChildren: lazyChildren,
