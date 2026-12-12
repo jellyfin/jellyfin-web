@@ -3,6 +3,17 @@ import * as lazyLoader from '../lazyLoader/lazyLoaderIntersectionObserver';
 import * as userSettings from '../../scripts/settings/userSettings';
 import './style.scss';
 
+const MAX_CONCURRENT_PRELOADS = 4;
+const MAX_LOAD_RETRIES = 3;
+const RETRY_BASE_DELAY_MS = 1000;
+const UNLOAD_DELAY_MS = 5000;
+// A preload holding a slot this long stops blocking the queue (it keeps loading and still applies)
+const PRELOAD_SLOT_TIMEOUT_MS = 15000;
+
+// FIFO of { elem, state } jobs waiting for a preload slot
+const pendingQueue = [];
+let activeCount = 0;
+
 const worker = new Worker();
 const targetDic = {};
 worker.addEventListener(
@@ -83,12 +94,53 @@ export function fillImage(entry) {
     }
 
     if (entry.isIntersecting) {
+        if (target) {
+            clearUnloadTimer(target);
+        }
         if (source) {
             fillImageElement(target, source);
         }
-    } else if (!source) {
-        emptyImageElement(target);
+    } else if (target) {
+        if (source) {
+            // Not loaded yet (queued, in flight or retrying): stop it, do not unload
+            cancelImageLoad(target);
+        } else {
+            const rect = entry.boundingClientRect;
+            // A zero-sized rect means a hidden (display: none) view, keep the image
+            if (!rect || rect.width !== 0 || rect.height !== 0) {
+                scheduleUnload(target);
+            }
+        }
     }
+}
+
+function scheduleUnload(elem) {
+    if (elem.imageUnloadTimer) {
+        return;
+    }
+
+    elem.imageUnloadTimer = setTimeout(() => {
+        elem.imageUnloadTimer = null;
+
+        if (elem.isConnected === false) {
+            return;
+        }
+        if (elem.getClientRects().length === 0) {
+            return;
+        }
+        if (elem.hasAttribute('data-src')) {
+            return;
+        }
+
+        emptyImageElement(elem);
+    }, UNLOAD_DELAY_MS);
+}
+
+function clearUnloadTimer(elem) {
+    if (elem.imageUnloadTimer) {
+        clearTimeout(elem.imageUnloadTimer);
+    }
+    elem.imageUnloadTimer = null;
 }
 
 function onAnimationEnd(event) {
@@ -110,14 +162,98 @@ function fillImageElement(elem, url) {
         throw new TypeError('url cannot be undefined');
     }
 
-    const preloaderImg = new Image();
-    preloaderImg.src = url;
+    const existing = elem.imageLoadState;
+    if (existing) {
+        if (existing.url === url) {
+            if (existing.retryTimer) {
+                // Waiting for a retry: restart right away
+                clearTimeout(existing.retryTimer);
+                existing.retryTimer = null;
+                existing.retries = 0;
+                elem.classList.add('lazy-hidden');
+                enqueueJob(elem, existing);
+            }
+            // Otherwise it is already queued, in flight or waiting for a frame
+            return;
+        }
+        cancelImageLoad(elem);
+    }
+
+    const state = {
+        url,
+        retries: 0,
+        preloader: null,
+        detach: null,
+        retryTimer: null,
+        slotTimer: null,
+        queued: false,
+        slotHeld: false
+    };
+    elem.imageLoadState = state;
 
     elem.classList.add('lazy-hidden');
     elem.addEventListener('animationend', onAnimationEnd);
 
-    preloaderImg.addEventListener('load', () => {
+    enqueueJob(elem, state);
+}
+
+function enqueueJob(elem, state) {
+    state.queued = true;
+    pendingQueue.push({ elem, state });
+    pumpQueue();
+}
+
+function pumpQueue() {
+    while (activeCount < MAX_CONCURRENT_PRELOADS && pendingQueue.length) {
+        const job = pendingQueue.shift();
+        job.state.queued = false;
+
+        // Skip cards that left view or were superseded
+        if (job.elem.imageLoadState !== job.state) {
+            continue;
+        }
+
+        activeCount++;
+        job.state.slotHeld = true;
+        startPreload(job.elem, job.state);
+    }
+}
+
+function releaseSlot(state) {
+    if (state.slotHeld) {
+        state.slotHeld = false;
+        activeCount--;
+        pumpQueue();
+    }
+}
+
+function startPreload(elem, state) {
+    const url = state.url;
+    const preloaderImg = new Image();
+    state.preloader = preloaderImg;
+
+    const detach = () => {
+        preloaderImg.removeEventListener('load', onLoad);
+        preloaderImg.removeEventListener('error', onError);
+        state.preloader = null;
+        state.detach = null;
+    };
+    state.detach = detach;
+
+    function onLoad() {
+        clearSlotTimer(state);
+        detach();
+        releaseSlot(state);
+
+        if (elem.imageLoadState !== state) {
+            return;
+        }
+
         requestAnimationFrame(() => {
+            if (elem.imageLoadState !== state) {
+                return;
+            }
+
             if (elem.tagName !== 'IMG') {
                 elem.style.backgroundImage = "url('" + url + "')";
             } else {
@@ -131,11 +267,100 @@ function fillImageElement(elem, url) {
                 elem.classList.add('lazy-image-fadein');
             }
             elem.classList.remove('lazy-hidden');
+            elem.imageLoadState = null;
         });
-    });
+    }
+
+    function onError() {
+        clearSlotTimer(state);
+        detach();
+        releaseSlot(state);
+
+        if (elem.imageLoadState !== state) {
+            return;
+        }
+
+        // Restore the fallback (blurhash/placeholder) and keep data-src
+        elem.classList.remove('lazy-hidden');
+
+        if (state.retries < MAX_LOAD_RETRIES) {
+            const delay = RETRY_BASE_DELAY_MS * Math.pow(2, state.retries);
+            state.retries++;
+            state.retryTimer = setTimeout(() => onRetry(elem, state), delay);
+        } else {
+            elem.imageLoadState = null;
+        }
+    }
+
+    preloaderImg.addEventListener('load', onLoad);
+    preloaderImg.addEventListener('error', onError);
+    // Free the slot of a stalled request without cancelling it, so a late load still applies the image
+    state.slotTimer = setTimeout(() => {
+        state.slotTimer = null;
+        releaseSlot(state);
+    }, PRELOAD_SLOT_TIMEOUT_MS);
+
+    preloaderImg.src = url;
+}
+
+function clearSlotTimer(state) {
+    if (state.slotTimer) {
+        clearTimeout(state.slotTimer);
+        state.slotTimer = null;
+    }
+}
+
+function onRetry(elem, state) {
+    state.retryTimer = null;
+
+    if (elem.imageLoadState === state && elem.hasAttribute('data-src')) {
+        elem.classList.add('lazy-hidden');
+        enqueueJob(elem, state);
+    } else if (elem.imageLoadState === state) {
+        elem.imageLoadState = null;
+    }
+}
+
+function cancelImageLoad(elem) {
+    const state = elem.imageLoadState;
+    if (!state) {
+        return;
+    }
+
+    // Invalidate any pending callbacks
+    elem.imageLoadState = null;
+
+    if (state.retryTimer) {
+        clearTimeout(state.retryTimer);
+        state.retryTimer = null;
+    }
+
+    if (state.queued) {
+        const index = pendingQueue.findIndex(job => job.state === state);
+        if (index !== -1) {
+            pendingQueue.splice(index, 1);
+        }
+        state.queued = false;
+    }
+
+    clearSlotTimer(state);
+
+    const preloaderImg = state.preloader;
+    if (preloaderImg) {
+        state.detach?.();
+        preloaderImg.src = '';
+        state.preloader = null;
+    }
+
+    releaseSlot(state);
+
+    if (elem.hasAttribute('data-src')) {
+        elem.classList.remove('lazy-hidden');
+    }
 }
 
 function emptyImageElement(elem) {
+    clearUnloadTimer(elem);
     elem.removeEventListener('animationend', onAnimationEnd);
     const canvas = elem.previousSibling;
     if (canvas?.tagName === 'CANVAS') {
@@ -235,7 +460,7 @@ export function getPrimaryImageAspectRatio(items) {
 
 export function fillImages(elems) {
     for (let i = 0, length = elems.length; i < length; i++) {
-        const elem = elems[0];
+        const elem = elems[i];
         fillImage(elem);
     }
 }
