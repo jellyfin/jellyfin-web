@@ -1,5 +1,6 @@
 import { getLibraryApi } from '@jellyfin/sdk/lib/utils/api/library-api';
 
+import { PlayerEvent } from 'apps/legacy/features/playback/constants/playerEvent';
 import { PluginType } from 'constants/pluginType';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import browser from 'scripts/browser';
@@ -76,7 +77,7 @@ export class BookPlayer {
             src: this.item
         };
 
-        Events.trigger(this, 'stopped', [stopInfo]);
+        Events.trigger(this, PlayerEvent.Stopped, [stopInfo]);
 
         const elem = this.mediaElement;
         const rendition = this.rendition;
@@ -365,7 +366,7 @@ export class BookPlayer {
                         epubElem.style.opacity = '';
                         rendition.on('relocated', (locations) => {
                             this.progress = book.locations.percentageFromCfi(locations.start.cfi);
-                            Events.trigger(this, 'pause');
+                            Events.trigger(this, PlayerEvent.Pause);
                         });
 
                         this.setTheme(this.theme, this.fontSize);

@@ -4,6 +4,7 @@ import { getSystemApi } from '@jellyfin/sdk/lib/utils/api/system-api';
 import debounce from 'lodash-es/debounce';
 import Screenfull from 'screenfull';
 
+import { PlayerEvent } from 'apps/legacy/features/playback/constants/playerEvent';
 import { useCustomSubtitles } from 'apps/legacy/features/playback/utils/subtitleStyles';
 import subtitleAppearanceHelper from 'components/subtitlesettings/subtitleappearancehelper';
 import { AppFeature } from 'constants/appFeature';
@@ -392,7 +393,7 @@ export class HtmlVideoPlayer {
     incrementFetchQueue() {
         if (this.#fetchQueue <= 0) {
             this.isFetching = true;
-            Events.trigger(this, 'beginFetch');
+            Events.trigger(this, PlayerEvent.BeginFetch);
         }
 
         this.#fetchQueue++;
@@ -406,7 +407,7 @@ export class HtmlVideoPlayer {
 
         if (this.#fetchQueue <= 0) {
             this.isFetching = false;
-            Events.trigger(this, 'endFetch');
+            Events.trigger(this, PlayerEvent.EndFetch);
         }
     }
 
@@ -1039,7 +1040,7 @@ export class HtmlVideoPlayer {
             this.updateSubtitleText(timeMs);
         }
 
-        Events.trigger(this, 'timeupdate');
+        Events.trigger(this, PlayerEvent.TimeUpdate);
     };
 
     /**
@@ -1052,7 +1053,7 @@ export class HtmlVideoPlayer {
          */
         const elem = e.target;
         saveVolume(elem.volume);
-        Events.trigger(this, 'volumechange');
+        Events.trigger(this, PlayerEvent.VolumeChange);
     };
 
     /**
@@ -1126,14 +1127,14 @@ export class HtmlVideoPlayer {
                 this.onStartedAndNavigatedToOsd();
             }
         }
-        Events.trigger(this, 'playing');
+        Events.trigger(this, PlayerEvent.Playing);
     };
 
     /**
      * @private
      */
     onPlay = () => {
-        Events.trigger(this, 'unpause');
+        Events.trigger(this, PlayerEvent.Unpause);
     };
 
     /**
@@ -1159,29 +1160,29 @@ export class HtmlVideoPlayer {
      * @private
      */
     onClick = () => {
-        Events.trigger(this, 'click');
+        Events.trigger(this, PlayerEvent.Click);
     };
 
     /**
      * @private
      */
     onDblClick = () => {
-        Events.trigger(this, 'dblclick');
+        Events.trigger(this, PlayerEvent.DblClick);
     };
 
     /**
      * @private
      */
     onPause = () => {
-        Events.trigger(this, 'pause');
+        Events.trigger(this, PlayerEvent.Pause);
     };
 
     onWaiting = () => {
-        Events.trigger(this, 'waiting');
+        Events.trigger(this, PlayerEvent.Waiting);
     };
 
     onCanPlay = () => {
-        Events.trigger(this, 'canplay');
+        Events.trigger(this, PlayerEvent.CanPlay);
     };
 
     /**
@@ -2076,7 +2077,7 @@ export class HtmlVideoPlayer {
             elem.style['-webkit-filter'] = `brightness(${cssValue})`;
             elem.style.filter = `brightness(${cssValue})`;
             elem.brightnessValue = val;
-            Events.trigger(this, 'brightnesschange');
+            Events.trigger(this, PlayerEvent.BrightnessChange);
         }
     }
 

@@ -1,3 +1,4 @@
+import { PlaybackManagerEvent } from 'apps/legacy/features/playback/constants/playbackManagerEvent';
 import { AppFeature } from 'constants/appFeature';
 import Events from '../../utils/events.ts';
 import browser from '../../scripts/browser';
@@ -267,15 +268,15 @@ function onAutoCastChange() {
     enable(this.checked);
 }
 
-Events.on(playbackManager, 'pairing', function () {
+Events.on(playbackManager, PlaybackManagerEvent.Pairing, function () {
     loading.show();
 });
 
-Events.on(playbackManager, 'paired', function () {
+Events.on(playbackManager, PlaybackManagerEvent.Paired, function () {
     loading.hide();
 });
 
-Events.on(playbackManager, 'pairerror', function () {
+Events.on(playbackManager, PlaybackManagerEvent.PairError, function () {
     loading.hide();
 });
 

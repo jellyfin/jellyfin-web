@@ -1,3 +1,4 @@
+import { PlayerEvent } from 'apps/legacy/features/playback/constants/playerEvent';
 import { PluginType } from 'constants/pluginType';
 
 import browser from '../../scripts/browser';
@@ -100,7 +101,7 @@ function onEndedInternal(instance) {
         src: instance._currentSrc
     };
 
-    Events.trigger(instance, 'stopped', [stopInfo]);
+    Events.trigger(instance, PlayerEvent.Stopped, [stopInfo]);
 
     instance._currentSrc = null;
     if (instance.currentYoutubePlayer) {
@@ -115,7 +116,7 @@ function onPlayerReady(event) {
 }
 
 function onTimeUpdate() {
-    Events.trigger(this, 'timeupdate');
+    Events.trigger(this, PlayerEvent.TimeUpdate);
 }
 
 function onPlaying(instance, playOptions, resolve) {
@@ -157,7 +158,7 @@ function setCurrentSrc(instance, elem, options) {
                         } else if (event.data === YT.PlayerState.ENDED) {
                             onEndedInternal(instance);
                         } else if (event.data === YT.PlayerState.PAUSED) {
-                            Events.trigger(instance, 'pause');
+                            Events.trigger(instance, PlayerEvent.Pause);
                         }
                     },
                     'onError': (e) => reject(errorCodes[e.data] || 'ErrorDefault')
@@ -298,7 +299,7 @@ class YoutubePlayer {
 
             // This needs a delay before the youtube player will report the correct player state
             setTimeout(function () {
-                Events.trigger(instance, 'pause');
+                Events.trigger(instance, PlayerEvent.Pause);
             }, 200);
         }
     }
@@ -312,7 +313,7 @@ class YoutubePlayer {
 
             // This needs a delay before the youtube player will report the correct player state
             setTimeout(function () {
-                Events.trigger(instance, 'unpause');
+                Events.trigger(instance, PlayerEvent.Unpause);
             }, 200);
         }
     }
