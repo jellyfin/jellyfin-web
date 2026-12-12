@@ -96,6 +96,8 @@ class MediaSegmentManager extends PlaybackSubscriber {
 
         // Get the user settings for media segment actions
         this.mediaSegmentTypeActions = Object.values(MediaSegmentType)
+            // Unknown segments have no label and can not be configured in the settings
+            .filter(type => type !== MediaSegmentType.Unknown)
             .map(type => ({
                 type,
                 action: getMediaSegmentAction(userSettings, type)
