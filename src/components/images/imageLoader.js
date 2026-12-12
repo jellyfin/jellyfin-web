@@ -287,6 +287,13 @@ function startPreload(elem, state) {
             return;
         }
 
+        // Clear an image applied by an earlier load so the fallback is shown, not stale art
+        if (elem.tagName !== 'IMG') {
+            elem.style.backgroundImage = '';
+        } else {
+            elem.setAttribute('src', '');
+        }
+
         // Restore the fallback (blurhash/placeholder) and keep data-src
         elem.classList.remove('lazy-hidden');
 
@@ -478,7 +485,23 @@ export function setLazyImage(element, url) {
     lazyImage(element);
 }
 
+/**
+ * Stops a pending load of an element filled with lazyImage/setLazyImage.
+ * Call it before clearing such an element, so a queued, in-flight or retrying
+ * load cannot apply a stale image afterwards.
+ * @param {HTMLElement} elem
+ */
+export function cancelLazyImage(elem) {
+    if (!elem.imageLoadState) {
+        return;
+    }
+    cancelImageLoad(elem);
+    // cancelImageLoad only removes this when data-src is set, one-off images have none
+    elem.classList.remove('lazy-hidden');
+}
+
 export default {
+    cancelLazyImage: cancelLazyImage,
     setLazyImage: setLazyImage,
     fillImage: fillImage,
     lazyImage: lazyImage,

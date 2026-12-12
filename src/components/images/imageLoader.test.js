@@ -404,6 +404,65 @@ describe('imageLoader', () => {
         expect(elem.classList.contains('lazy-hidden')).toBe(false);
     });
 
+    it('clears the previously applied image before showing the fallback on error', () => {
+        const elem = document.createElement('div');
+        document.body.appendChild(elem);
+
+        imageLoader.lazyImage(elem, 'http://localhost/a.jpg');
+        images()[0].fire('load');
+        flushFrames();
+        expect(elem.style.backgroundImage).toContain('a.jpg');
+
+        imageLoader.lazyImage(elem, 'http://localhost/b.jpg');
+        images()[1].fire('error');
+
+        expect(elem.style.backgroundImage).not.toContain('a.jpg');
+        expect(elem.classList.contains('lazy-hidden')).toBe(false);
+
+        vi.advanceTimersByTime(1000);
+        images()[2].fire('load');
+        flushFrames();
+
+        expect(elem.style.backgroundImage).toContain('b.jpg');
+    });
+
+    it('cancelLazyImage stops the pending retry of a lazyImage element', () => {
+        const elem = document.createElement('div');
+        document.body.appendChild(elem);
+
+        imageLoader.lazyImage(elem, 'http://localhost/art.jpg');
+        images()[0].fire('error');
+
+        imageLoader.cancelLazyImage(elem);
+        vi.advanceTimersByTime(600000);
+        flushFrames();
+
+        expect(images()).toHaveLength(1);
+    });
+
+    it('cancelLazyImage removes lazy-hidden, frees its slot and makes a late load inert', () => {
+        const elem = document.createElement('div');
+        document.body.appendChild(elem);
+        imageLoader.lazyImage(elem, 'http://localhost/art.jpg');
+        const preloader = images()[0];
+        const cards = [ 1, 2, 3, 4, 5 ].map(i => createCard(`http://localhost/${i}.jpg`));
+        cards.forEach(enter);
+        expect(images()).toHaveLength(4);
+
+        imageLoader.cancelLazyImage(elem);
+
+        expect(elem.classList.contains('lazy-hidden')).toBe(false);
+        expect(preloader.src).toBe('');
+        expect(images()).toHaveLength(5);
+        expect(images()[4].src).toBe('http://localhost/4.jpg');
+
+        preloader.fire('load');
+        flushFrames();
+
+        expect(elem.style.backgroundImage).toBe('');
+        expect(elem.classList.contains('lazy-hidden')).toBe(false);
+    });
+
     it('creates a single preloader for repeated intersecting entries of the same card', () => {
         const elem = createCard('http://localhost/a.jpg');
 
