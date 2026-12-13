@@ -27,14 +27,15 @@ function fallback(urls) {
     })();
 }
 
-function download(url) {
+function download(url, filename) {
     const a = document.createElement('a');
-    a.download = '';
+    // Names a converted copy; the server names originals itself
+    a.download = filename || '';
     a.href = url;
     a.click();
 }
 
-export default function (urls) {
+export default function (urls, filenames = []) {
     if (!urls) {
         throw new Error('`urls` required');
     }
@@ -45,7 +46,7 @@ export default function (urls) {
 
     let delay = 0;
 
-    urls.forEach(function (url) {
-        setTimeout(download.bind(null, url), 100 * ++delay);
+    urls.forEach(function (url, i) {
+        setTimeout(download.bind(null, url, filenames[i]), 100 * ++delay);
     });
 }

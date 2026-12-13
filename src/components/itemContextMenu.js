@@ -14,6 +14,10 @@ import { appRouter } from './router/appRouter';
 import itemHelper, { canEditPlaylist } from './itemHelper';
 import { playbackManager } from './playback/playbackmanager';
 import toast from './toast/toast';
+import { getVideoQualityOptions } from './qualityOptions';
+import { download } from '../scripts/fileDownloader';
+import { getDownloadSource, getEstimatedSize, getVideoDownload } from '../scripts/videoDownload';
+import { getReadableSize } from '../utils/file';
 import * as userSettings from '../scripts/settings/userSettings';
 import { getPlaylistApi } from '@jellyfin/sdk/lib/utils/api/playlist-api';
 import { getCollectionApi } from '@jellyfin/sdk/lib/utils/api/collection-api';
@@ -388,6 +392,56 @@ function getResolveFunction(resolve, commandId, changed, deleted, itemId) {
     };
 }
 
+async function downloadVideo(api, item, options) {
+    if (!item.MediaSources?.length) {
+        ({ data: item } = await getLibraryApi(api).getItem({ userId: options.user.Id, itemId: item.Id }));
+    }
+    // The track indexes below belong to this version
+    const source = getDownloadSource(item, options.mediaSourceId);
+
+    const sourceBitrate = source?.Bitrate;
+    const videoStream = source?.MediaStreams?.find(stream => stream.Type === 'Video');
+    const qualities = getVideoQualityOptions({
+        videoBitRate: sourceBitrate,
+        videoCodec: videoStream?.Codec,
+        enableAuto: false
+    }).filter(quality => !sourceBitrate || quality.bitrate < sourceBitrate);
+
+    const choice = await actionsheet.show({
+        title: globalize.translate('Download'),
+        items: [
+            {
+                id: 'original',
+                name: globalize.translate('Original'),
+                asideText: source?.Size ? getReadableSize(source.Size) : undefined
+            },
+            ...qualities.map(quality => {
+                const size = getEstimatedSize(quality.bitrate, item.RunTimeTicks);
+                return {
+                    id: String(quality.bitrate),
+                    name: quality.name,
+                    asideText: size ? getReadableSize(size) : undefined
+                };
+            })
+        ],
+        positionTo: options.positionTo
+    }).catch(() => null); // closed without choosing
+    if (!choice) return;
+
+    try {
+        const file = await getVideoDownload(api, item, {
+            mediaSourceId: source?.Id,
+            userId: options.user.Id,
+            audioStreamIndex: options.audioStreamIndex,
+            subtitleStreamIndex: options.subtitleStreamIndex
+        }, qualities.find(quality => String(quality.bitrate) === choice));
+        download([{ ...file, item, itemId: item.Id, serverId: item.ServerId, title: item.Name }]);
+    } catch (err) {
+        console.error('[itemContextMenu] video download failed', err);
+        toast(globalize.translate('ErrorDefault'));
+    }
+}
+
 function executeCommand(item, id, options) {
     const itemId = item.Id;
     const serverId = item.ServerId;
@@ -416,6 +470,11 @@ function executeCommand(item, id, options) {
                 });
                 break;
             case 'download':
+                if (item.MediaType === 'Video' && options.user.Policy.EnableVideoPlaybackTranscoding) {
+                    downloadVideo(api, item, options)
+                        .then(getResolveFunction(resolve, id), getResolveFunction(resolve, id));
+                    break;
+                }
                 import('../scripts/fileDownloader').then((fileDownloader) => {
                     const url = getLibraryApi(api).getDownloadUrl({ itemId });
                     fileDownloader.download([{
