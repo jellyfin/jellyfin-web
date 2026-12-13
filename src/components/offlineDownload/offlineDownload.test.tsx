@@ -405,8 +405,12 @@ describe('offlineDownload module', () => {
             await expect(isOfflineDownloadsSupported(serverA.api, ITEM_ID)).resolves.toBe(false);
             await expect(isOfflineDownloadsSupported(serverA.api, ITEM_ID)).resolves.toBe(false);
             expect(serverA.getMock).toHaveBeenCalledTimes(1);
+            expect(serverA.getMock).toHaveBeenCalledWith(
+                `https://server-a.test/Videos/${ITEM_ID}/OfflineDownloadOptions`,
+                { validateStatus: expect.any(Function) }
+            );
 
-            const serverB = createMockApi('https://server-b.test');
+            const serverB = createMockApi('https://server-b.test/jellyfin');
             serverB.getMock.mockRejectedValueOnce(new Error('Network down'));
             await expect(isOfflineDownloadsSupported(serverB.api, ITEM_ID)).resolves.toBe(false);
 
@@ -414,15 +418,27 @@ describe('offlineDownload module', () => {
             await expect(isOfflineDownloadsSupported(serverB.api, ITEM_ID)).resolves.toBe(true);
             await expect(isOfflineDownloadsSupported(serverB.api, ITEM_ID)).resolves.toBe(true);
             expect(serverB.getMock).toHaveBeenCalledTimes(2);
+            expect(serverB.getMock).toHaveBeenLastCalledWith(
+                `https://server-b.test/jellyfin/Videos/${ITEM_ID}/OfflineDownloadOptions`,
+                { validateStatus: expect.any(Function) }
+            );
         });
 
         it('uses SDK axiosInstance and getUri for all endpoints', async () => {
-            const { api, getMock, postMock, deleteMock } = createMockApi();
+            const { api, getMock, postMock, deleteMock } = createMockApi('https://example.test/subpath');
             getMock.mockResolvedValueOnce({ data: [] });
             await expect(listOfflineDownloads(api, ITEM_ID)).resolves.toEqual([]);
+            expect(getMock).toHaveBeenNthCalledWith(
+                1,
+                `https://example.test/subpath/Videos/${ITEM_ID}/OfflineDownloads`
+            );
 
             getMock.mockResolvedValueOnce({ data: { AudioTracks: [], SubtitleTracks: [] } });
             await expect(getOfflineDownloadOptions(api, ITEM_ID)).resolves.toEqual({ AudioTracks: [], SubtitleTracks: [] });
+            expect(getMock).toHaveBeenNthCalledWith(
+                2,
+                `https://example.test/subpath/Videos/${ITEM_ID}/OfflineDownloadOptions`
+            );
 
             const job = createJob({ Status: 'Queued' });
             postMock.mockResolvedValueOnce({ data: job });
@@ -431,8 +447,9 @@ describe('offlineDownload module', () => {
                 subtitleStreamIndex: 2,
                 subtitleMode: 'embed'
             })).resolves.toEqual(job);
-            expect(postMock).toHaveBeenCalledWith(
-                `Videos/${ITEM_ID}/OfflineDownloads`,
+            expect(postMock).toHaveBeenNthCalledWith(
+                1,
+                `https://example.test/subpath/Videos/${ITEM_ID}/OfflineDownloads`,
                 undefined,
                 {
                     params: {
@@ -446,15 +463,30 @@ describe('offlineDownload module', () => {
 
             postMock.mockResolvedValueOnce({ status: 200 });
             await prepareOfflineDownload(api, ITEM_ID, JOB_ID);
+            expect(postMock).toHaveBeenNthCalledWith(
+                2,
+                `https://example.test/subpath/Videos/${ITEM_ID}/OfflineDownloads/${JOB_ID}/Prepare`,
+                undefined,
+                { signal: undefined }
+            );
 
             getMock.mockResolvedValueOnce({ data: job });
             await expect(getOfflineDownloadStatus(api, ITEM_ID, JOB_ID)).resolves.toEqual(job);
+            expect(getMock).toHaveBeenNthCalledWith(
+                3,
+                `https://example.test/subpath/Videos/${ITEM_ID}/OfflineDownloads/${JOB_ID}`,
+                { signal: undefined }
+            );
 
             deleteMock.mockResolvedValueOnce({ status: 204 });
             await discardOfflineDownload(api, ITEM_ID, JOB_ID);
+            expect(deleteMock).toHaveBeenCalledWith(
+                `https://example.test/subpath/Videos/${ITEM_ID}/OfflineDownloads/${JOB_ID}`,
+                { validateStatus: expect.any(Function) }
+            );
 
             expect(getOfflineDownloadFileUrl(api, ITEM_ID, JOB_ID)).toBe(
-                `https://example.test/Videos/${ITEM_ID}/OfflineDownloads/${JOB_ID}/File?ApiKey=sdk-token-123`
+                `https://example.test/subpath/Videos/${ITEM_ID}/OfflineDownloads/${JOB_ID}/File?ApiKey=sdk-token-123`
             );
         });
     });
@@ -842,7 +874,7 @@ describe('offlineDownload module', () => {
 
             await expect(showOfflineDownload(api, createItem())).resolves.toBeUndefined();
             expect(deleteMock).toHaveBeenCalledWith(
-                `Videos/${ITEM_ID}/OfflineDownloads/${JOB_ID}`,
+                `https://example.test/Videos/${ITEM_ID}/OfflineDownloads/${JOB_ID}`,
                 expect.any(Object)
             );
         });
@@ -890,7 +922,7 @@ describe('offlineDownload module', () => {
 
             expect(document.body.textContent).toContain('OfflineDownloadTitle');
             expect(postMock).toHaveBeenCalledWith(
-                `Videos/${ITEM_ID}/OfflineDownloads/${JOB_ID}/Prepare`,
+                `https://example.test/Videos/${ITEM_ID}/OfflineDownloads/${JOB_ID}/Prepare`,
                 undefined,
                 expect.any(Object)
             );
@@ -973,7 +1005,7 @@ describe('offlineDownload module', () => {
             });
 
             expect(deleteMock).toHaveBeenCalledWith(
-                `Videos/${ITEM_ID}/OfflineDownloads/${JOB_ID}`,
+                `https://example.test/Videos/${ITEM_ID}/OfflineDownloads/${JOB_ID}`,
                 expect.any(Object)
             );
             expect(onComplete).toHaveBeenCalledWith({ status: 'discarded' });

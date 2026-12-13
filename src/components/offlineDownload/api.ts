@@ -30,7 +30,7 @@ export async function isOfflineDownloadsSupported(api: Api, itemId: string): Pro
 
     try {
         const response = await api.axiosInstance.get(
-            `Videos/${encodeURIComponent(validItemId)}/OfflineDownloadOptions`,
+            api.getUri(`/Videos/${encodeURIComponent(validItemId)}/OfflineDownloadOptions`),
             { validateStatus: () => true }
         );
         if (response.status === 404) {
@@ -50,7 +50,7 @@ export async function isOfflineDownloadsSupported(api: Api, itemId: string): Pro
 export async function listOfflineDownloads(api: Api, itemId: string): Promise<OfflineDownloadJob[]> {
     const validItemId = validateGuid(itemId);
     const response = await api.axiosInstance.get<OfflineDownloadJob[]>(
-        `Videos/${encodeURIComponent(validItemId)}/OfflineDownloads`
+        api.getUri(`/Videos/${encodeURIComponent(validItemId)}/OfflineDownloads`)
     );
     return Array.isArray(response.data) ? response.data : [];
 }
@@ -58,7 +58,7 @@ export async function listOfflineDownloads(api: Api, itemId: string): Promise<Of
 export async function getOfflineDownloadOptions(api: Api, itemId: string): Promise<OfflineDownloadOptions> {
     const validItemId = validateGuid(itemId);
     const response = await api.axiosInstance.get<OfflineDownloadOptions>(
-        `Videos/${encodeURIComponent(validItemId)}/OfflineDownloadOptions`
+        api.getUri(`/Videos/${encodeURIComponent(validItemId)}/OfflineDownloadOptions`)
     );
     return response.data || {};
 }
@@ -87,7 +87,7 @@ export async function createOfflineDownload(
     }
 
     const response = await api.axiosInstance.post<OfflineDownloadJob>(
-        `Videos/${encodeURIComponent(validItemId)}/OfflineDownloads`,
+        api.getUri(`/Videos/${encodeURIComponent(validItemId)}/OfflineDownloads`),
         undefined,
         { params }
     );
@@ -103,7 +103,7 @@ export async function prepareOfflineDownload(
     const validItemId = validateGuid(itemId);
     const validJobId = validateGuid(jobId);
     await api.axiosInstance.post(
-        `Videos/${encodeURIComponent(validItemId)}/OfflineDownloads/${encodeURIComponent(validJobId)}/Prepare`,
+        api.getUri(`/Videos/${encodeURIComponent(validItemId)}/OfflineDownloads/${encodeURIComponent(validJobId)}/Prepare`),
         undefined,
         { signal }
     );
@@ -118,7 +118,7 @@ export async function getOfflineDownloadStatus(
     const validItemId = validateGuid(itemId);
     const validJobId = validateGuid(jobId);
     const response = await api.axiosInstance.get<OfflineDownloadJob>(
-        `Videos/${encodeURIComponent(validItemId)}/OfflineDownloads/${encodeURIComponent(validJobId)}`,
+        api.getUri(`/Videos/${encodeURIComponent(validItemId)}/OfflineDownloads/${encodeURIComponent(validJobId)}`),
         { signal }
     );
     return response.data;
@@ -128,7 +128,7 @@ export async function discardOfflineDownload(api: Api, itemId: string, jobId: st
     const validItemId = validateGuid(itemId);
     const validJobId = validateGuid(jobId);
     const response = await api.axiosInstance.delete(
-        `Videos/${encodeURIComponent(validItemId)}/OfflineDownloads/${encodeURIComponent(validJobId)}`,
+        api.getUri(`/Videos/${encodeURIComponent(validItemId)}/OfflineDownloads/${encodeURIComponent(validJobId)}`),
         { validateStatus: status => (status >= 200 && status < 300) || status === 404 }
     );
     if (response.status >= 400 && response.status !== 404) {
