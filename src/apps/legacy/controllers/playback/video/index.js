@@ -601,10 +601,6 @@ export default function (view) {
             currentPlayer = player;
             if (!player) return;
         }
-        const state = playbackManager.getPlayerState(player);
-        onStateChanged.call(player, {
-            type: 'init'
-        }, state);
         Events.on(player, 'playbackstart', onPlaybackStart);
         Events.on(player, 'playbackstop', onPlaybackStopped);
         Events.on(player, PlayerEvent.PromptSkip, onPromptSkip);
@@ -618,6 +614,10 @@ export default function (view) {
         Events.on(player, 'endFetch', onEndFetch);
         Events.on(player, 'waiting', onWaiting);
         Events.on(player, 'canplay', onCanPlay);
+        const state = playbackManager.getPlayerState(player);
+        onStateChanged.call(player, {
+            type: 'init'
+        }, state);
         resetUpNextDialog();
 
         if (player.isFetching) {
@@ -1696,12 +1696,10 @@ export default function (view) {
     view.addEventListener('viewshow', function () {
         try {
             Events.on(playbackManager, 'playerchange', onPlayerChange);
-            bindToPlayer(playbackManager.getCurrentPlayer());
             /* eslint-disable-next-line compat/compat */
             dom.addEventListener(document, window.PointerEvent ? 'pointermove' : 'mousemove', onPointerMove, {
                 passive: true
             });
-            showOsd();
             inputManager.on(window, onInputCommand);
             document.addEventListener('keydown', onKeyDown);
             dom.addEventListener(document, 'keydown', onKeyDownCapture, {
@@ -1736,6 +1734,10 @@ export default function (view) {
             if (browser.firefox || browser.edge) {
                 dom.addEventListener(document, 'click', onClickCapture, { capture: true });
             }
+
+            // Last, so that a failure to bind still leaves the OSD with its input handling.
+            bindToPlayer(playbackManager.getCurrentPlayer());
+            showOsd();
         } catch (err) {
             console.error('[VideoOsd] failed to initialize the video OSD', err);
 
@@ -1743,6 +1745,13 @@ export default function (view) {
                 // Stay on the OSD so the playing video is not left orphaned behind another page,
                 // but make sure leaving the page still stops playback.
                 enableStopOnBack(true);
+
+                try {
+                    showOsd();
+                } catch (showErr) {
+                    console.error('[VideoOsd] failed to show the video OSD', showErr);
+                }
+
                 return;
             }
 
