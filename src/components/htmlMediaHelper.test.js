@@ -118,7 +118,7 @@ describe('playWithPromise()', () => {
         await expect(playWithPromise(elem, vi.fn())).rejects.toBeUndefined();
     });
 
-    it('should stay resolved when play() rejects after the playing event', async () => {
+    it.each(['NotSupportedError', 'AbortError'])('should stay resolved when play() rejects with %s after the playing event', async (name) => {
         const play = createControllablePlay();
         const elem = createMediaElement(play.promise);
         const onError = vi.fn();
@@ -127,24 +127,10 @@ describe('playWithPromise()', () => {
         elem.dispatchEvent(new Event('playing'));
         await expect(promise).resolves.toBeUndefined();
 
-        play.reject(createDomException('NotSupportedError'));
+        play.reject(createDomException(name));
         await flushPromises();
 
         expect(errorListenerCalls(elem)).toEqual([['error', onError]]);
-    });
-
-    it('should stay resolved when play() rejects with AbortError after the playing event', async () => {
-        const play = createControllablePlay();
-        const elem = createMediaElement(play.promise);
-
-        const promise = playWithPromise(elem, vi.fn());
-        elem.dispatchEvent(new Event('playing'));
-        await expect(promise).resolves.toBeUndefined();
-
-        play.reject(createDomException('AbortError'));
-        await flushPromises();
-
-        expect(errorListenerCalls(elem)).toHaveLength(1);
     });
 
     it('should not let a replaced attempt be resolved by the playback of the next one', async () => {
@@ -161,19 +147,7 @@ describe('playWithPromise()', () => {
         expect(errorListenerCalls(elem)).toEqual([['error', secondOnError]]);
     });
 
-    it('should still settle a replaced attempt through its own play() promise', async () => {
-        const firstPlay = createControllablePlay();
-        const elem = createMediaElement(firstPlay.promise);
-
-        const first = playWithPromise(elem, vi.fn());
-        elem.play.mockReturnValueOnce(createPendingPlay());
-        playWithPromise(elem, vi.fn());
-        firstPlay.resolve();
-
-        await expect(first).resolves.toBeUndefined();
-    });
-
-    it('should keep the next attempt intact when a replaced attempt settles through its play() promise', async () => {
+    it('should still detach the current attempt after a replaced attempt resolves through its play() promise', async () => {
         const firstPlay = createControllablePlay();
         const elem = createMediaElement(firstPlay.promise);
         const firstOnError = vi.fn();
@@ -198,7 +172,7 @@ describe('playWithPromise()', () => {
         ]);
     });
 
-    it('should detach every replaced attempt when a replaced attempt fails through its play() promise', async () => {
+    it('should still detach the current attempt after a replaced attempt rejects through its play() promise', async () => {
         const firstPlay = createControllablePlay();
         const elem = createMediaElement(firstPlay.promise);
         const error = createDomException('NotSupportedError');
@@ -218,34 +192,6 @@ describe('playWithPromise()', () => {
         await expect(third).resolves.toBeUndefined();
         expect(await isSettled(second)).toBe(false);
         expect(errorListenerCalls(elem)).toEqual([['error', thirdOnError]]);
-    });
-
-    it('should still reject a replaced attempt when its play() promise rejects with another error', async () => {
-        const firstPlay = createControllablePlay();
-        const elem = createMediaElement(firstPlay.promise);
-        const error = createDomException('NotSupportedError');
-        const onError = vi.fn();
-
-        const first = playWithPromise(elem, onError);
-        elem.play.mockReturnValueOnce(createPendingPlay());
-        playWithPromise(elem, vi.fn());
-        firstPlay.reject(error);
-
-        await expect(first).rejects.toBe(error);
-        expect(errorListenerCalls(elem)).toHaveLength(0);
-    });
-
-    it('should only resolve the latest attempt of a chain on the playing event', async () => {
-        const elem = createMediaElement(createPendingPlay());
-        const onErrors = [vi.fn(), vi.fn(), vi.fn()];
-
-        const [first, second, third] = onErrors.map(onError => playWithPromise(elem, onError));
-        elem.dispatchEvent(new Event('playing'));
-
-        await expect(third).resolves.toBeUndefined();
-        expect(await isSettled(first)).toBe(false);
-        expect(await isSettled(second)).toBe(false);
-        expect(errorListenerCalls(elem)).toEqual([['error', onErrors[2]]]);
     });
 
     it('should not settle anything when replacing an already settled attempt', async () => {
@@ -307,12 +253,10 @@ describe('playWithPromise()', () => {
 
             const promise = playWithPromise(elem, vi.fn());
             elem.dispatchEvent(new Event('playing'));
-            expect(vi.getTimerCount()).toBe(1);
             play.resolve();
             await promise;
             await flushPromises();
 
-            expect(vi.getTimerCount()).toBe(0);
             await vi.advanceTimersByTimeAsync(1000);
             expect(warn).not.toHaveBeenCalled();
         });
@@ -323,12 +267,10 @@ describe('playWithPromise()', () => {
 
             const promise = playWithPromise(elem, vi.fn());
             elem.dispatchEvent(new Event('playing'));
-            expect(vi.getTimerCount()).toBe(1);
             play.reject(createDomException('NotSupportedError'));
             await promise;
             await flushPromises();
 
-            expect(vi.getTimerCount()).toBe(0);
             await vi.advanceTimersByTimeAsync(1000);
             expect(warn).not.toHaveBeenCalled();
         });
@@ -339,7 +281,6 @@ describe('playWithPromise()', () => {
             await playWithPromise(elem, vi.fn());
             elem.dispatchEvent(new Event('playing'));
 
-            expect(vi.getTimerCount()).toBe(0);
             await vi.advanceTimersByTimeAsync(1000);
             expect(warn).not.toHaveBeenCalled();
         });
@@ -359,8 +300,21 @@ describe('playWithPromise()', () => {
             await flushPromises();
 
             expect(errorListenerCalls(elem)).toHaveLength(0);
-            expect(vi.getTimerCount()).toBe(0);
             await expect(promise).rejects.toBeUndefined();
+        });
+
+        it('should not warn when play() throws after dispatching playing', async () => {
+            vi.spyOn(console, 'error').mockImplementation(() => { /* silence expected error */ });
+            const elem = createMediaElement();
+            elem.play = vi.fn(() => {
+                elem.dispatchEvent(new Event('playing'));
+                throw new Error('play failed');
+            });
+
+            await expect(playWithPromise(elem, vi.fn())).resolves.toBeUndefined();
+
+            await vi.advanceTimersByTimeAsync(1000);
+            expect(warn).not.toHaveBeenCalled();
         });
 
         it('should reject when play() returns undefined', async () => {

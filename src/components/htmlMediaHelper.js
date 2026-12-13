@@ -250,7 +250,7 @@ export function playWithPromise(elem, onErrorFn) {
         let playPromise;
 
         // play() can throw synchronously (or return nothing), which .catch() doesn't capture.
-        // That only happens without the legacy play() polyfill (src/lib/legacy/htmlMediaElement.js),
+        // That only happens without the legacy play() polyfill (src/lib/legacy/htmlMediaElement.ts),
         // so this is kept defensively.
         // eslint-disable-next-line sonarjs/no-try-promise
         try {
@@ -267,6 +267,7 @@ export function playWithPromise(elem, onErrorFn) {
                 });
         } catch (err) {
             console.error('error calling video.play: ' + err);
+            onPlayPromiseSettled();
             settle(() => reject());
             return;
         }

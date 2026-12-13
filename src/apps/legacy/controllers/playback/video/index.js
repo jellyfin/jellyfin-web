@@ -599,8 +599,11 @@ export default function (view) {
         if (player !== currentPlayer) {
             releaseCurrentPlayer();
             currentPlayer = player;
-            if (!player) return;
         }
+
+        // 'playerchange' passes no player when playback ends; there is nothing to bind then.
+        if (!player) return;
+
         Events.on(player, 'playbackstart', onPlaybackStart);
         Events.on(player, 'playbackstop', onPlaybackStopped);
         Events.on(player, PlayerEvent.PromptSkip, onPromptSkip);
@@ -614,6 +617,7 @@ export default function (view) {
         Events.on(player, 'endFetch', onEndFetch);
         Events.on(player, 'waiting', onWaiting);
         Events.on(player, 'canplay', onCanPlay);
+        // Subscribe before the initial render, so that a render failure still leaves the OSD bound to the player.
         const state = playbackManager.getPlayerState(player);
         onStateChanged.call(player, {
             type: 'init'
@@ -1689,11 +1693,24 @@ export default function (view) {
 
     nowPlayingDurationText.addEventListener('click', nowPlayingDurationTextClick);
 
+    function leaveOsd() {
+        setBackdropTransparency(TRANSPARENCY_LEVEL.None); // reset state set in viewbeforeshow
+        appRouter.goHome();
+    }
+
     view.addEventListener('viewbeforeshow', function () {
         headerElement.classList.add('osdHeader');
         setBackdropTransparency(TRANSPARENCY_LEVEL.Full);
     });
     view.addEventListener('viewshow', function () {
+        const player = playbackManager.getCurrentPlayer();
+
+        if (!player) {
+            // Nothing is playing (e.g. the page was reloaded on the video route), so there is nothing to control.
+            leaveOsd();
+            return;
+        }
+
         try {
             Events.on(playbackManager, 'playerchange', onPlayerChange);
             /* eslint-disable-next-line compat/compat */
@@ -1736,12 +1753,12 @@ export default function (view) {
             }
 
             // Last, so that a failure to bind still leaves the OSD with its input handling.
-            bindToPlayer(playbackManager.getCurrentPlayer());
+            bindToPlayer(player);
             showOsd();
         } catch (err) {
             console.error('[VideoOsd] failed to initialize the video OSD', err);
 
-            if (playbackManager.isPlayingVideo(currentPlayer)) {
+            if (playbackManager.isPlayingVideo(player)) {
                 // Stay on the OSD so the playing video is not left orphaned behind another page,
                 // but make sure leaving the page still stops playback.
                 enableStopOnBack(true);
@@ -1755,8 +1772,7 @@ export default function (view) {
                 return;
             }
 
-            setBackdropTransparency(TRANSPARENCY_LEVEL.None); // reset state set in viewbeforeshow
-            appRouter.goHome();
+            leaveOsd();
         }
     });
     view.addEventListener('viewbeforehide', function () {
