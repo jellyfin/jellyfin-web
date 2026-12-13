@@ -78,11 +78,19 @@ export function enableHlsJsPlayer(runTimeTicks, mediaType) {
 
 let recoverDecodingErrorDate;
 let recoverSwapAudioCodecDate;
+/**
+ * Tries to recover from a fatal hls.js media error.
+ * @param {object} instance - The player instance.
+ * @param {Function} [reject] - Rejects the pending start of playback, if it has not started yet.
+ * @returns {boolean} True when recovery was given up and the error was handled by rejecting or by reporting it on
+ * the instance. False when a recovery was only attempted or there is no hls player: the caller must then keep its
+ * reject, as the error was not handled.
+ */
 export function handleHlsJsMediaError(instance, reject) {
     const hlsPlayer = instance._hlsPlayer;
 
     if (!hlsPlayer) {
-        return;
+        return false;
     }
 
     let now = Date.now();
@@ -95,11 +103,13 @@ export function handleHlsJsMediaError(instance, reject) {
         recoverDecodingErrorDate = now;
         console.debug('try to recover media Error ...');
         hlsPlayer.recoverMediaError();
+        return false;
     } else if (!recoverSwapAudioCodecDate || (now - recoverSwapAudioCodecDate) > 3000) {
         recoverSwapAudioCodecDate = now;
         console.debug('try to swap Audio Codec and recover media Error ...');
         hlsPlayer.swapAudioCodec();
         hlsPlayer.recoverMediaError();
+        return false;
     } else {
         console.error('cannot recover, last media error recovery failed ...');
 
@@ -108,6 +118,8 @@ export function handleHlsJsMediaError(instance, reject) {
         } else {
             onErrorInternal(instance, MediaError.FATAL_HLS_ERROR);
         }
+
+        return true;
     }
 }
 
@@ -244,11 +256,17 @@ export function destroyFlvPlayer(instance) {
 }
 
 export function bindEventsToHlsPlayer(instance, hls, elem, onErrorFn, resolve, reject) {
+    let pendingReject = reject;
+
     hls.on(HlsEvents.MANIFEST_PARSED, function () {
-        playWithPromise(elem, onErrorFn).then(resolve, function () {
-            if (reject) {
-                reject();
-                reject = null;
+        playWithPromise(elem, onErrorFn).then(function () {
+            // Playback has started: later errors must go through onErrorInternal, not the settled promise
+            pendingReject = null;
+            resolve();
+        }, function () {
+            if (pendingReject) {
+                pendingReject();
+                pendingReject = null;
             }
         });
     });
@@ -265,9 +283,9 @@ export function bindEventsToHlsPlayer(instance, hls, elem, onErrorFn, resolve, r
             // Trigger failure differently depending on whether this is prior to start of playback, or after
             hls.destroy();
 
-            if (reject) {
-                reject(MediaError.SERVER_ERROR);
-                reject = null;
+            if (pendingReject) {
+                pendingReject(MediaError.SERVER_ERROR);
+                pendingReject = null;
             } else {
                 onErrorInternal(instance, MediaError.SERVER_ERROR);
             }
@@ -287,9 +305,9 @@ export function bindEventsToHlsPlayer(instance, hls, elem, onErrorFn, resolve, r
                         // Trigger failure differently depending on whether this is prior to start of playback, or after
                         hls.destroy();
 
-                        if (reject) {
-                            reject(MediaError.NETWORK_ERROR);
-                            reject = null;
+                        if (pendingReject) {
+                            pendingReject(MediaError.NETWORK_ERROR);
+                            pendingReject = null;
                         } else {
                             onErrorInternal(instance, MediaError.NETWORK_ERROR);
                         }
@@ -301,8 +319,11 @@ export function bindEventsToHlsPlayer(instance, hls, elem, onErrorFn, resolve, r
                     break;
                 case HlsErrorTypes.MEDIA_ERROR:
                     console.debug('fatal media error encountered, try to recover');
-                    handleHlsJsMediaError(instance, reject);
-                    reject = null;
+                    // Keep the reject callback while this was only a recovery attempt, a later fatal error
+                    // before playback started must still reject the start
+                    if (handleHlsJsMediaError(instance, pendingReject)) {
+                        pendingReject = null;
+                    }
                     break;
                 default:
 
@@ -311,9 +332,9 @@ export function bindEventsToHlsPlayer(instance, hls, elem, onErrorFn, resolve, r
                     // Trigger failure differently depending on whether this is prior to start of playback, or after
                     hls.destroy();
 
-                    if (reject) {
-                        reject();
-                        reject = null;
+                    if (pendingReject) {
+                        pendingReject();
+                        pendingReject = null;
                     } else {
                         onErrorInternal(instance, MediaError.FATAL_HLS_ERROR);
                     }
