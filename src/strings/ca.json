@@ -969,7 +969,7 @@
     "LastSeen": "Última activitat {0}",
     "Large": "Gran",
     "LanNetworksHelp": "Llista separada per comes d'adreces IP o IP/netmask que seran considerades part de la xarxa local a l'hora de fer complir les restriccions d'amplada de banda i les restriccions d'accés remot. Si es deixa en blanc, totes les adreces RFC1918 són considerades locals.",
-    "LabelZipCode": "Codi ZIP",
+    "LabelZipCode": "Codi postal",
     "LabelWeb": "Web",
     "LabelVideoResolution": "Resolució de vídeo",
     "LabelVideoRange": "Rang de vídeo",
