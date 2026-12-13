@@ -31,7 +31,7 @@ function setControllerClass(view: HTMLElement, options: ViewOptions) {
         }
 
         controllerUrl = getPluginUrl(controllerUrl);
-        const apiUrl = api.getUri('/web/' + controllerUrl);
+        const apiUrl = api.getUri(`/web/${controllerUrl}`);
         return importModule(apiUrl)
             .then((ControllerFactory) => {
                 options.controllerFactory = ControllerFactory;

@@ -4,5 +4,5 @@
  * @returns The configuration page route path.
  */
 export const getPluginUrl = (name: string) => {
-    return 'configurationpage?name=' + encodeURIComponent(name);
+    return `configurationpage?name=${encodeURIComponent(name)}`;
 };
