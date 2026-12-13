@@ -118,7 +118,7 @@ export function logout() {
 }
 
 export function getConfigurationResourceUrl(name) {
-    return ServerConnections.currentApiClient().getUrl('web/ConfigurationPage', { name });
+    return ServerConnections.getApi().getUri('/web/ConfigurationPage', { name });
 }
 
 /**
