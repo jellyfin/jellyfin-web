@@ -255,10 +255,45 @@ export function destroyFlvPlayer(instance) {
     }
 }
 
+/**
+ * How many times a fatal network error without an http error code (timeouts, playlist parsing errors) is retried with
+ * startLoad() before giving up, while no main fragment loads in between. Each of these errors already comes after
+ * hls.js exhausted its own retries or level switches. Network errors with code 0 or an http error code are not retried.
+ */
+const MAX_NETWORK_RECOVERY_ATTEMPTS = 2;
+
 export function bindEventsToHlsPlayer(instance, hls, elem, onErrorFn, resolve, reject) {
     let pendingReject = reject;
+    let manifestParsed = false;
+    let networkRecoveryAttempts = 0;
+
+    /**
+     * Destroys hls and fails the start of playback if it is pending, or reports the error on the instance otherwise.
+     * @param {MediaError|undefined} rejectError - The error the pending start is rejected with.
+     * @param {MediaError} reportError - The error reported on the instance once playback started.
+     */
+    function destroyAndFail(rejectError, reportError) {
+        hls.destroy();
+
+        if (pendingReject) {
+            pendingReject(rejectError);
+            pendingReject = null;
+        } else {
+            onErrorInternal(instance, reportError);
+        }
+    }
+
+    hls.on(HlsEvents.FRAG_LOADED, function (event, data) {
+        // Main fragments load again, so a later network error gets a fresh set of recovery attempts. Audio or subtitle
+        // fragments don't count, they can keep loading while the main ones fail ('main' is PlaylistLevelType.MAIN, which
+        // the hls.js build used here doesn't export)
+        if (data.frag?.type === 'main') {
+            networkRecoveryAttempts = 0;
+        }
+    });
 
     hls.on(HlsEvents.MANIFEST_PARSED, function () {
+        manifestParsed = true;
         playWithPromise(elem, onErrorFn).then(function () {
             // Playback has started: later errors must go through onErrorInternal, not the settled promise
             pendingReject = null;
@@ -281,17 +316,7 @@ export function bindEventsToHlsPlayer(instance, hls, elem, onErrorFn, resolve, r
                 && data.response?.code && data.response.code >= 400
         ) {
             console.debug('hls.js response error code: ' + data.response.code);
-
-            // Trigger failure differently depending on whether this is prior to start of playback, or after
-            hls.destroy();
-
-            if (pendingReject) {
-                pendingReject(MediaError.SERVER_ERROR);
-                pendingReject = null;
-            } else {
-                onErrorInternal(instance, MediaError.SERVER_ERROR);
-            }
-
+            destroyAndFail(MediaError.SERVER_ERROR, MediaError.SERVER_ERROR);
             return;
         }
 
@@ -303,19 +328,18 @@ export function bindEventsToHlsPlayer(instance, hls, elem, onErrorFn, resolve, r
                         // This could be a CORS error related to access control response headers
 
                         console.debug('hls.js response error code: ' + data.response.code);
-
-                        // Trigger failure differently depending on whether this is prior to start of playback, or after
-                        hls.destroy();
-
-                        if (pendingReject) {
-                            pendingReject(MediaError.NETWORK_ERROR);
-                            pendingReject = null;
-                        } else {
-                            onErrorInternal(instance, MediaError.NETWORK_ERROR);
-                        }
-                    } else {
+                        destroyAndFail(MediaError.NETWORK_ERROR, MediaError.NETWORK_ERROR);
+                    } else if (!manifestParsed) {
+                        // startLoad() can't recover without a manifest, hls.js won't load it again
+                        console.debug('fatal network error before the manifest was parsed, cannot recover');
+                        destroyAndFail(MediaError.NETWORK_ERROR, MediaError.NETWORK_ERROR);
+                    } else if (networkRecoveryAttempts < MAX_NETWORK_RECOVERY_ATTEMPTS) {
+                        networkRecoveryAttempts++;
                         console.debug('fatal network error encountered, try to recover');
                         hls.startLoad();
+                    } else {
+                        console.debug('fatal network error encountered, recovery failed');
+                        destroyAndFail(MediaError.NETWORK_ERROR, MediaError.NETWORK_ERROR);
                     }
 
                     break;
@@ -330,16 +354,7 @@ export function bindEventsToHlsPlayer(instance, hls, elem, onErrorFn, resolve, r
                 default:
 
                     console.debug('Cannot recover from hls error - destroy and trigger error');
-                    // cannot recover
-                    // Trigger failure differently depending on whether this is prior to start of playback, or after
-                    hls.destroy();
-
-                    if (pendingReject) {
-                        pendingReject();
-                        pendingReject = null;
-                    } else {
-                        onErrorInternal(instance, MediaError.FATAL_HLS_ERROR);
-                    }
+                    destroyAndFail(undefined, MediaError.FATAL_HLS_ERROR);
                     break;
             }
         }
