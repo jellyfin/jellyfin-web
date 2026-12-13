@@ -272,10 +272,12 @@ export function bindEventsToHlsPlayer(instance, hls, elem, onErrorFn, resolve, r
     });
 
     hls.on(HlsEvents.ERROR, function (event, data) {
-        console.error('HLS Error: Type: ' + data.type + ' Details: ' + (data.details || '') + ' Fatal: ' + (data.fatal || false));
+        console.error('HLS Error: Type: ' + data.type + ' Details: ' + (data.details || '') + ' Fatal: ' + (data.fatal || false) + ' Response code: ' + (data.response?.code ?? ''));
 
-        // try to recover network error
-        if (data.type === HlsErrorTypes.NETWORK_ERROR
+        // Non fatal errors are still being handled by hls.js (retries, level or redundant stream switches). When it runs
+        // out of options, its error controller marks the same event as fatal before this listener runs
+        if (data.fatal
+                && data.type === HlsErrorTypes.NETWORK_ERROR
                 && data.response?.code && data.response.code >= 400
         ) {
             console.debug('hls.js response error code: ' + data.response.code);

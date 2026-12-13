@@ -75,10 +75,10 @@ describe('bindEventsToHlsPlayer()', () => {
             expect(onInstanceError).not.toHaveBeenCalled();
         });
 
-        it('should reject with a server error on a network error with an http error code', () => {
+        it('should reject with a server error on a fatal network error with an http error code', () => {
             const { hls, reject, onInstanceError, fireError } = setup();
 
-            fireError({ type: 'networkError', response: { code: 404 } });
+            fireError(fatal('networkError', { response: { code: 404 } }));
 
             expect(reject).toHaveBeenCalledOnce();
             expect(reject).toHaveBeenCalledWith(MediaError.SERVER_ERROR);
@@ -175,6 +175,8 @@ describe('bindEventsToHlsPlayer()', () => {
 
             fireError({ type: 'otherError', fatal: false, details: 'test' });
             fireError({ type: 'mediaError', fatal: false, details: 'test' });
+            fireError({ type: 'networkError', fatal: false, details: 'test', response: { code: 404 } });
+            fireError({ type: 'networkError', fatal: false, details: 'test', response: { code: 503 } });
 
             expect(console.error).toHaveBeenCalled();
             expect(hls.destroy).not.toHaveBeenCalled();
@@ -236,11 +238,11 @@ describe('bindEventsToHlsPlayer()', () => {
             expect(onInstanceError.mock.calls[0][1]).toEqual({ type: MediaError.FATAL_HLS_ERROR });
         });
 
-        it('should report a network error with an http error code as a server error', async () => {
+        it('should report a fatal network error with an http error code as a server error', async () => {
             const { hls, reject, onInstanceError, startPlayback, fireError } = setup();
             await startPlayback();
 
-            fireError({ type: 'networkError', response: { code: 503 } });
+            fireError(fatal('networkError', { response: { code: 503 } }));
 
             expect(reject).not.toHaveBeenCalled();
             expect(hls.destroy).toHaveBeenCalledOnce();
@@ -283,6 +285,32 @@ describe('bindEventsToHlsPlayer()', () => {
             fireError(fatal('otherError'));
 
             expect(onInstanceError).toHaveBeenCalledTimes(2);
+        });
+
+        it('should leave non fatal network errors with an http error code to hls.js', async () => {
+            const { hls, reject, onInstanceError, startPlayback, fireError } = setup();
+            await startPlayback();
+
+            fireError({ type: 'networkError', fatal: false, details: 'test', response: { code: 404 } });
+            fireError({ type: 'networkError', fatal: false, details: 'test', response: { code: 503 } });
+
+            expect(hls.destroy).not.toHaveBeenCalled();
+            expect(hls.startLoad).not.toHaveBeenCalled();
+            expect(reject).not.toHaveBeenCalled();
+            expect(onInstanceError).not.toHaveBeenCalled();
+        });
+
+        it('should report a server error once hls.js marks a retried http error as fatal', async () => {
+            const { hls, reject, onInstanceError, startPlayback, fireError } = setup();
+            await startPlayback();
+
+            fireError({ type: 'networkError', fatal: false, details: 'test', response: { code: 404 } });
+            fireError(fatal('networkError', { response: { code: 404 } }));
+
+            expect(reject).not.toHaveBeenCalled();
+            expect(hls.destroy).toHaveBeenCalledOnce();
+            expect(onInstanceError).toHaveBeenCalledOnce();
+            expect(onInstanceError.mock.calls[0][1]).toEqual({ type: MediaError.SERVER_ERROR });
         });
     });
 
