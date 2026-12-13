@@ -5,7 +5,6 @@ import Button from '@mui/material/Button';
 import Container from '@mui/material/Container';
 import FormControlLabel from '@mui/material/FormControlLabel';
 import FormGroup from '@mui/material/FormGroup';
-import Grid from '@mui/material/Grid';
 import Skeleton from '@mui/material/Skeleton';
 import Stack from '@mui/material/Stack';
 import Switch from '@mui/material/Switch';
@@ -30,6 +29,7 @@ import PluginDetailsTable from 'apps/dashboard/features/plugins/components/Plugi
 import PluginRevisions from 'apps/dashboard/features/plugins/components/PluginRevisions';
 import type { PluginDetails } from 'apps/dashboard/features/plugins/types/PluginDetails';
 
+import Grid from '@/components/common/Grid';
 import ConfirmDialog from 'components/ConfirmDialog';
 import Image from 'components/Image';
 import Page from 'components/Page';
