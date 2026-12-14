@@ -1018,5 +1018,7 @@
     "EnableHi10pHelp": "Activa para evitar a transcodificación de vídeos H.264 de 10 bits. Desactiva esta opción se o vídeo mostra fotogramas en branco.",
     "EnableCardLayout": "Mostrar CardBox visual",
     "Watch": "Ver",
-    "MessageItemMetadataLocked": "Os metadatos deste elemento están bloqueados. Desbloquéaos antes de usar a función Identificar."
+    "MessageItemMetadataLocked": "Os metadatos deste elemento están bloqueados. Desbloquéaos antes de usar a función Identificar.",
+    "LabelSpecialSeasonsDisplayName": "Nome mostrado na tempada especial",
+    "LabelDisplaySpecialsWithinSeasons": "Mostrar especiais nas tempadas emitidas"
 }
