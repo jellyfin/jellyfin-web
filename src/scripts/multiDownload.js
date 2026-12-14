@@ -35,7 +35,7 @@ function download(url, filename) {
     a.click();
 }
 
-export default function (urls, filenames = []) {
+export default function multiDownload(urls, filenames = []) {
     if (!urls) {
         throw new Error('`urls` required');
     }
