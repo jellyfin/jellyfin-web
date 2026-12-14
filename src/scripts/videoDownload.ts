@@ -56,6 +56,12 @@ export function getEstimatedSize(bitrate: number, runTimeTicks?: number | null) 
     return runTimeTicks ? bitrate * (runTimeTicks / TICKS_PER_SECOND) / 8 : undefined;
 }
 
+// Only a same-origin <a download> saves a converted stream; elsewhere the browser plays it
+export function canDownloadConverted(api: Api) {
+    return 'download' in document.createElement('a')
+        && new URL(api.basePath, window.location.href).origin === window.location.origin;
+}
+
 export function getDownloadSource(item: BaseItemDto, mediaSourceId?: string | null): MediaSourceInfo | undefined {
     return item.MediaSources?.find(source => source.Id === mediaSourceId) ?? item.MediaSources?.[0];
 }

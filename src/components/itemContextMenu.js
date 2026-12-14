@@ -16,7 +16,7 @@ import { playbackManager } from './playback/playbackmanager';
 import toast from './toast/toast';
 import { getVideoQualityOptions } from './qualityOptions';
 import { download } from '../scripts/fileDownloader';
-import { getDownloadSource, getEstimatedSize, getVideoDownload } from '../scripts/videoDownload';
+import { canDownloadConverted, getDownloadSource, getEstimatedSize, getVideoDownload } from '../scripts/videoDownload';
 import { getReadableSize } from '../utils/file';
 import * as userSettings from '../scripts/settings/userSettings';
 import { getPlaylistApi } from '@jellyfin/sdk/lib/utils/api/playlist-api';
@@ -428,18 +428,13 @@ async function downloadVideo(api, item, options) {
     }).catch(() => null); // closed without choosing
     if (!choice) return;
 
-    try {
-        const file = await getVideoDownload(api, item, {
-            mediaSourceId: source?.Id,
-            userId: options.user.Id,
-            audioStreamIndex: options.audioStreamIndex,
-            subtitleStreamIndex: options.subtitleStreamIndex
-        }, qualities.find(quality => String(quality.bitrate) === choice));
-        download([{ ...file, item, itemId: item.Id, serverId: item.ServerId, title: item.Name }]);
-    } catch (err) {
-        console.error('[itemContextMenu] video download failed', err);
-        toast(globalize.translate('ErrorDefault'));
-    }
+    const file = await getVideoDownload(api, item, {
+        mediaSourceId: source?.Id,
+        userId: options.user.Id,
+        audioStreamIndex: options.audioStreamIndex,
+        subtitleStreamIndex: options.subtitleStreamIndex
+    }, qualities.find(quality => String(quality.bitrate) === choice));
+    download([{ ...file, item, itemId: item.Id, serverId: item.ServerId, title: item.Name }]);
 }
 
 function executeCommand(item, id, options) {
@@ -470,9 +465,13 @@ function executeCommand(item, id, options) {
                 });
                 break;
             case 'download':
-                if (item.MediaType === 'Video' && options.user.Policy.EnableVideoPlaybackTranscoding) {
+                if (item.MediaType === 'Video' && options.user.Policy.EnableVideoPlaybackTranscoding && canDownloadConverted(api)) {
                     downloadVideo(api, item, options)
-                        .then(getResolveFunction(resolve, id), getResolveFunction(resolve, id));
+                        .catch(err => {
+                            console.error('[itemContextMenu] video download failed', err);
+                            toast(globalize.translate('ErrorDefault'));
+                        })
+                        .then(getResolveFunction(resolve, id));
                     break;
                 }
                 import('../scripts/fileDownloader').then((fileDownloader) => {

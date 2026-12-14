@@ -1,6 +1,6 @@
 import { Api } from '@jellyfin/sdk/lib/api';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getDownloadPlaybackInfo, getVideoDownload } from './videoDownload';
+import { canDownloadConverted, getDownloadPlaybackInfo, getVideoDownload } from './videoDownload';
 
 const getPostedPlaybackInfoMock = vi.fn();
 
@@ -16,6 +16,16 @@ describe('getDownloadPlaybackInfo()', () => {
         const info = getDownloadPlaybackInfo({ userId: 'user', audioStreamIndex: '', subtitleStreamIndex: null }, 1_500_000);
         expect(info.AudioStreamIndex).toBeUndefined();
         expect(info.SubtitleStreamIndex).toBeUndefined();
+    });
+});
+
+describe('canDownloadConverted()', () => {
+    it('allows converted downloads only from a server on the page\'s origin', () => {
+        // A cross-origin link ignores download and plays the stream in place of the app
+        const app = { name: 'test', version: '1' };
+        const device = { name: 'test', id: 'test' };
+        expect(canDownloadConverted(new Api(`${window.location.origin}/jellyfin`, app, device))).toBe(true);
+        expect(canDownloadConverted(new Api('https://media.example.com', app, device))).toBe(false);
     });
 });
 

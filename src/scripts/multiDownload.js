@@ -40,7 +40,8 @@ export default function multiDownload(urls, filenames = []) {
         throw new Error('`urls` required');
     }
 
-    if (typeof document.createElement('a').download === 'undefined' || browser.iOS) {
+    // Named downloads are converted copies and only the link saves those on iOS
+    if (typeof document.createElement('a').download === 'undefined' || (browser.iOS && !filenames.some(Boolean))) {
         return fallback(urls);
     }
 
