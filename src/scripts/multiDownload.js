@@ -27,27 +27,25 @@ function fallback(urls) {
     })();
 }
 
-function download(url, filename) {
+function download(url) {
     const a = document.createElement('a');
-    // Names a converted copy; the server names originals itself
-    a.download = filename || '';
+    a.download = '';
     a.href = url;
     a.click();
 }
 
-export default function multiDownload(urls, filenames = []) {
+export default function (urls) {
     if (!urls) {
         throw new Error('`urls` required');
     }
 
-    // Named downloads are converted copies and only the link saves those on iOS
-    if (!('download' in document.createElement('a')) || (browser.iOS && !filenames.some(Boolean))) {
+    if (typeof document.createElement('a').download === 'undefined' || browser.iOS) {
         return fallback(urls);
     }
 
     let delay = 0;
 
-    urls.forEach(function (url, i) {
-        setTimeout(download.bind(null, url, filenames[i]), 100 * ++delay);
+    urls.forEach(function (url) {
+        setTimeout(download.bind(null, url), 100 * ++delay);
     });
 }

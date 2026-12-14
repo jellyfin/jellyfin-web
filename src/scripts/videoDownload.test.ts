@@ -1,8 +1,17 @@
 import { Api } from '@jellyfin/sdk/lib/api';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { canDownloadConverted, getDownloadPlaybackInfo, getVideoDownload } from './videoDownload';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { canDownloadConverted, getDownloadPlaybackInfo, getDownloadQualities, getVideoDownload, saveConvertedDownload } from './videoDownload';
 
 const getPostedPlaybackInfoMock = vi.fn();
+
+// The real list needs translations, which aren't loaded in tests
+vi.mock('components/qualityOptions', () => ({
+    getVideoQualityOptions: () => [
+        { name: '8 Mbps', bitrate: 8_000_000 },
+        { name: '4 Mbps', bitrate: 4_000_000 },
+        { name: '1.5 Mbps', bitrate: 1_500_000 }
+    ]
+}));
 
 vi.mock('@jellyfin/sdk/lib/utils/api/media-info-api', () => ({
     getMediaInfoApi: () => ({ getPostedPlaybackInfo: getPostedPlaybackInfoMock })
@@ -20,12 +29,48 @@ describe('getDownloadPlaybackInfo()', () => {
 });
 
 describe('canDownloadConverted()', () => {
+    const app = { name: 'test', version: '1' };
+    const device = { name: 'test', id: 'test' };
+    const sameOrigin = new Api(`${window.location.origin}/jellyfin`, app, device);
+
+    afterEach(() => {
+        delete window.NativeShell;
+    });
+
     it('allows converted downloads only from a server on the page\'s origin', () => {
         // A cross-origin link ignores download and plays the stream in place of the app
-        const app = { name: 'test', version: '1' };
-        const device = { name: 'test', id: 'test' };
-        expect(canDownloadConverted(new Api(`${window.location.origin}/jellyfin`, app, device))).toBe(true);
+        expect(canDownloadConverted(sameOrigin)).toBe(true);
         expect(canDownloadConverted(new Api('https://media.example.com', app, device))).toBe(false);
+    });
+
+    it('leaves downloads to the native apps, which fetch items by id', () => {
+        window.NativeShell = { downloadFiles: vi.fn() } as unknown as typeof window.NativeShell;
+        expect(canDownloadConverted(sameOrigin)).toBe(false);
+    });
+});
+
+describe('getDownloadQualities()', () => {
+    it('offers only qualities below the source', () => {
+        const names = getDownloadQualities({ Bitrate: 5_000_000 }).map(quality => quality.name);
+        expect(names).toContain('4 Mbps');
+        expect(names).not.toContain('8 Mbps');
+    });
+
+    it('offers none for a remote source, whose bitrate the server never caps', () => {
+        expect(getDownloadQualities({ Bitrate: 5_000_000, IsRemote: true })).toEqual([]);
+    });
+});
+
+describe('saveConvertedDownload()', () => {
+    it('saves through a named link, not the iframe the shared downloader uses on iOS', () => {
+        const saved: { href: string; download: string }[] = [];
+        vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+            saved.push({ href: this.href, download: this.download });
+        });
+        saveConvertedDownload({ url: 'https://example.com/videos/hd/stream.mp4', filename: 'Clip (4 Mbps).mp4', converted: true });
+        expect(saved).toEqual([{ href: 'https://example.com/videos/hd/stream.mp4', download: 'Clip (4 Mbps).mp4' }]);
+        expect(document.querySelector('iframe')).toBeNull();
+        vi.restoreAllMocks();
     });
 });
 
@@ -51,7 +96,8 @@ describe('getVideoDownload()', () => {
         reply({ MediaSources: [{ Id: 'hd', TranscodingUrl: '/videos/hd/stream.mp4?ApiKey=token', TranscodingContainer: 'mp4' }] });
         expect(await getVideoDownload(api, item, hd, fourMbps)).toEqual({
             url: 'https://example.com/jellyfin/videos/hd/stream.mp4?ApiKey=token',
-            filename: 'Clip - 1080p (4 Mbps).mp4'
+            filename: 'Clip - 1080p (4 Mbps).mp4',
+            converted: true
         });
         expect(getPostedPlaybackInfoMock.mock.calls[0][0].playbackInfoDto.MediaSourceId).toBe('hd');
     });
@@ -61,6 +107,7 @@ describe('getVideoDownload()', () => {
         expect(getPostedPlaybackInfoMock).not.toHaveBeenCalled();
         expect(original.url).toMatch(/^https:\/\/example\.com\/jellyfin\/Items\/hd\/Download\?/);
         expect(original.filename).toBe('Clip - 1080p.mkv');
+        expect(original.converted).toBe(false);
 
         reply({ MediaSources: [{ Id: 'hd', SupportsDirectPlay: true }] });
         expect(await getVideoDownload(api, item, hd, fourMbps)).toEqual(original);

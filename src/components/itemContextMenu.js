@@ -14,9 +14,8 @@ import { appRouter } from './router/appRouter';
 import itemHelper, { canEditPlaylist } from './itemHelper';
 import { playbackManager } from './playback/playbackmanager';
 import toast from './toast/toast';
-import { getVideoQualityOptions } from './qualityOptions';
 import { download } from '../scripts/fileDownloader';
-import { canDownloadConverted, getDownloadSource, getEstimatedSize, getVideoDownload } from '../scripts/videoDownload';
+import { canDownloadConverted, getDownloadQualities, getDownloadSource, getEstimatedSize, getVideoDownload, saveConvertedDownload } from '../scripts/videoDownload';
 import { getReadableSize } from '../utils/file';
 import * as userSettings from '../scripts/settings/userSettings';
 import { getPlaylistApi } from '@jellyfin/sdk/lib/utils/api/playlist-api';
@@ -398,16 +397,9 @@ async function downloadVideo(api, item, options) {
     }
     // The track indexes below belong to this version
     const source = getDownloadSource(item, options.mediaSourceId);
+    const qualities = getDownloadQualities(source);
 
-    const sourceBitrate = source?.Bitrate;
-    const videoStream = source?.MediaStreams?.find(stream => stream.Type === 'Video');
-    const qualities = getVideoQualityOptions({
-        videoBitRate: sourceBitrate,
-        videoCodec: videoStream?.Codec,
-        enableAuto: false
-    }).filter(quality => !sourceBitrate || quality.bitrate < sourceBitrate);
-
-    const choice = await actionsheet.show({
+    const choice = !qualities.length ? 'original' : await actionsheet.show({
         title: globalize.translate('Download'),
         items: [
             {
@@ -434,7 +426,11 @@ async function downloadVideo(api, item, options) {
         audioStreamIndex: options.audioStreamIndex,
         subtitleStreamIndex: options.subtitleStreamIndex
     }, qualities.find(quality => String(quality.bitrate) === choice));
-    download([{ ...file, item, itemId: item.Id, serverId: item.ServerId, title: item.Name }]);
+    if (file.converted) {
+        saveConvertedDownload(file);
+    } else {
+        download([{ ...file, item, itemId: item.Id, serverId: item.ServerId, title: item.Name }]);
+    }
 }
 
 function executeCommand(item, id, options) {
