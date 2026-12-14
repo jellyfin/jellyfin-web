@@ -1526,7 +1526,7 @@
     "HeaderPerformance": "Suorituskyky",
     "LabelParallelImageEncodingLimit": "Rinnakkaisten kuvaenkoodauksien rajoitus",
     "LabelEnableAudioVbr": "Käytä vaihtelevaa bittinopeutta äänen pakkaamiseen",
-    "LabelEnableAudioVbrHelp": "Muuttuva bittinopeus (variable bitrate, VBR) tuottaa keskitasoista paremman laadun, mutta saattaa joissakin harvoissa tapauksissa aiheuttaa puskurointi ja yhteensopivuusongelmia.",
+    "LabelEnableAudioVbrHelp": "Muuttuva bittinopeus (variable bitrate, VBR) tuottaa keskitasoista paremman laadun, mutta saattaa joissakin harvoissa tapauksissa aiheuttaa puskurointi- ja yhteensopivuusongelmia.",
     "Select": "Valitse",
     "LabelTonemappingMode": "Sävykartoituksen tila",
     "TonemappingModeHelp": "Valitse sävykartoituksen tila. Jos esiintyy ylikorostuneita värejä, kokeile RGB>-tilaa.",
