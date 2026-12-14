@@ -15,7 +15,7 @@ import itemHelper, { canEditPlaylist } from './itemHelper';
 import { playbackManager } from './playback/playbackmanager';
 import toast from './toast/toast';
 import { download } from '../scripts/fileDownloader';
-import { canDownloadConverted, getDownloadQualities, getDownloadSource, getEstimatedSize, getVideoDownload, saveConvertedDownload } from '../scripts/videoDownload';
+import { canDownloadConverted, getDownloadQualities, getDownloadSource, getEstimatedSize, getVideoDownload, saveConvertedDownload } from '../utils/videoDownload';
 import { getReadableSize } from '../utils/file';
 import * as userSettings from '../scripts/settings/userSettings';
 import { getPlaylistApi } from '@jellyfin/sdk/lib/utils/api/playlist-api';
