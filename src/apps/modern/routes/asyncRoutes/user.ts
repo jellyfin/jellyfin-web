@@ -3,6 +3,7 @@ import { AppType } from 'constants/appType';
 
 export const ASYNC_USER_ROUTES: AsyncRoute[] = [
     { path: 'home', type: AppType.Modern },
+    { path: 'favorites', type: AppType.Modern },
     { path: 'homevideos', type: AppType.Modern },
     { path: 'livetv', type: AppType.Modern },
     { path: 'movies', type: AppType.Modern },
