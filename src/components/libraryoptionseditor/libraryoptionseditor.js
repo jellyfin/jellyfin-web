@@ -714,6 +714,7 @@ export function getLibraryOptions(parent) {
         SaveTrickplayWithMedia: parent.querySelector('.chkSaveTrickplayLocally').checked,
         EnableTrickplayImageExtraction: parent.querySelector('.chkExtractTrickplayImages').checked,
         ExtractChapterImagesDuringLibraryScan: parent.querySelector('.chkExtractChaptersDuringLibraryScan').checked,
+        EnableChapterImageHardwareAcceleration: parent.querySelector('.chkChapterImageHardwareAcceleration').checked,
         EnableChapterImageExtraction: parent.querySelector('.chkExtractChapterImages').checked,
         EnableInternetProviders: true,
         SaveLocalMetadata: parent.querySelector('#chkSaveLocal').checked,
@@ -789,6 +790,8 @@ export function setLibraryOptions(parent, options) {
     parent.querySelector('.chkSaveTrickplayLocally').checked = options.SaveTrickplayWithMedia;
     parent.querySelector('.chkExtractChaptersDuringLibraryScan').checked = options.ExtractChapterImagesDuringLibraryScan;
     parent.querySelector('.chkExtractChapterImages').checked = options.EnableChapterImageExtraction;
+    parent.querySelector('.chkChapterImageHardwareAcceleration').checked = options.EnableChapterImageHardwareAcceleration ?? false;
+    parent.querySelector('.fldChapterImageHardwareAcceleration').classList.toggle('hide', options.EnableChapterImageHardwareAcceleration == null);
     parent.querySelector('#chkSaveLocal').checked = options.SaveLocalMetadata;
     parent.querySelector('.chkAutomaticallyGroupSeries').checked = options.EnableAutomaticSeriesGrouping;
     parent.querySelector('#chkEnableEmbeddedTitles').checked = options.EnableEmbeddedTitles;
