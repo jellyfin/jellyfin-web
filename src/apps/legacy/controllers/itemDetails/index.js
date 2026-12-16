@@ -25,6 +25,7 @@ import layoutManager from 'components/layoutManager';
 import listView from 'components/listview/listview';
 import loading from 'components/loading/loading';
 import ItemDetailsMetadataList from 'components/itemDetails/ItemDetailsMetadataList';
+import { getCollectionDuration } from 'components/itemDetails/collectionDuration';
 import { playbackManager } from 'components/playback/playbackmanager';
 import { appRouter } from 'components/router/appRouter';
 import itemShortcuts from 'components/shortcuts';
@@ -61,6 +62,8 @@ const LIST_VIEW_TYPES = [
     BaseItemKind.Season,
     BaseItemKind.Series
 ];
+
+const collectionDurationRequests = new WeakMap();
 
 function autoFocus(container) {
     import('components/autoFocuser').then(({ default: autoFocuser }) => {
@@ -967,6 +970,8 @@ function renderOverview(page, item) {
 }
 
 function renderMiscInfo(page, item) {
+    const request = {};
+    collectionDurationRequests.set(page, request);
     const primaryItemMiscInfo = page.querySelectorAll('.itemMiscInfo-primary');
 
     for (const miscInfo of primaryItemMiscInfo) {
@@ -994,6 +999,23 @@ function renderMiscInfo(page, item) {
             miscInfo.classList.remove('hide');
         } else {
             miscInfo.classList.add('hide');
+        }
+    }
+
+    if (item.Type === BaseItemKind.BoxSet) {
+        const api = ServerConnections.getApi(item.ServerId);
+        const apiClient = ServerConnections.getApiClient(item.ServerId);
+        if (api && apiClient && item.Id) {
+            getCollectionDuration(api, apiClient.getCurrentUserId(), item.Id).then(duration => {
+                if (!duration || collectionDurationRequests.get(page) !== request) return;
+                for (const miscInfo of secondaryItemMiscInfo) {
+                    const element = document.createElement('div');
+                    element.className = 'mediaInfoItem';
+                    element.textContent = datetime.getDisplayDuration(duration);
+                    miscInfo.appendChild(element);
+                    miscInfo.classList.remove('hide');
+                }
+            }).catch(error => console.error('[ItemDetails] Could not calculate collection duration', error));
         }
     }
 }
@@ -1728,6 +1750,7 @@ function renderCollectionItems(page, parentItem, types, items) {
 
     const notifyRefreshNeeded = function () {
         renderChildren(page, parentItem);
+        renderMiscInfo(page, parentItem);
     };
 
     for (const container of containers) {
@@ -2142,6 +2165,7 @@ export default function (view, params) {
                     libraryMenu.setTitle('');
                     renderTrackSelections(page, self, currentItem, true);
                     renderBackdrop(page, currentItem);
+                    if (currentItem.Type === BaseItemKind.BoxSet) renderMiscInfo(page, currentItem);
                     refreshSelectedVersion();
                 }
             } else {
@@ -2157,6 +2181,7 @@ export default function (view, params) {
             itemShortcuts.on(view.querySelector('.nameContainer'));
         });
         view.addEventListener('viewbeforehide', function () {
+            collectionDurationRequests.delete(view);
             itemShortcuts.off(view.querySelector('.nameContainer'));
             self._unsubscribeUserData?.();
             self._unsubscribeUserData = null;
