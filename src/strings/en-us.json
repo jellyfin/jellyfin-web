@@ -1649,7 +1649,7 @@
     "SubtitleOffset": "Subtitle Offset",
     "SubtitleRed": "Red",
     "Subtitles": "Subtitles",
-    "SubtitleVerticalPositionHelp": "Line number where text appears. Positive numbers indicate top down. Negative numbers indicate bottom up.",
+    "SubtitleVerticalPositionHelp": "Negative values count lines up from the bottom of the screen (-1 is the bottom edge). Zero and positive values count lines down from the top (0 is the top edge). The default is -3.",
     "SubtitleWhite": "White",
     "SubtitleYellow": "Yellow",
     "Success": "Success",

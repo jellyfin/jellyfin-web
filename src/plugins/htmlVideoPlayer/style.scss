@@ -52,6 +52,7 @@ video[controls]::-webkit-media-controls {
 
 .videoSubtitles {
     position: fixed;
+    top: 0;
     bottom: 0;
     text-align: center;
     left: 0;
@@ -61,18 +62,39 @@ video[controls]::-webkit-media-controls {
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
     padding-bottom: env(safe-area-inset-bottom);
+    padding-top: env(safe-area-inset-top);
     display: flex;
     flex-direction: column;
+    justify-content: flex-start;
     align-items: center;
+    pointer-events: none; /* The container spans the whole screen */
+}
+
+.videoSubtitles.subtitlesAnchorBottom {
+    justify-content: flex-end;
+}
+
+.videoSubtitlesSpacer {
+    /* Holds the vertical position offset; shrinks before the text is pushed off screen */
+    flex-grow: 0;
+    flex-shrink: 1;
+    min-height: 0;
+    order: -1;
+}
+
+.subtitlesAnchorBottom > .videoSubtitlesSpacer {
+    order: 1;
 }
 
 .videoSubtitlesInner {
     max-width: 70%;
     background-color: rgba(0, 0, 0, 0.8);
+    flex-shrink: 0;
 }
 
 .videoSecondarySubtitlesInner {
     max-width: 70%;
+    flex-shrink: 0;
     background-color: rgba(0, 0, 0, 0.8);
     min-height: 0 !important;
     margin-top: 0.5em !important;

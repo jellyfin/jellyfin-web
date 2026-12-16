@@ -1543,6 +1543,11 @@ export class HtmlVideoPlayer {
                     subtitlesContainer = document.createElement('div');
                     subtitlesContainer.classList.add('videoSubtitles');
                 }
+                if (!subtitlesContainer.querySelector('.videoSubtitlesSpacer')) {
+                    const spacerElement = document.createElement('div');
+                    spacerElement.classList.add('videoSubtitlesSpacer');
+                    subtitlesContainer.appendChild(spacerElement);
+                }
                 const subtitlesElement = document.createElement('div');
                 subtitlesElement.classList.add('videoSubtitlesInner');
                 subtitlesContainer.appendChild(subtitlesElement);
@@ -1574,7 +1579,8 @@ export class HtmlVideoPlayer {
     setSubtitleAppearance(elem, innerElem) {
         subtitleAppearanceHelper.applyStyles({
             text: innerElem,
-            window: elem
+            window: elem,
+            spacer: elem.querySelector('.videoSubtitlesSpacer')
         }, userSettings.getSubtitleAppearanceSettings());
     }
 
