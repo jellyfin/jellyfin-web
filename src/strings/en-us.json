@@ -742,7 +742,7 @@
     "LabelDummyChapterDuration": "Interval",
     "LabelDummyChapterDurationHelp": "The interval between dummy chapters in seconds. Set to 0 to disable dummy chapter generation. Changing this will have no effect on existing dummy chapters.",
     "LabelChapterImageHardwareAcceleration": "Use hardware decoding for chapter images",
-    "LabelChapterImageHardwareAccelerationHelp": "Use Intel Quick Sync or VA-API on Linux for supported H.264 and HEVC videos. Jellyfin falls back to software decoding if needed.",
+    "LabelChapterImageHardwareAccelerationHelp": "Use the hardware decoder configured in Playback settings. Jellyfin falls back to software decoding if needed.",
     "LabelChapterImageResolution": "Resolution",
     "LabelChapterImageResolutionHelp": "The resolution of the extracted chapter images. Changing this will have no effect on existing dummy chapters.",
     "LabelDynamicExternalId": "{0} Id",
