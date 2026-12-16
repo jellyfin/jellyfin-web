@@ -11,7 +11,7 @@ const Direction = {
 };
 
 export const FALLBACK_CULTURE = 'en-us';
-const RTL_LANGS = ['ar', 'fa', 'ur', 'he'];
+export const RTL_LANGS = ['ar', 'fa', 'ur', 'he'];
 
 const allTranslations = {};
 /**
