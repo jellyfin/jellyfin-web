@@ -120,33 +120,49 @@ function getOptionsOrCapture(options?: AddEventListenerOptions): AddEventListene
 /**
  * Adds event listener to specified target.
  * @param target - Event target.
- * @param type - Event type.
+ * @param types - Event type or array of event types.
  * @param handler - Event handler.
  * @param [options] - Listener options.
  */
 export function addEventListener<E extends Event>(
     target: EventTarget,
-    type: string,
+    types: string[] | string,
     handler: ((e: E) => void) | EventListenerObject,
     options?: AddEventListenerOptions
 ): void {
-    target.addEventListener(type, handler as EventListenerOrEventListenerObject, getOptionsOrCapture(options));
+    if (!Array.isArray(types)) {
+        types = [types];
+    }
+
+    const optionsOrCapture = getOptionsOrCapture(options);
+
+    types.forEach(type => {
+        target.addEventListener(type, handler as EventListenerOrEventListenerObject, optionsOrCapture);
+    });
 }
 
 /**
  * Removes event listener from specified target.
  * @param target - Event target.
- * @param type - Event type.
+ * @param types - Event type or array of event types.
  * @param handler - Event handler.
  * @param [options] - Listener options.
  */
 export function removeEventListener<E extends Event>(
     target: EventTarget,
-    type: string,
+    types: string[] | string,
     handler: ((e: E) => void) | EventListenerObject,
     options?: AddEventListenerOptions
 ): void {
-    target.removeEventListener(type, handler as EventListenerOrEventListenerObject, getOptionsOrCapture(options));
+    if (!Array.isArray(types)) {
+        types = [types];
+    }
+
+    const optionsOrCapture = getOptionsOrCapture(options);
+
+    types.forEach(type => {
+        target.removeEventListener(type, handler as EventListenerOrEventListenerObject, optionsOrCapture);
+    });
 }
 
 /**
