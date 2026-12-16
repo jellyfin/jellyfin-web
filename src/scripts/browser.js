@@ -199,7 +199,7 @@ const uaMatch = function (ua) {
         || /(opera)[ /]([\w.]+)/.exec(ua)
         || /(opr)[ /]([\w.]+)/.exec(ua)
         || /(chrome)[ /]([\w.]+)/.exec(ua)
-        || /(safari)[ /]([\w.]+)/.exec(ua)
+        || /(applewebkit|webkit)[ /]([\w.]+)/.exec(ua)
         || /(firefox)[ /]([\w.]+)/.exec(ua)
         || !ua.includes('compatible') && /(mozilla)(?:.*? rv:([\w.]+)|)/.exec(ua)
         || [];
@@ -221,6 +221,10 @@ const uaMatch = function (ua) {
 
     if (browser === 'opr') {
         browser = 'opera';
+    }
+
+    if (browser === 'applewebkit') {
+        browser = 'webkit';
     }
 
     let version;
@@ -251,7 +255,9 @@ export const detectBrowser = (userAgent = navigator.userAgent) => {
     const browser = {};
 
     if (matched.browser) {
-        browser[matched.browser] = true;
+        if (matched.browser !== 'webkit') {
+            browser[matched.browser] = true;
+        }
         browser.version = matched.version;
         browser.versionMajor = matched.versionMajor;
     }
@@ -261,10 +267,6 @@ export const detectBrowser = (userAgent = navigator.userAgent) => {
     }
 
     browser.edgeChromium = browser.edg || browser.edga || browser.edgios;
-
-    if (!browser.chrome && !browser.edgeChromium && !browser.edge && !browser.opera && normalizedUA.includes('webkit')) {
-        browser.safari = true;
-    }
 
     browser.osx = normalizedUA.includes('mac os x');
 
@@ -293,6 +295,23 @@ export const detectBrowser = (userAgent = navigator.userAgent) => {
     browser.operaTv = browser.tv && normalizedUA.includes('opr/');
 
     browser.edgeUwp = (browser.edge || browser.edgeChromium) && (normalizedUA.includes('msapphost') || normalizedUA.includes('webview'));
+
+    if (matched.browser === 'webkit') {
+        if (browser.osx || browser.iphone || browser.ipad || browser.ipod) {
+            browser.safari = true;
+        } else if (
+            normalizedUA.includes('linux')
+            && !browser.android
+            && !browser.tizen
+            && !browser.web0s
+            && !browser.tv
+            && !browser.titanos
+            && !browser.vidaa
+            && !browser.hisense
+        ) {
+            browser.webKitLinux = true;
+        }
+    }
 
     if (browser.web0s) {
         browser.web0sVersion = web0sVersion(browser);
