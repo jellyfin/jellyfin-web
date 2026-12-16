@@ -288,11 +288,11 @@ const Profile = ({ userDto }: ProfileProps) => {
                                 if (!errorCode) return;
 
                                 loading.hide();
-                                if (!supportedErrorCodes.has(errorCode)) {
-                                    setIsErrorToastOpen(true);
-                                } else {
+                                if (supportedErrorCodes.has(errorCode)) {
                                     setGlobalizedPolicyError(globalize.translate(errorCode));
                                     setIsErrorAlertOpen(true);
+                                } else {
+                                    setIsErrorToastOpen(true);
                                 }
                             }
                         });
