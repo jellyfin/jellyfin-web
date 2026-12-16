@@ -1,3 +1,4 @@
+import { PlaybackManagerEvent } from 'apps/legacy/features/playback/constants/playbackManagerEvent';
 import { playbackManager } from 'components/playback/playbackmanager';
 import { pluginManager } from 'components/pluginManager';
 import { PluginType } from 'constants/pluginType';
@@ -21,7 +22,7 @@ function getFunctionalEventIdleTime() {
     return new Date().getTime() - lastFunctionalEvent;
 }
 
-Events.on(playbackManager, 'playbackstop', function (_e, stopInfo) {
+Events.on(playbackManager, PlaybackManagerEvent.PlaybackStop, function (_e, stopInfo) {
     const state = stopInfo.state;
     if (state.NowPlayingItem && state.NowPlayingItem.MediaType == 'Video') {
         lastFunctionalEvent = new Date().getTime();

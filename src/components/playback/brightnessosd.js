@@ -1,3 +1,5 @@
+import { PlaybackManagerEvent } from 'apps/legacy/features/playback/constants/playbackManagerEvent';
+import { PlayerEvent } from 'apps/legacy/features/playback/constants/playerEvent';
 import { playbackManager } from './playbackmanager';
 import dom from '../../utils/dom';
 import browser from '../../scripts/browser';
@@ -122,8 +124,8 @@ function releaseCurrentPlayer() {
     const player = currentPlayer;
 
     if (player) {
-        Events.off(player, 'brightnesschange', onBrightnessChanged);
-        Events.off(player, 'playbackstop', hideOsd);
+        Events.off(player, PlayerEvent.BrightnessChange, onBrightnessChanged);
+        Events.off(player, PlayerEvent.PlaybackStop, hideOsd);
         currentPlayer = null;
     }
 }
@@ -152,11 +154,11 @@ function bindToPlayer(player) {
     }
 
     hideOsd();
-    Events.on(player, 'brightnesschange', onBrightnessChanged);
-    Events.on(player, 'playbackstop', hideOsd);
+    Events.on(player, PlayerEvent.BrightnessChange, onBrightnessChanged);
+    Events.on(player, PlayerEvent.PlaybackStop, hideOsd);
 }
 
-Events.on(playbackManager, 'playerchange', function () {
+Events.on(playbackManager, PlaybackManagerEvent.PlayerChange, function () {
     bindToPlayer(playbackManager.getCurrentPlayer());
 });
 

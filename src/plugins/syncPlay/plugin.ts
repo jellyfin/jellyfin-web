@@ -1,3 +1,4 @@
+import { PlaybackManagerEvent } from 'apps/legacy/features/playback/constants/playbackManagerEvent';
 import { playbackManager } from 'components/playback/playbackmanager';
 import { PluginType } from 'constants/pluginType';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
@@ -36,7 +37,7 @@ class SyncPlayPlugin implements Plugin {
         SyncPlay.PlayerFactory.registerWrapper(SyncPlayHtmlAudioPlayer);
 
         // Listen for player changes.
-        Events.on(playbackManager, 'playerchange', (_, newPlayer) => {
+        Events.on(playbackManager, PlaybackManagerEvent.PlayerChange, (_, newPlayer) => {
             SyncPlay.Manager.onPlayerChange(newPlayer);
         });
 

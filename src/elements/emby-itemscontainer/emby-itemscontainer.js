@@ -3,6 +3,7 @@ import { OutboundWebSocketMessageType } from '@jellyfin/sdk/lib/websocket';
 import 'webcomponents.js/webcomponents-lite';
 import Sortable from 'sortablejs';
 
+import { PlaybackManagerEvent } from 'apps/legacy/features/playback/constants/playbackManagerEvent';
 import focusManager from 'components/focusManager';
 import imageLoader from 'components/images/imageLoader';
 import layoutManager from 'components/layoutManager';
@@ -304,7 +305,7 @@ ItemsContainerPrototype.attachedCallback = function () {
 
     this._wsUnsubscribers = subscribeToApiClient(ServerConnections.currentApiClient());
 
-    addNotificationEvent(this, 'playbackstop', onPlaybackStopped, playbackManager);
+    addNotificationEvent(this, PlaybackManagerEvent.PlaybackStop, onPlaybackStopped, playbackManager);
 
     if (this.getAttribute('data-dragreorder') === 'true') {
         this.enableDragReordering(true);
@@ -327,7 +328,7 @@ ItemsContainerPrototype.detachedCallback = function () {
     });
     this._wsUnsubscribers = [];
 
-    removeNotificationEvent(this, 'playbackstop', playbackManager);
+    removeNotificationEvent(this, PlaybackManagerEvent.PlaybackStop, playbackManager);
 
     this.fetchData = null;
     this.getItemsHtml = null;
