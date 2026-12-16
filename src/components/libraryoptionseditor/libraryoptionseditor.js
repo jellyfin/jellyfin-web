@@ -714,7 +714,6 @@ export function getLibraryOptions(parent) {
         SaveTrickplayWithMedia: parent.querySelector('.chkSaveTrickplayLocally').checked,
         EnableTrickplayImageExtraction: parent.querySelector('.chkExtractTrickplayImages').checked,
         ExtractChapterImagesDuringLibraryScan: parent.querySelector('.chkExtractChaptersDuringLibraryScan').checked,
-        EnableChapterImageHardwareAcceleration: parent.querySelector('.chkChapterImageHardwareAcceleration').checked,
         EnableChapterImageExtraction: parent.querySelector('.chkExtractChapterImages').checked,
         EnableInternetProviders: true,
         SaveLocalMetadata: parent.querySelector('#chkSaveLocal').checked,
@@ -742,6 +741,11 @@ export function getLibraryOptions(parent) {
         }),
         TypeOptions: []
     };
+
+    const chapterHardwareDecoding = parent.querySelector('.chkChapterImageHardwareAcceleration').checked;
+    if (chapterHardwareDecoding || currentLibraryOptions?.EnableChapterImageHardwareAcceleration != null) {
+        options.EnableChapterImageHardwareAcceleration = chapterHardwareDecoding;
+    }
 
     options.LocalMetadataReaderOrder = Array.prototype.map.call(parent.querySelectorAll('.localReaderOption'), elem => {
         return elem.getAttribute('data-pluginname');
