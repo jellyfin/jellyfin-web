@@ -285,12 +285,15 @@ const Profile = ({ userDto }: ProfileProps) => {
                             onError: (e) => {
                                 const errorCode = (e as AxiosError<PolicyErrorRes>).response?.data?.Code;
 
-                                if (!errorCode || !supportedErrorCodes.has(errorCode)) {
-                                    return;
-                                }
+                                if (!errorCode) return;
 
-                                setGlobalizedPolicyError(globalize.translate(errorCode));
-                                setIsErrorAlertOpen(true);
+                                loading.hide();
+                                if (!supportedErrorCodes.has(errorCode)) {
+                                    setIsErrorToastOpen(true);
+                                } else {
+                                    setGlobalizedPolicyError(globalize.translate(errorCode));
+                                    setIsErrorAlertOpen(true);
+                                }
                             }
                         });
                     }
