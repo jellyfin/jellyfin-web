@@ -547,6 +547,7 @@ function renderHeaderBackdrop(page, item, apiClient) {
         imageLoader.lazyImage(itemBackdropElement, imgUrl);
         hasbackdrop = true;
     } else {
+        imageLoader.cancelLazyImage(itemBackdropElement);
         itemBackdropElement.style.backgroundImage = '';
     }
 
@@ -701,6 +702,7 @@ function renderLogo(page, item, apiClient) {
         detailLogo.classList.remove('hide');
         imageLoader.setLazyImage(detailLogo, url);
     } else {
+        imageLoader.cancelLazyImage(detailLogo);
         detailLogo.classList.add('hide');
     }
 }
