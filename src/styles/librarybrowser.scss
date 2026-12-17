@@ -1150,8 +1150,14 @@ div.itemDetailGalleryLink.defaultCardBackground {
     vertical-align: top;
 }
 
+.mediaInfoDialogTitle {
+    font-size: 1.17em;
+}
+
 .mediaInfoStreamType {
     display: block;
+    font-size: 1.5em;
+    font-weight: 400;
     margin: 0.622em 0; /* copy button height compensation */
 }
 

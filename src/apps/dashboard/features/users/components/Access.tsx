@@ -304,7 +304,7 @@ const Access = ({ userId }: AccessProps) => {
                     checkBoxTitle='OptionEnableAccessToAllChannels'
                     listContainerClassName='channelAccessListContainer'
                     accessClassName='channelAccess'
-                    listTitle='Channels'
+                    listTitle='InternetChannels'
                     description='ChannelAccessHelp'
                 >
                     {channelsItems.map(Item => (

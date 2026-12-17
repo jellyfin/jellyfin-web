@@ -10,7 +10,7 @@ export const SEARCH_SECTIONS_SORT_ORDER = [
     'Songs',
     'HeaderVideos',
     'Programs',
-    'Channels',
+    'LiveTvChannels',
     'HeaderPhotoAlbums',
     'Photos',
     'HeaderAudioBooks',
