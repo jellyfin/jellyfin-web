@@ -19,6 +19,7 @@ import globalize from '../../lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import datetime from '../../scripts/datetime';
 import cardBuilder from '../cardbuilder/cardBuilder';
+import { getNowPlayingItemId, NOW_PLAYING_CLASS } from '../playback/nowPlayingIndicator';
 
 import './listview.scss';
 import '../../elements/emby-ratingbutton/emby-ratingbutton';
@@ -256,6 +257,10 @@ export function getListViewHtml(options) {
 
         if (enableContentWrapper) {
             cssClass += ' listItem-withContentWrapper';
+        }
+
+        if (item.Id && item.Id === getNowPlayingItemId()) {
+            cssClass += ` ${NOW_PLAYING_CLASS}`;
         }
 
         html += `<${outerTagName} class="${cssClass}"${playlistItemId} data-action="${action}" data-isfolder="${item.IsFolder}" data-id="${item.Id}" data-serverid="${item.ServerId}" data-type="${item.Type}"${mediaTypeData}${collectionTypeData}${channelIdData}${positionTicksData}${collectionIdData}${playlistIdData}>`;

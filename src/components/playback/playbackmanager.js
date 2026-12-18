@@ -36,6 +36,7 @@ import { OutboundWebSocketMessageType } from '@jellyfin/sdk/lib/websocket';
 import { MediaError } from 'types/mediaError';
 import { getMediaError } from 'utils/mediaError';
 import { bindSkipSegment } from './skipsegment.ts';
+import { bindNowPlayingIndicator } from './nowPlayingIndicator';
 import * as bitrateTest from 'utils/bitrateTest';
 
 const UNLIMITED_ITEMS = -1;
@@ -3866,6 +3867,7 @@ export class PlaybackManager {
         }
 
         this._skipSegment = bindSkipSegment(self);
+        this._nowPlayingIndicator = bindNowPlayingIndicator(self);
     }
 
     getCurrentPlayer() {
