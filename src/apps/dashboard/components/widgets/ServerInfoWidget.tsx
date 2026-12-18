@@ -73,6 +73,7 @@ const ServerInfoWidget = ({
                     spacing={1.5}
                 >
                     <Button
+                        id='btnScanAllLibraries'
                         onClick={onScanLibrariesClick}
                         startIcon={<RefreshIcon />}
                         sx={{
@@ -85,6 +86,7 @@ const ServerInfoWidget = ({
                     </Button>
 
                     <Button
+                        id='btnRestart'
                         onClick={onRestartClick}
                         startIcon={<RestartAltIcon />}
                         color='error'
@@ -96,6 +98,7 @@ const ServerInfoWidget = ({
                     </Button>
 
                     <Button
+                        id='btnShutdown'
                         onClick={onShutdownClick}
                         startIcon={<PowerSettingsNewIcon />}
                         color='error'
