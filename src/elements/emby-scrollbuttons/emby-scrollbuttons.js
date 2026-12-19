@@ -99,6 +99,10 @@ function getStyleValue(style, name) {
 }
 
 function getScrollSize(elem) {
+    if (elem.classList.contains('scrollX')) {
+        return elem.clientWidth;
+    }
+
     let scrollSize = elem.offsetWidth;
     let style = window.getComputedStyle(elem, null);
 
