@@ -415,7 +415,20 @@ function setStreamUrls(items, deviceProfile, maxBitrate, apiClient, startPositio
     });
 }
 
+function forceTizenLiveTvTranscode(item) {
+    return /Tizen/i.test(navigator.userAgent)
+        && [BaseItemKind.TvChannel, BaseItemKind.LiveTvChannel].includes(item.Type);
+}
+
 async function getPlaybackInfo(player, apiClient, item, deviceProfile, mediaSourceId, liveStreamId, options) {
+    if (forceTizenLiveTvTranscode(item)) {
+        options = {
+            ...options,
+            enableDirectPlay: false,
+            enableDirectStream: false
+        };
+    }
+
     if (!itemHelper.isLocalItem(item) && item.MediaType === 'Audio' && !player.useServerPlaybackInfoForAudio) {
         return {
             MediaSources: [
@@ -562,6 +575,11 @@ async function getLiveStream(player, item, playSessionId, deviceProfile, mediaSo
         query.SubtitleStreamIndex = options.subtitleStreamIndex;
     }
 
+    if (forceTizenLiveTvTranscode(item)) {
+        query.EnableDirectPlay = false;
+        query.EnableDirectStream = false;
+    }
+
     // lastly, enforce player overrides for special situations
     if (query.EnableDirectStream !== false
         && player.supportsPlayMethod && !player.supportsPlayMethod('DirectStream', item)
@@ -599,6 +617,10 @@ function isHostReachable(mediaSource, apiClient) {
 }
 
 function supportsDirectPlay(apiClient, item, mediaSource) {
+    if (forceTizenLiveTvTranscode(item)) {
+        return Promise.resolve(false);
+    }
+
     // folder rip hacks due to not yet being supported by the stream building engine
     const isFolderRip = mediaSource.VideoType === 'BluRay' || mediaSource.VideoType === 'Dvd' || mediaSource.VideoType === 'HdDvd';
 
