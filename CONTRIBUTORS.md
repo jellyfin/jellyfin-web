@@ -113,6 +113,7 @@
 - [TheDreadPirate](https://github.com/thedreaddpirate)
 - [bymoxb](https://github.com/bymoxb)
 - [maxileith](https://github.com/maxileith)
+- [Muhammad Hassaan](https://github.com/Hassaankh10)
 
 ## Emby Contributors
 

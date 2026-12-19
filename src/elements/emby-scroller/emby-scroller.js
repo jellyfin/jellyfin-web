@@ -119,10 +119,13 @@ ScrollerPrototype.attachedCallback = function () {
     const scrollFrame = this;
     const enableScrollButtons = layoutManager.desktop && hasFinePointer() && horizontal && this.getAttribute('data-scrollbuttons') !== 'false';
 
+    // Let Safari handle trackpad momentum without reapplying wheel deltas.
+    const nativeSwipe = horizontal && layoutManager.desktop && browser.safari && browser.osx && !browser.mobile;
+
     const options = {
         horizontal: horizontal,
         mouseDragging: 1,
-        mouseWheel: this.getAttribute('data-mousewheel') !== 'false',
+        mouseWheel: !nativeSwipe && this.dataset.mousewheel !== 'false',
         touchDragging: 1,
         slidee: slider,
         scrollBy: 200,
@@ -134,7 +137,7 @@ ScrollerPrototype.attachedCallback = function () {
         dispatchScrollEvent: enableScrollButtons || this.getAttribute('data-scrollevent') === 'true',
         hideScrollbar: enableScrollButtons || this.getAttribute('data-hidescrollbar') === 'true',
         allowNativeSmoothScroll: this.getAttribute('data-allownativesmoothscroll') === 'true' && !enableScrollButtons,
-        allowNativeScroll: !enableScrollButtons,
+        allowNativeScroll: nativeSwipe || !enableScrollButtons,
         forceHideScrollbars: enableScrollButtons,
         // In edge, with the native scroll, the content jumps around when hovering over the buttons
         requireAnimation: enableScrollButtons && browser.edge
