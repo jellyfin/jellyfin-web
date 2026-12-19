@@ -577,10 +577,13 @@ const scrollerFactory = function (frame, options) {
         scrolling.curDelta = o.horizontal ? event.deltaX : event.deltaY;
         // END JELLYFIN MOD
 
-        if (transform) {
-            scrolling.curDelta /= event.deltaMode === 1 ? 3 : 100;
+        // JELLYFIN MOD: Move horizontal scrollers 1:1 with pixel deltas (trackpads) instead of 2:1
+        if (o.horizontal && event.deltaMode === 0) {
+            return scrolling.curDelta;
         }
-        return scrolling.curDelta;
+        // END JELLYFIN MOD
+
+        return o.scrollBy * scrolling.curDelta / (event.deltaMode === 1 ? 3 : 100);
     }
 
     /**
@@ -597,28 +600,23 @@ const scrollerFactory = function (frame, options) {
         if (!o.scrollBy || pos.start === pos.end) {
             return;
         }
-        let delta = normalizeWheelDelta(event);
+        const delta = normalizeWheelDelta(event);
 
-        if (transform) {
-            if (o.horizontal && event.deltaX !== 0
-                && (event.deltaY >= -5 && event.deltaY <= 5)
-                && (pos.dest + o.scrollBy * delta > 0)
-                && (pos.dest + o.scrollBy * delta < pos.end)
-            ) {
-                event.preventDefault();
-            }
-            self.slideBy(o.scrollBy * delta);
-        } else {
-            if (isSmoothScrollSupported) {
-                delta *= 12;
+        // JELLYFIN MOD: Match Swiper's mousewheel `forceToAxis` behavior
+        if (o.horizontal) {
+            // Leave mostly vertical events to the page, so trackpad drift during a
+            // vertical page scroll does not move the scroller
+            if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) {
+                return;
             }
 
-            if (o.horizontal) {
-                nativeScrollElement.scrollLeft += delta;
-            } else {
-                nativeScrollElement.scrollTop += delta;
-            }
+            // Always consume horizontal events, even at the edges, so they never
+            // trigger back/forward swipe navigation
+            event.preventDefault();
         }
+        // END JELLYFIN MOD
+
+        self.slideBy(delta);
     }
 
     /**
@@ -808,14 +806,10 @@ const scrollerFactory = function (frame, options) {
                     passive: false
                 });
             }
-        } else if (o.horizontal && o.mouseWheel) {
-            // Don't bind to mouse events with vertical scroll since the mouse wheel can handle this natively
-
-            // Scrolling navigation
-            dom.addEventListener(scrollSource, wheelEvent, scrollHandler, {
-                passive: false
-            });
         }
+        // JELLYFIN MOD: Don't bind to wheel events with native scroll, the browser already
+        // scrolls on the matching axis and handling them again would scroll twice
+        // END JELLYFIN MOD
 
         dom.addEventListener(frame, 'click', onFrameClick, {
             passive: true,
