@@ -602,27 +602,17 @@ const scrollerFactory = function (frame, options) {
         }
         const delta = normalizeWheelDelta(event);
 
-        // JELLYFIN MOD: Horizontal wheel handling
+        // JELLYFIN MOD: Match Swiper's mousewheel `forceToAxis` behavior
         if (o.horizontal) {
-            const absDeltaX = Math.abs(event.deltaX);
-            const absDeltaY = Math.abs(event.deltaY);
-            const isMostlyVertical = absDeltaY >= absDeltaX;
-            // pos.end is negative in RTL
-            const target = pos.dest + delta;
-            const isWithinBounds = target > Math.min(pos.start, pos.end) && target < Math.max(pos.start, pos.end);
-
-            // Prevent back/forward swipe navigation while the scroller can still move.
-            // This includes the small events at the start of a sideways swipe: browsers
-            // only let later events in a scroll sequence be cancelled if the first one was
-            if (absDeltaX !== 0 && isWithinBounds && (!isMostlyVertical || absDeltaY <= 5)) {
-                event.preventDefault();
-            }
-
-            // Ignore wheel events that are mostly vertical, so trackpad drift during a
+            // Leave mostly vertical events to the page, so trackpad drift during a
             // vertical page scroll does not move the scroller
-            if (isMostlyVertical) {
+            if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) {
                 return;
             }
+
+            // Always consume horizontal events, even at the edges, so they never
+            // trigger back/forward swipe navigation
+            event.preventDefault();
         }
         // END JELLYFIN MOD
 
