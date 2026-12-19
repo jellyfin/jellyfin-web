@@ -125,7 +125,7 @@ ScrollerPrototype.attachedCallback = function () {
     const options = {
         horizontal: horizontal,
         mouseDragging: 1,
-        mouseWheel: !nativeSwipe && this.getAttribute('data-mousewheel') !== 'false',
+        mouseWheel: !nativeSwipe && this.dataset.mousewheel !== 'false',
         touchDragging: 1,
         slidee: slider,
         scrollBy: 200,
