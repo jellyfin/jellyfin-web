@@ -539,11 +539,19 @@ function addIndicatorImage(childrenItemsContainer) {
             const listBody = listIndex.nextElementSibling;
             if (!listBody) return;
 
-            const listIndexOffset = listIndex.getBoundingClientRect().width + parseFloat(getComputedStyle(listIndex).marginRight);
+            const listIndexRect = listIndex.getBoundingClientRect();
+            const marginRight = parseFloat(getComputedStyle(listIndex).marginRight);
+            const listItemRect = listIndex.parentElement.getBoundingClientRect();
+            const range = document.createRange();
+            range.selectNodeContents(listIndex);
+            const glyphRect = range.getBoundingClientRect();
+            const glyphCenterOffset = (glyphRect.top + glyphRect.height / 2) - (listItemRect.top + listItemRect.height / 2);
 
             const img = document.createElement('div');
             img.className = 'listItemImage playlistIndexIndicatorImage playlistIndexIndicatorImage-small';
-            img.style.width = `${listIndexOffset}px`;
+            img.style.width = `${listIndexRect.width}px`;
+            img.style.marginRight = `${marginRight}px`;
+            img.style.transform = `translateY(${glyphCenterOffset}px)`;
             img.classList.toggle('playlistIndexIndicatorPausedImage', playbackManager.paused());
 
             img.appendChild(listIndex);
