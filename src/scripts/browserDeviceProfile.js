@@ -768,7 +768,7 @@ export default function (options) {
         }
     }
 
-    if ((!browser.safari && canPlayVp8) || browser.tizen) {
+    if (canPlayVp8 && !browser.safari && !browser.tizen) {
         videoAudioCodecs.push('vorbis');
         mkvAudioCodecs.push('vorbis');
     }
