@@ -1132,7 +1132,7 @@
     "Bwdif": "Bob Weaver DeInterlacing Filter (BWDIF)",
     "ButtonUseQuickConnect": "Brug Lyn-forbind",
     "ButtonPlayer": "Afspiller",
-    "Authorize": "Tillad",
+    "Authorize": "Autorisér",
     "ApiKeysCaption": "Liste over aktive API-nøgler",
     "EnableBlurHash": "Aktivér slørede pladsholdere for billeder",
     "DeleteDevicesConfirmation": "Er du sikker på at du ønsker at slette alle enheder? Alle andre sessioner vil blive logget ud. Enhederne vil dukke op igen næste gang en bruger logger ind.",
