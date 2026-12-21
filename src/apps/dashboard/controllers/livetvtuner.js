@@ -43,7 +43,7 @@ async function reload(view, providerId) {
     const api = ServerConnections.getApi();
 
     if (api && providerId) {
-        const config = await getSystemApi(api).getNamedConfiguration({ key: 'livetv' });
+        const { data: config } = await getSystemApi(api).getNamedConfiguration({ key: 'livetv' });
 
         if (config) {
             const info = config.TunerHosts.filter(function (i) {
