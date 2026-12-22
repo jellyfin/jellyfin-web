@@ -478,9 +478,13 @@ function renderName(item, container, context) {
         }
     }
 
-    const name = escapeHtml(itemHelper.getDisplayName(item, {
+    let name = escapeHtml(itemHelper.getDisplayName(item, {
         includeParentInfo: false
     }));
+
+    if (item.Type === 'Season' && item.SeriesId) {
+        name = `<a style="color:inherit;" class="button-link itemAction" is="emby-linkbutton" href="#" data-action="${ItemAction.Link}" data-id="${item.SeriesId}" data-serverid="${item.ServerId}" data-type="Series" data-isfolder="true">${name}</a>`;
+    }
 
     if (html && !parentNameLast) {
         if (tvSeasonHtml) {
