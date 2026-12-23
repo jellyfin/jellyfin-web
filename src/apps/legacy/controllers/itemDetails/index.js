@@ -695,7 +695,7 @@ function logoImageUrl(item, apiClient, options) {
 function renderLogo(page, item, apiClient) {
     const detailLogo = page.querySelector('.detailLogo');
 
-    const url = logoImageUrl(item, apiClient, {});
+    const url = logoImageUrl(item, apiClient, { maxWidth: dom.getScreenWidth() });
 
     if (url) {
         detailLogo.classList.remove('hide');
