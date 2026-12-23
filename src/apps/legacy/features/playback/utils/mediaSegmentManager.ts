@@ -57,7 +57,7 @@ class MediaSegmentManager extends PlaybackSubscriber {
         } else {
             // If there is no end time, skip to the next track
             console.debug('[MediaSegmentManager] skipping to next item in queue');
-            this.playbackManager.nextTrack(this.player);
+            this.playbackManager.nextTrack(this.player, true);
         }
     }
 

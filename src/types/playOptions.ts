@@ -9,6 +9,8 @@ export interface PlayOptions {
     fullscreen?: boolean
     /** The IDs of the items to play, used when items are not passed directly */
     ids?: string[]
+    /** Whether playback was started automatically instead of by the user */
+    isAutoplay?: boolean
     /** Whether this is the first item in the play queue */
     isFirstItem?: boolean
     /** The list of items in the play queue */

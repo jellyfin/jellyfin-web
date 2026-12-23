@@ -30,11 +30,12 @@ class StillWatchingPlugin extends PreplayInterceptPlugin {
     }
 
     async intercept({
+        isAutoplay,
         isFirstItem,
         item
     }: InterceptOptions) {
-        // Reset the session at the start of a new play session
-        if (isFirstItem) this.resetSession();
+        // Reset the session at the start of a new play session or when the user changes items
+        if (isFirstItem || !isAutoplay) this.resetSession();
 
         // Get the user's still watching prompt setting.
         const option = userSettings.stillWatchingPrompt() as StillWatchingOptions;
