@@ -1,6 +1,8 @@
 import React, { useCallback, useMemo, useState } from 'react';
 import type { SessionInfoDto } from '@jellyfin/sdk/lib/generated-client/models/session-info-dto';
+import { getImageApi } from '@jellyfin/sdk/lib/utils/api/image-api';
 import Typography from '@mui/material/Typography';
+import Avatar from '@mui/material/Avatar';
 import Card from '@mui/material/Card';
 import CardMedia from '@mui/material/CardMedia';
 import { getDeviceIcon } from 'utils/image';
@@ -15,7 +17,6 @@ import Pause from '@mui/icons-material/Pause';
 import Stop from '@mui/icons-material/Stop';
 import Info from '@mui/icons-material/Info';
 import LinearProgress from '@mui/material/LinearProgress';
-import CardActions from '@mui/material/CardActions';
 import IconButton from '@mui/material/IconButton';
 import SimpleAlert from 'components/SimpleAlert';
 import playMethodHelper from 'components/playback/playMethodHelper';
@@ -25,9 +26,23 @@ import { useSendPlayStateCommand } from '../../sessions/api/usePlayPauseSession'
 import { PlaystateCommand } from '@jellyfin/sdk/lib/generated-client/models/playstate-command';
 import InputDialog from 'components/InputDialog';
 import { useSendMessage } from '../../sessions/api/useSendMessage';
+import { useApi } from 'hooks/useApi';
+import getSessionStreamDetails from '../../sessions/utils/getSessionStreamDetails';
+import StreamDetailsOverlay from './StreamDetailsOverlay';
 
 type DeviceCardProps = {
     device: SessionInfoDto;
+};
+
+const CARD_TEXT_SHADOW = '0 1px 2px rgba(0, 0, 0, 0.55)';
+
+const ACTION_BUTTON_SX = {
+    padding: 0.8,
+    minWidth: 32,
+    minHeight: 32,
+    color: 'rgba(255, 255, 255, 0.92)',
+    '&:hover': { backgroundColor: 'rgba(255, 255, 255, 0.14)' },
+    '& .MuiSvgIcon-root': { fontSize: 19 }
 };
 
 const DeviceCard = ({ device }: DeviceCardProps) => {
@@ -35,6 +50,7 @@ const DeviceCard = ({ device }: DeviceCardProps) => {
     const [ playbackInfoDesc, setPlaybackInfoDesc ] = useState('');
     const [ isPlaybackInfoOpen, setIsPlaybackInfoOpen ] = useState(false);
     const [ isMessageDialogOpen, setIsMessageDialogOpen ] = useState(false);
+    const { api } = useApi();
     const sendMessage = useSendMessage();
     const playStateCommand = useSendPlayStateCommand();
 
@@ -130,11 +146,31 @@ const DeviceCard = ({ device }: DeviceCardProps) => {
         getDeviceIcon(device)
     ), [ device ]);
 
+    const streamDetails = useMemo(() => (
+        device.NowPlayingItem?.MediaType === 'Video' ?
+            getSessionStreamDetails(device) :
+            undefined
+    ), [ device ]);
+
+    const cardBackground = useMemo(() => {
+        if (!nowPlayingImage) return undefined;
+        if (!streamDetails) return 'rgba(0, 0, 0, 0.7)';
+        return 'linear-gradient(180deg, rgba(0, 0, 0, 0.58) 0%, rgba(0, 0, 0, 0.12) 34%, rgba(0, 0, 0, 0.12) 66%, rgba(0, 0, 0, 0.64) 100%)';
+    }, [ nowPlayingImage, streamDetails ]);
+
+    const userImageUrl = useMemo(() => {
+        if (!api || !device.UserId || !device.UserPrimaryImageTag) return undefined;
+        return getImageApi(api).getUserImageUrl({
+            Id: device.UserId,
+            PrimaryImageTag: device.UserPrimaryImageTag
+        });
+    }, [ api, device.UserId, device.UserPrimaryImageTag ]);
+
     const canControl = device.ServerId && device.SupportsRemoteControl;
     const isPlayingMedia = !!device.NowPlayingItem;
 
     return (
-        <Card sx={{ width: { xs: '100%', sm: '360px' } }}>
+        <Card sx={{ width: { xs: '100%', sm: '360px' }, display: 'flex', flexDirection: 'column' }}>
             <InputDialog
                 open={isMessageDialogOpen}
                 onClose={onMessageDialogClose}
@@ -151,7 +187,8 @@ const DeviceCard = ({ device }: DeviceCardProps) => {
             />
             <CardMedia
                 sx={{
-                    height: 200,
+                    minHeight: 200,
+                    flexGrow: 1,
                     display: 'flex'
                 }}
                 className={getDefaultBackgroundClass(device.Id)}
@@ -160,24 +197,132 @@ const DeviceCard = ({ device }: DeviceCardProps) => {
                 <Stack
                     justifyContent={'space-between'}
                     flexGrow={1}
+                    spacing={streamDetails ? 1 : 0}
                     sx={{
-                        backgroundColor: nowPlayingImage ? 'rgba(0, 0, 0, 0.7)' : null,
-                        padding: 2
+                        background: cardBackground,
+                        padding: 1.5
                     }}>
-                    <Stack direction='row' alignItems='center' spacing={1}>
-                        <img
-                            src={deviceIcon}
-                            style={{
-                                maxWidth: '2.5em',
-                                maxHeight: '2.5em'
-                            }}
-                            alt={device.DeviceName || ''}
-                        />
-                        <Stack>
-                            <Typography>{device.DeviceName}</Typography>
-                            <Typography>{device.Client + ' ' + device.ApplicationVersion}</Typography>
+                    <Stack direction='row' alignItems='flex-start' justifyContent='space-between' spacing={1}>
+                        <Stack direction='row' alignItems='center' spacing={1} sx={{ minWidth: 0, flexGrow: 1 }}>
+                            <img
+                                src={deviceIcon}
+                                style={{
+                                    maxWidth: '2.25em',
+                                    maxHeight: '2.25em'
+                                }}
+                                alt={device.DeviceName || ''}
+                            />
+                            <Stack sx={{ minWidth: 0 }}>
+                                <Typography
+                                    noWrap
+                                    sx={{ fontWeight: 600, fontSize: '0.95rem', lineHeight: 1.2, textShadow: CARD_TEXT_SHADOW }}
+                                >
+                                    {device.DeviceName}
+                                </Typography>
+                                <Typography
+                                    noWrap
+                                    sx={{
+                                        color: 'rgba(255, 255, 255, 0.82)',
+                                        fontSize: '0.71rem',
+                                        lineHeight: 1.25,
+                                        textShadow: CARD_TEXT_SHADOW
+                                    }}
+                                >
+                                    {device.Client + ' ' + device.ApplicationVersion}
+                                </Typography>
+                                {device.UserName && (
+                                    <Stack direction='row' alignItems='center' spacing={0.5} sx={{ marginTop: 0.2, minWidth: 0 }}>
+                                        <Avatar
+                                            src={userImageUrl}
+                                            alt={device.UserName}
+                                            sx={{
+                                                width: 17,
+                                                height: 17,
+                                                fontSize: '0.6rem',
+                                                fontWeight: 700,
+                                                backgroundColor: 'rgba(255, 255, 255, 0.2)',
+                                                color: 'rgba(255, 255, 255, 0.95)',
+                                                border: '1px solid rgba(255, 255, 255, 0.28)'
+                                            }}
+                                        >
+                                            {device.UserName.charAt(0).toUpperCase()}
+                                        </Avatar>
+                                        <Typography
+                                            noWrap
+                                            sx={{
+                                                color: 'rgba(255, 255, 255, 0.9)',
+                                                fontSize: '0.68rem',
+                                                lineHeight: 1.15,
+                                                textShadow: CARD_TEXT_SHADOW
+                                            }}
+                                        >
+                                            {device.UserName}
+                                        </Typography>
+                                    </Stack>
+                                )}
+                            </Stack>
                         </Stack>
+                        {(canControl || isPlayingMedia) && (
+                            <Stack
+                                direction='row'
+                                alignItems='center'
+                                spacing={0.25}
+                                sx={{
+                                    flexShrink: 0,
+                                    borderRadius: 2,
+                                    padding: 0.25,
+                                    background: 'rgba(8, 12, 18, 0.42)',
+                                    border: '1px solid rgba(255, 255, 255, 0.18)'
+                                }}
+                            >
+                                {canControl && isPlayingMedia && (
+                                    <>
+                                        <IconButton
+                                            size='small'
+                                            onClick={onPlayPauseSession}
+                                            title={device.PlayState?.IsPaused ? globalize.translate('Play') : globalize.translate('ButtonPause')}
+                                            aria-label={device.PlayState?.IsPaused ? globalize.translate('Play') : globalize.translate('ButtonPause')}
+                                            sx={ACTION_BUTTON_SX}
+                                        >
+                                            {device.PlayState?.IsPaused ? <PlayArrow /> : <Pause />}
+                                        </IconButton>
+                                        <IconButton
+                                            size='small'
+                                            onClick={onStopSession}
+                                            title={globalize.translate('ButtonStop')}
+                                            aria-label={globalize.translate('ButtonStop')}
+                                            sx={ACTION_BUTTON_SX}
+                                        >
+                                            <Stop />
+                                        </IconButton>
+                                    </>
+                                )}
+                                {isPlayingMedia && (
+                                    <IconButton
+                                        size='small'
+                                        onClick={showPlaybackInfo}
+                                        title={globalize.translate('ButtonInfo')}
+                                        aria-label={globalize.translate('ButtonInfo')}
+                                        sx={ACTION_BUTTON_SX}
+                                    >
+                                        <Info />
+                                    </IconButton>
+                                )}
+                                {canControl && (
+                                    <IconButton
+                                        size='small'
+                                        onClick={showMessageDialog}
+                                        title={globalize.translate('SendMessage')}
+                                        aria-label={globalize.translate('SendMessage')}
+                                        sx={ACTION_BUTTON_SX}
+                                    >
+                                        <Comment />
+                                    </IconButton>
+                                )}
+                            </Stack>
+                        )}
                     </Stack>
+                    {streamDetails && <StreamDetailsOverlay details={streamDetails} />}
                     <Stack direction='row' alignItems={'end'}>
                         <Stack flexGrow={1}>
                             {nowPlayingName.image ? (
@@ -217,40 +362,6 @@ const DeviceCard = ({ device }: DeviceCardProps) => {
                         }
                     }}
                 />
-            )}
-            <CardActions disableSpacing>
-                <Stack direction='row' flexGrow={1} justifyContent='center'>
-                    {canControl && isPlayingMedia && (
-                        <>
-                            <IconButton onClick={onPlayPauseSession}>
-                                {device.PlayState?.IsPaused ? <PlayArrow /> : <Pause />}
-                            </IconButton>
-                            <IconButton onClick={onStopSession}>
-                                <Stop />
-                            </IconButton>
-                        </>
-                    )}
-                    {isPlayingMedia && (
-                        <IconButton onClick={showPlaybackInfo}>
-                            <Info />
-                        </IconButton>
-                    )}
-                    {canControl && (
-                        <IconButton onClick={showMessageDialog}>
-                            <Comment />
-                        </IconButton>
-                    )}
-                </Stack>
-            </CardActions>
-            {device.UserName && (
-                <Stack
-                    direction='row'
-                    flexGrow={1}
-                    justifyContent='center'
-                    sx={{ paddingBottom: 2 }}
-                >
-                    <Typography>{device.UserName}</Typography>
-                </Stack>
             )}
         </Card>
     );
