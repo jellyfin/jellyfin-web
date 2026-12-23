@@ -26,9 +26,9 @@ const translationFiles = new Set(
  * Offering one means adding it to `LOCALES` and removing it here.
  */
 const UNOFFERED_TRANSLATION_FILES = [
-    'ab', 'ar_SA', 'as', 'az', 'bn', 'br', 'bs', 'ch', 'ckb', 'dv', 'en_US', 'fo', 'ga',
-    'gu', 'he_IL', 'ht', 'hy', 'jbo', 'ka', 'kab', 'km', 'kn', 'kw', 'ky', 'lb', 'mg',
-    'mi', 'mn', 'mt', 'my', 'nds', 'oc', 'si', 'so', 'sw', 'ug', 'uz', 'zu'
+    'ab', 'ar_SA', 'as', 'az', 'bn', 'br', 'ch', 'ckb', 'dv', 'en_US', 'gu', 'he_IL', 'ht',
+    'hy', 'jbo', 'ka', 'kab', 'km', 'kn', 'kw', 'ky', 'mg', 'mi', 'mt', 'my', 'nds', 'oc',
+    'si', 'so', 'sw', 'ug', 'uz', 'zu'
 ];
 
 const translationCases = LOCALES.map(locale => ({ code: locale.code, file: getTranslationFile(locale) }));
