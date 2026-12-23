@@ -168,6 +168,7 @@ const DeviceCard = ({ device }: DeviceCardProps) => {
 
     const canControl = device.ServerId && device.SupportsRemoteControl;
     const isPlayingMedia = !!device.NowPlayingItem;
+    const canSendMessage = !!device.Id && (!!canControl || !!device.UserName);
 
     return (
         <Card sx={{ width: { xs: '100%', sm: '360px' }, display: 'flex', flexDirection: 'column' }}>
@@ -262,7 +263,7 @@ const DeviceCard = ({ device }: DeviceCardProps) => {
                                 )}
                             </Stack>
                         </Stack>
-                        {(canControl || isPlayingMedia) && (
+                        {(canControl || isPlayingMedia || canSendMessage) && (
                             <Stack
                                 direction='row'
                                 alignItems='center'
@@ -308,7 +309,7 @@ const DeviceCard = ({ device }: DeviceCardProps) => {
                                         <Info />
                                     </IconButton>
                                 )}
-                                {canControl && (
+                                {canSendMessage && (
                                     <IconButton
                                         size='small'
                                         onClick={showMessageDialog}
