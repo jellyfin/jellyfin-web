@@ -6,11 +6,6 @@ import { PluginType } from 'constants/pluginType';
 import { TICKS_PER_MINUTE, TICKS_PER_SECOND } from 'constants/time';
 import { EventType } from 'constants/eventType';
 
-import { getMediaSegmentApi } from '@jellyfin/sdk/lib/utils/api/media-segment-api';
-import { MediaSegmentType } from '@jellyfin/sdk/lib/generated-client/models/media-segment-type';
-import { MediaSegmentAction } from 'apps/legacy/features/playback/constants/mediaSegmentAction';
-import { getMediaSegmentAction } from 'apps/legacy/features/playback/utils/mediaSegmentSettings';
-
 import { playbackManager } from 'components/playback/playbackmanager';
 import browser from 'scripts/browser';
 import dom from 'utils/dom';
@@ -543,34 +538,6 @@ export default function (view) {
     function onPlaybackStart(e, state) {
         console.debug('nowplaying event: ' + e.type);
         const player = this;
-
-        hasOutroPrompt = false;
-
-        const itemId = state.NowPlayingItem?.Id;
-        const runtime = state.NowPlayingItem?.RunTimeTicks;
-        currentPlaybackItemId = itemId ?? null;
-
-        const api = ServerConnections.getApi(state.NowPlayingItem?.ServerId);
-
-        if (
-            api
-            && state.MediaSource?.HasSegments
-            && itemId
-            && runtime
-            && getMediaSegmentAction(userSettings.currentSettings, MediaSegmentType.Outro) === MediaSegmentAction.AskToSkip
-        ) {
-            getMediaSegmentApi(api).getItemSegments({
-                itemId,
-                includeSegmentTypes: [MediaSegmentType.Outro]
-            }).then(({ data }) => {
-                if (currentPlaybackItemId !== itemId) return;
-                const segments = data?.Items ?? [];
-                hasOutroPrompt = segments.some((s) => s.EndTicks >= runtime);
-            }).catch((err) => {
-                console.warn('Failed to fetch outro segments', err);
-            });
-        }
-
         onStateChanged.call(player, e, state);
         resetUpNextDialog();
     }
@@ -586,8 +553,6 @@ export default function (view) {
     }
 
     function onPlaybackStopped(e, state) {
-        hasOutroPrompt = false;
-        currentPlaybackItemId = null;
         currentRuntimeTicks = null;
         resetUpNextDialog();
         console.debug('nowplaying event: ' + e.type);
@@ -719,7 +684,7 @@ export default function (view) {
     }
 
     function showComingUpNextIfNeeded(player, currentItem, currentTimeTicks, runtimeTicks) {
-        if (!hasOutroPrompt && runtimeTicks && currentTimeTicks && !comingUpNextDisplayed && !currentVisibleMenu && currentItem.Type === 'Episode' && userSettings.enableNextVideoInfoOverlay()) {
+        if (runtimeTicks && currentTimeTicks && !comingUpNextDisplayed && !currentVisibleMenu && currentItem.Type === 'Episode' && userSettings.enableNextVideoInfoOverlay() && !playbackManager.willPromptForSegmentAtEnd(player)) {
             let showAtSecondsLeft = 30;
             if (runtimeTicks >= 50 * TICKS_PER_MINUTE) {
                 showAtSecondsLeft = 40;
@@ -1701,8 +1666,6 @@ export default function (view) {
     let playbackStartTimeTicks = 0;
     let subtitleSyncOverlay;
     let trickplayResolution = null;
-    let hasOutroPrompt = false;
-    let currentPlaybackItemId = null;
     const nowPlayingVolumeSlider = view.querySelector('.osdVolumeSlider');
     const nowPlayingVolumeSliderContainer = view.querySelector('.osdVolumeSliderContainer');
     const nowPlayingPositionSlider = view.querySelector('.osdPositionSlider');
