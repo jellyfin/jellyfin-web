@@ -50,15 +50,6 @@ function supportsFade() {
     return !browser.tv;
 }
 
-function requireHlsPlayer() {
-    return import('hls.js/dist/hls.js').then(({ default: hls }) => {
-        hls.DefaultConfig.lowLatencyMode = false;
-        hls.DefaultConfig.backBufferLength = Infinity;
-        hls.DefaultConfig.liveBackBufferLength = 90;
-        return hls;
-    });
-}
-
 function enableHlsPlayer(url, item, mediaSource, mediaType) {
     if (!htmlMediaHelper.enableHlsJsPlayer(mediaSource.RunTimeTicks, mediaType)) {
         return Promise.reject();
@@ -174,7 +165,7 @@ class HtmlAudioPlayer {
             }
 
             return enableHlsPlayer(val, options.item, options.mediaSource, 'Audio').then(async function () {
-                const Hls = await requireHlsPlayer();
+                const Hls = await htmlMediaHelper.requireHlsPlayer();
                 const includeCorsCredentials = await getIncludeCorsCredentials();
 
                 return new Promise(function (resolve, reject) {

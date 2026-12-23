@@ -28,6 +28,8 @@ function textAreaCopy(text) {
     let ret;
 
     try {
+        // NOTE: This function is a legacy fallback for browsers that do not support the Clipboard API.
+        // eslint-disable-next-line @typescript-eslint/no-deprecated
         if (document.execCommand('copy')) {
             ret = Promise.resolve();
         } else {

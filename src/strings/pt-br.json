@@ -1371,7 +1371,7 @@
     "Arranger": "Organizador",
     "AgeValue": "({0} anos)",
     "Remixer": "Remixar",
-    "ReleaseGroup": "Grupo de Realease",
+    "ReleaseGroup": "Grupo de Release",
     "PlaybackErrorPlaceHolder": "Este é um espaço reservado para mídia física que o Jellyfin não pode reproduzir. Insira o disco a ser reproduzido.",
     "Mixer": "Mixador",
     "LabelSyncPlaySettingsSkipToSyncHelp": "Método de correção de sincronismo que consiste em buscar a posição estimada. A correção de sincronização deve estar habilitada.",
