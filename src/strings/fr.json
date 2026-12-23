@@ -1947,5 +1947,6 @@
     "MessageForgotPasswordRedirect": "Vous avez été transféré vers un service externe pour la récupération de votre mot de passe.",
     "MessageItemMetadataLocked": "Les métadonnées de cet élément sont verrouillées. Déverrouillez-les avant d’utiliser la fonction Identifier.",
     "ManageServer": "Gérer le serveur",
-    "ManageMetadata": "Gérer les métadonnées"
+    "ManageMetadata": "Gérer les métadonnées",
+    "MessageSubtitleFileTypeAllowed": "Le fichier \"{0}\" n'est pas un type de sous-titre supporté. Les types supportés sont : {1}"
 }
