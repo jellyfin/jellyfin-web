@@ -1947,5 +1947,6 @@
     "LabelBitmapSubtitleAspectMode": "Modalità di aspetto dei sottotitoli bitmap",
     "MessageItemMetadataLocked": "I metadati di questo oggetto sono bloccati. Sbloccali prima di usare la funzione identifica.",
     "ManageServer": "Gestisci server",
-    "ManageMetadata": "Gestisci metadati"
+    "ManageMetadata": "Gestisci metadati",
+    "MessageSubtitleFileTypeAllowed": "Il file \"{0}\" non è un tipo di sottotitolo supportato. I tipi supportati sono: {1}"
 }
