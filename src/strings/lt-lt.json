@@ -1947,5 +1947,6 @@
     "MessageForgotPasswordRedirect": "Buvote nukreipti pas išorinį teikėją slaptažodžio nustatymui iš naujo.",
     "MessageItemMetadataLocked": "Šio elemento metaduomenys užrakinti. Prieš naudodami identifikavimo funkciją, juos atrakinkite.",
     "ManageMetadata": "Tvarkyti metaduomenis",
-    "ManageServer": "Valdyti serverį"
+    "ManageServer": "Valdyti serverį",
+    "MessageSubtitleFileTypeAllowed": "Failas „{0}“ nėra palaikomo subtitrų tipo. Palaikomi tipai: {1}"
 }
