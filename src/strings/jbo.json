@@ -1942,7 +1942,7 @@
     "LabelVideoColors": "lo skari be lo skina",
     "LabelVideoBitDepth": "lo nilbra be lo bit be lo skina",
     "LabelAudioAttributes": "lo selsku be lo sance",
-    "LabelTargetCodecs": "lo codec be lo nu jmina",
+    "LabelTargetCodecs": "",
     "LabelProgressAndSpeed": "lo nu jmina / lo nu sutra",
     "LabelReasons": "lo krinu",
     "LabelPlayerSizes": "lo nilbra be lo tivni",
