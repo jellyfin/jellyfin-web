@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { parsePath, type Router, type RouterState } from '@remix-run/router';
-import type { History, Listener, Location, To } from 'history';
+import type { Router, RouterState } from '@remix-run/router';
+import { Action, parsePath, type History, type Listener, type Location, type To } from 'history';
 
 import Events, { type Event } from 'utils/events';
 
@@ -19,8 +19,8 @@ function getHashLocation(): Location {
         pathname: pathname.startsWith('/') || pathname.startsWith('.') ? pathname : `/${pathname}`,
         search,
         hash,
-        state: state.usr ?? null,
-        key: state.key ?? 'default'
+        state: state.usr || null,
+        key: state.key || 'default'
     };
 }
 
@@ -31,7 +31,7 @@ function getHashLocation(): Location {
  * without importing the route tables. The router is attached once it has been created.
  */
 export class RouterHistory implements History {
-    _router: Router | undefined;
+    private _router: Router | undefined;
 
     attachRouter(router: Router) {
         if (this._router) {
@@ -55,7 +55,8 @@ export class RouterHistory implements History {
     }
 
     get action() {
-        return this.router.state.historyAction;
+        // The router's initial action is always POP
+        return this._router ? this._router.state.historyAction : Action.Pop;
     }
 
     get location() {
@@ -63,9 +64,8 @@ export class RouterHistory implements History {
         return this._router ? this._router.state.location : getHashLocation();
     }
 
-    createHref(to: To) {
-        return this.router.createHref(to as any);
-    }
+    // NOTE: An arrow function so that it also works when detached from the instance
+    createHref = (to: To) => this.router.createHref(to as any);
 
     back() {
         void this.router.navigate(-1);

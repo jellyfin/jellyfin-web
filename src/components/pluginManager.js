@@ -6,6 +6,7 @@ const cacheParam = new Date().getTime();
 
 class PluginManager {
     pluginsList = [];
+    #dependencies;
 
     get plugins() {
         return this.pluginsList;
@@ -50,6 +51,24 @@ class PluginManager {
         return this.#registerPlugin(plugin);
     }
 
+    /**
+     * Loads the dependencies passed to plugins registered via `window`.
+     * NOTE: These are loaded lazily so that pluginManager does not statically depend on
+     * playbackManager, appRouter, etc. (which depend on pluginManager themselves).
+     * Call this before loading plugins so that `window` plugins do not wait on the network.
+     */
+    loadDependencies() {
+        if (!this.#dependencies) {
+            this.#dependencies = import('./pluginDependencies').catch(err => {
+                // Allow retrying if the chunk failed to load
+                this.#dependencies = undefined;
+                throw err;
+            });
+        }
+
+        return this.#dependencies;
+    }
+
     async loadPlugin(pluginSpec) {
         let plugin;
 
@@ -68,9 +87,7 @@ class PluginManager {
                 }
 
                 // init plugin and pass basic dependencies
-                // NOTE: These are loaded lazily so that pluginManager does not statically depend on
-                // playbackManager, appRouter, etc. (which depend on pluginManager themselves)
-                const { getPluginDependencies } = await import('./pluginDependencies');
+                const { getPluginDependencies } = await this.loadDependencies();
                 plugin = new PluginClass(getPluginDependencies());
             } else {
                 console.debug(`Loading plugin (via dynamic import): ${pluginSpec}`);
