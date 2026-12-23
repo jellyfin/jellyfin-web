@@ -114,13 +114,10 @@ describe('getSafeExternalUrl', () => {
         expect(getSafeExternalUrl('#/details?id=1')).toBeNull();
     });
 
-    it('Should reject non-string and empty values', () => {
+    it('Should reject missing and empty values', () => {
         expect(getSafeExternalUrl(undefined)).toBeNull();
         expect(getSafeExternalUrl(null)).toBeNull();
         expect(getSafeExternalUrl('')).toBeNull();
-        expect(getSafeExternalUrl(42)).toBeNull();
-        expect(getSafeExternalUrl({ href: 'https://example.com' })).toBeNull();
-        expect(getSafeExternalUrl(new URL('https://example.com'))).toBeNull();
     });
 
     it('Should percent-encode quotes and angle brackets in the path, query, and fragment', () => {
@@ -157,7 +154,7 @@ describe('isValidUrl', () => {
         expect(isValidUrl('file:///config/passwordreset.json')).toBe(false);
     });
 
-    it('Should return false for non-string values without throwing', () => {
+    it('Should return false for missing values without throwing', () => {
         expect(isValidUrl(undefined)).toBe(false);
         expect(isValidUrl(null)).toBe(false);
     });

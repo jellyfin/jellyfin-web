@@ -59,15 +59,14 @@ describe('getExternalLinksHtml', () => {
         expect(anchor?.getAttribute('href')).toBe(getSafeExternalUrl(HOST_QUOTE_PAYLOAD));
     });
 
-    it('Should skip null entries and entries with missing or unsafe URLs', () => {
+    it('Should skip entries with missing or unsafe URLs', () => {
         let links: string[] = [];
         expect(() => {
             links = getExternalLinksHtml({
                 Id: 'a',
                 ExternalUrls: [
-                    null,
-                    undefined,
                     { Name: 'NoUrl' },
+                    { Name: 'NullUrl', Url: null },
                     { Name: 'Data', Url: 'data:text/html,<script>alert(1)</script>' },
                     { Name: 'TMDB', Url: 'https://www.themoviedb.org/movie/1' }
                 ]
@@ -78,7 +77,7 @@ describe('getExternalLinksHtml', () => {
         const anchor = parse(links).querySelector('a');
         expect(anchor?.textContent).toBe('TMDB');
         expect(anchor?.getAttribute('href')).toBe('https://www.themoviedb.org/movie/1');
-        expect(warnSpy).toHaveBeenCalledTimes(4);
+        expect(warnSpy).toHaveBeenCalledTimes(3);
         expect(warnSpy).toHaveBeenCalledWith('[renderLinks] Skipping invalid or unsafe external URL for item', 'a', 'Data');
         for (const arg of warnSpy.mock.calls.flat()) {
             expect(String(arg)).not.toContain('data:');

@@ -63,10 +63,10 @@ const SAFE_EXTERNAL_PROTOCOLS: ReadonlySet<string> = new Set([ 'http:', 'https:'
 /**
  * Parses a value as an absolute URL, only if it uses an allowed (http or https) protocol.
  * @param value The value to parse.
- * @returns The parsed URL, or null if the value is not a string, not a valid absolute URL, or uses a disallowed protocol.
+ * @returns The parsed URL, or null if the value is empty, not a valid absolute URL, or uses a disallowed protocol.
  */
-const parseSafeExternalUrl = (value: unknown): URL | null => {
-    if (typeof value !== 'string') {
+const parseSafeExternalUrl = (value: string | null | undefined): URL | null => {
+    if (!value) {
         return null;
     }
 
@@ -91,13 +91,13 @@ const parseSafeExternalUrl = (value: unknown): URL | null => {
  * @param value The untrusted value to validate (e.g. a URL from item metadata).
  * @returns The normalized URL, or null if the value is not a safe external URL.
  */
-export const getSafeExternalUrl = (value: unknown): string | null => {
+export const getSafeExternalUrl = (value: string | null | undefined): string | null => {
     return parseSafeExternalUrl(value)?.href ?? null;
 };
 
 /**
- * Test if a value is a valid http or https URL.
+ * Test if a string is a valid http or https URL.
  * @param value The value to test.
  * @returns Whether the value is a URL or not.
  */
-export const isValidUrl = (value: unknown) => parseSafeExternalUrl(value) !== null;
+export const isValidUrl = (value: string | null | undefined) => parseSafeExternalUrl(value) !== null;
