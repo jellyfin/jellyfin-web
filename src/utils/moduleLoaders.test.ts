@@ -33,10 +33,6 @@ import {
 
 const SRC_DIR = join(import.meta.dirname, '..');
 
-// These locales request a lowercase file name, but the files are named `bn_BD.json` etc.
-// They already failed to load before the switch to globs.
-const KNOWN_MISSING_STRINGS = [ 'bn_bd.json', 'es_do.json', 'ur_pk.json' ];
-
 /** Collects route arrays from a module namespace, failing on any export that is not an array. */
 const routeArrays = <T>(namespace: Record<string, unknown>): T[] => {
     const values = Object.values(namespace);
@@ -180,18 +176,12 @@ describe('Utils: moduleLoaders', () => {
             expect(importPlugin.has(plugin)).toBe(true);
         });
 
-        it.each(locales.map(({ path }) => path).filter(path => !KNOWN_MISSING_STRINGS.includes(path)))(
+        it.each(locales.map(({ path }) => path))(
             'Should resolve the translation file "%s"',
             path => {
                 expect(importStrings.has(path)).toBe(true);
             }
         );
-
-        // Fails once the file names are fixed, so this list gets removed.
-        it.each(KNOWN_MISSING_STRINGS)('Should still not resolve the known missing translation "%s"', path => {
-            expect(locales.some(locale => locale.path === path)).toBe(true);
-            expect(importStrings.has(path)).toBe(false);
-        });
 
         it('Should load a translation file', async () => {
             const { default: strings } = await importStrings('en-us.json');
