@@ -120,7 +120,8 @@ const join = (...parts: Array<string | undefined>) => parts.filter(Boolean).join
 
 const findStream = (streams: MediaStream[], type: string, index?: number | null) => {
     if (index != null && index >= 0) {
-        return streams.find(stream => stream.Type === type && stream.Index === index);
+        const selected = streams.find(stream => stream.Type === type && stream.Index === index);
+        if (selected) return selected;
     }
     const matching = streams.filter(stream => stream.Type === type);
     return matching.find(stream => stream.IsDefault) || matching[0];
@@ -133,32 +134,47 @@ const normalizeEndpoint = (endpoint?: string | null) => (
         .replace(/^\[([^\]]+)\](?::\d+)?$/, '$1')
         .replace(/^::ffff:/, '')
         .replace(/^(\d+\.\d+\.\d+\.\d+):\d+$/, '$1')
+        .replace(/^([a-z][a-z0-9.-]*):\d+$/, '$1')
 );
 
-const isIPv4 = (address: string) => /^\d+\.\d+\.\d+\.\d+$/.test(address);
+const isIPv4 = (address: string) => {
+    const parts = address.split('.');
+    return parts.length === 4 && parts.every(part => /^\d{1,3}$/.test(part) && Number(part) <= 255);
+};
+
+const isLocalIPv4 = (address: string) => {
+    if (!isIPv4(address)) return false;
+    const [ first, second ] = address.split('.').map(Number);
+    return first === 10
+        || (first === 172 && second >= 16 && second <= 31)
+        || (first === 192 && second === 168)
+        || (first === 169 && second === 254);
+};
+
 const isIPv6 = (address: string) => address.includes(':') && /^[\da-f:.]+$/.test(address);
+const isLocalIPv6 = (address: string) => isIPv6(address) && /^(f[cd][\da-f]{2}|fe[89ab][\da-f]):/.test(address);
 
 export const getConnectionInfo = (endpoint?: string | null): SessionConnectionDetails | undefined => {
     const address = normalizeEndpoint(endpoint);
     if (!address) return undefined;
 
-    if (address === '::1' || address === 'localhost' || address.startsWith('127.')) {
+    if (address === '::1' || address === 'localhost' || (isIPv4(address) && address.startsWith('127.'))) {
         return {
             label: globalize.translate('StreamConnectionProxyOrLoopback'),
             address: address === 'localhost' ? undefined : address
         };
     }
-    if (/^(10\.|172\.(1[6-9]|2\d|3[01])\.|192\.168\.|169\.254\.)/.test(address)) {
+    if (isLocalIPv4(address)) {
         return { label: globalize.translate('StreamConnectionLocalNetwork'), address };
     }
     if (isIPv4(address)) {
         return { label: globalize.translate('StreamConnectionRemoteNetwork'), address };
     }
     if (isIPv6(address)) {
-        if (/^(f[cd][\da-f]{2}|fe[89ab][\da-f]):/.test(address)) {
-            return { label: globalize.translate('StreamConnectionLocalNetwork'), address };
-        }
-        return { label: globalize.translate('StreamConnectionRemoteNetwork'), address };
+        return {
+            label: globalize.translate(isLocalIPv6(address) ? 'StreamConnectionLocalNetwork' : 'StreamConnectionRemoteNetwork'),
+            address
+        };
     }
     return { label: globalize.translate('StreamConnectionUnknown') };
 };

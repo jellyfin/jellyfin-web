@@ -38,9 +38,9 @@ const StreamTrack = ({ track }: StreamTrackProps) => (
             sx={{ flexShrink: 0, color: 'rgba(255, 255, 255, 0.94)', minHeight: 17 }}
         >
             {track.kind === 'video' ? (
-                <MovieOutlined sx={{ fontSize: 14, opacity: 0.9 }} aria-label={track.label} />
+                <MovieOutlined sx={{ fontSize: 14, opacity: 0.9 }} />
             ) : (
-                <GraphicEqOutlined sx={{ fontSize: 14, opacity: 0.9 }} aria-label={track.label} />
+                <GraphicEqOutlined sx={{ fontSize: 14, opacity: 0.9 }} />
             )}
             <Typography
                 component='span'

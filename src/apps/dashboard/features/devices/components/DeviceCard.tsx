@@ -166,7 +166,7 @@ const DeviceCard = ({ device }: DeviceCardProps) => {
         });
     }, [ api, device.UserId, device.UserPrimaryImageTag ]);
 
-    const canControl = device.ServerId && device.SupportsRemoteControl;
+    const canControl = !!device.ServerId && !!device.SupportsRemoteControl;
     const isPlayingMedia = !!device.NowPlayingItem;
     const canSendMessage = !!device.Id && (!!canControl || !!device.UserName);
 

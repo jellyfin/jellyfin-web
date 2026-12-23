@@ -1,5 +1,5 @@
 import type { SessionInfoDto } from '@jellyfin/sdk/lib/generated-client/models/session-info-dto';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('lib/globalize', () => ({
     default: {
@@ -41,10 +41,6 @@ const baseSession = (): SessionInfoDto => ({
 });
 
 describe('getSessionStreamDetails', () => {
-    beforeEach(() => {
-        vi.clearAllMocks();
-    });
-
     it('returns direct-play video, audio, metadata and connection details', () => {
         const details = getSessionStreamDetails(baseSession());
 
@@ -142,6 +138,18 @@ describe('getSessionStreamDetails', () => {
         });
     });
 
+    it('falls back to the default audio stream when the selected index is missing', () => {
+        const session = baseSession();
+        session.NowPlayingItem!.MediaStreams = [
+            session.NowPlayingItem!.MediaStreams![0],
+            { Type: 'Audio', Index: 1, Codec: 'ac3', Channels: 6, ChannelLayout: '5.1' },
+            { Type: 'Audio', Index: 2, Codec: 'aac', Channels: 2, IsDefault: true }
+        ];
+        session.PlayState = { AudioStreamIndex: 99, SubtitleStreamIndex: -1, PlayMethod: 'DirectPlay' };
+
+        expect(getSessionStreamDetails(session)?.audio?.source).toBe('AAC · Stereo');
+    });
+
     it('returns undefined when nothing is playing', () => {
         expect(getSessionStreamDetails({
             Id: 'idle-session',
@@ -177,6 +185,29 @@ describe('getSessionStreamDetails', () => {
             label: 'StreamConnectionRemoteNetwork',
             address: '2001:db8::5'
         });
+        expect(getConnectionInfo('localhost:8096')).toEqual({
+            label: 'StreamConnectionProxyOrLoopback'
+        });
+        /* eslint-disable sonarjs/no-hardcoded-ip */
+        expect(getConnectionInfo('172.16.0.1')).toEqual({
+            label: 'StreamConnectionLocalNetwork',
+            address: '172.16.0.1'
+        });
+        expect(getConnectionInfo('192.168.1.25')).toEqual({
+            label: 'StreamConnectionLocalNetwork',
+            address: '192.168.1.25'
+        });
+        expect(getConnectionInfo('[::1]:8096')).toEqual({
+            label: 'StreamConnectionProxyOrLoopback',
+            address: '::1'
+        });
+        /* eslint-enable sonarjs/no-hardcoded-ip */
         expect(getConnectionInfo()).toBeUndefined();
+    });
+
+    it('does not treat hostnames starting with a private prefix as IP addresses', () => {
+        expect(getConnectionInfo('10.example.com')).toEqual({
+            label: 'StreamConnectionUnknown'
+        });
     });
 });
