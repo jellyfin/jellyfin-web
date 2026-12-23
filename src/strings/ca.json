@@ -1947,5 +1947,6 @@
     "MessageForgotPasswordRedirect": "Se us ha redirigit a un proveïdor extern per a restablir la contrasenya.",
     "MessageItemMetadataLocked": "Les metadades d'aquest element estan blocades. Desbloqueu-les abans de fer servir la funció d'identificació.",
     "ManageServer": "Administrar Servidor",
-    "ManageMetadata": "Administració de metadades"
+    "ManageMetadata": "Administració de metadades",
+    "MessageSubtitleFileTypeAllowed": "El fitxer «{0}» no és un tipus de subtítol admès. Els tipus admesos són: {1}"
 }
