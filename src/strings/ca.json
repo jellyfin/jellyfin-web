@@ -956,7 +956,7 @@
     "MediaInfoBitrate": "Taxa de bits",
     "MediaInfoBitDepth": "Profunditat de bits",
     "MediaInfoAnamorphic": "Anamòrfic",
-    "MapChannels": "Assigna canals",
+    "MapChannels": "Assignar Canals",
     "ManageRecording": "Gestió de l'enregistrament",
     "ManageLibrary": "Gestió de la mediateca",
     "Logo": "Logotip",
@@ -969,7 +969,7 @@
     "LastSeen": "Última activitat {0}",
     "Large": "Gran",
     "LanNetworksHelp": "Llista separada per comes d'adreces IP o IP/netmask que seran considerades part de la xarxa local a l'hora de fer complir les restriccions d'amplada de banda i les restriccions d'accés remot. Si es deixa en blanc, totes les adreces RFC1918 són considerades locals.",
-    "LabelZipCode": "Codi ZIP",
+    "LabelZipCode": "Codi postal",
     "LabelWeb": "Web",
     "LabelVideoResolution": "Resolució de vídeo",
     "LabelVideoRange": "Rang de vídeo",
@@ -1946,6 +1946,7 @@
     "LabelHlsAudioSeekStrategy": "Estratègia de cerca d'àudio.",
     "MessageForgotPasswordRedirect": "Se us ha redirigit a un proveïdor extern per a restablir la contrasenya.",
     "MessageItemMetadataLocked": "Les metadades d'aquest element estan blocades. Desbloqueu-les abans de fer servir la funció d'identificació.",
-    "ManageServer": "Administració del servidor",
-    "ManageMetadata": "Administració de metadades"
+    "ManageServer": "Administrar Servidor",
+    "ManageMetadata": "Administració de metadades",
+    "MessageSubtitleFileTypeAllowed": "El fitxer «{0}» no és un tipus de subtítol admès. Els tipus admesos són: {1}"
 }
