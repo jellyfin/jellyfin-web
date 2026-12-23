@@ -1,9 +1,14 @@
 /**
  * Loaders for modules that are selected by name at runtime: route pages, legacy view controllers
  * and their HTML views, built-in plugins, translation files and Live TV provider editors.
+ *
+ * Each directory is scanned with `import.meta.glob`, which webpack (5.109+) and Vite both support
+ * with the same syntax. Every matched file becomes its own lazily loaded chunk.
  */
 
 import type { ComponentType } from 'react';
+
+import { createModuleLoader, type ModuleLoader } from './moduleKey';
 
 /** A lazily imported React Router route module (the page component as the default export). */
 export interface RouteModule {
@@ -19,13 +24,9 @@ export interface ControllerModule {
 }
 
 /** A built-in plugin module (a plugin constructor as the default export). */
-export interface PluginModule {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    default: new (...args: any[]) => any
-    [exportName: string]: unknown
-}
+export type PluginModule = ControllerModule;
 
-/** An HTML template processed by `html-loader` (the markup as the default export). */
+/** An HTML template imported as a string (the markup as the default export). */
 export interface HtmlModule {
     default: string
 }
@@ -37,56 +38,142 @@ export interface StringsModule {
 }
 
 /** Loads a dashboard route page from `apps/dashboard/routes`. */
-export const importDashboardRoute = (page: string): Promise<RouteModule> =>
-    import(/* webpackChunkName: "[request]" */ `../apps/dashboard/routes/${page}`);
+export const importDashboardRoute = createModuleLoader(
+    import.meta.glob<RouteModule>([
+        '../apps/dashboard/routes/**/*.js',
+        '../apps/dashboard/routes/**/*.ts',
+        '../apps/dashboard/routes/**/*.tsx',
+        '!../apps/dashboard/routes/**/*.test.*',
+        '!../apps/dashboard/routes/**/*.stories.*',
+        '!../apps/dashboard/routes/**/*.d.ts'
+    ]),
+    '../apps/dashboard/routes/'
+);
 
 /** Loads an experimental (modern) route page from `apps/modern/routes`. */
-export const importModernRoute = (page: string): Promise<RouteModule> =>
-    import(/* webpackChunkName: "[request]" */ `../apps/modern/routes/${page}`);
+export const importModernRoute = createModuleLoader(
+    import.meta.glob<RouteModule>([
+        '../apps/modern/routes/**/*.js',
+        '../apps/modern/routes/**/*.ts',
+        '../apps/modern/routes/**/*.tsx',
+        '!../apps/modern/routes/**/*.test.*',
+        '!../apps/modern/routes/**/*.stories.*',
+        '!../apps/modern/routes/**/*.d.ts'
+    ]),
+    '../apps/modern/routes/'
+);
 
 /** Loads a legacy route page from `apps/legacy/routes`. */
-export const importLegacyRoute = (page: string): Promise<RouteModule> =>
-    import(/* webpackChunkName: "[request]" */ `../apps/legacy/routes/${page}`);
+export const importLegacyRoute = createModuleLoader(
+    import.meta.glob<RouteModule>([
+        '../apps/legacy/routes/**/*.js',
+        '../apps/legacy/routes/**/*.ts',
+        '../apps/legacy/routes/**/*.tsx',
+        '!../apps/legacy/routes/**/*.test.*',
+        '!../apps/legacy/routes/**/*.stories.*',
+        '!../apps/legacy/routes/**/*.d.ts'
+    ]),
+    '../apps/legacy/routes/'
+);
 
 /** Loads a view controller from `apps/dashboard/controllers`. */
-export const importDashboardController = (name: string): Promise<ControllerModule> =>
-    import(/* webpackChunkName: "[request]" */ `../apps/dashboard/controllers/${name}`);
+export const importDashboardController = createModuleLoader(
+    import.meta.glob<ControllerModule>([
+        '../apps/dashboard/controllers/**/*.js',
+        '../apps/dashboard/controllers/**/*.ts',
+        '!../apps/dashboard/controllers/**/*.test.*',
+        '!../apps/dashboard/controllers/**/*.stories.*',
+        '!../apps/dashboard/controllers/**/*.d.ts'
+    ]),
+    '../apps/dashboard/controllers/'
+);
 
-/** Loads an HTML view (`name` includes the `.html` extension) from `apps/dashboard/controllers`. */
-export const importDashboardView = (name: string): Promise<HtmlModule> =>
-    import(/* webpackChunkName: "[request]" */ `../apps/dashboard/controllers/${name}`);
+/** Loads an HTML view (for example `livetvtuner.html`) from `apps/dashboard/controllers`. */
+export const importDashboardView = createModuleLoader(
+    import.meta.glob<HtmlModule>('../apps/dashboard/controllers/**/*.html', { query: '?raw' }),
+    '../apps/dashboard/controllers/'
+);
 
 /** Loads a view controller from `apps/wizard/controllers`. */
-export const importWizardController = (name: string): Promise<ControllerModule> =>
-    import(/* webpackChunkName: "[request]" */ `../apps/wizard/controllers/${name}`);
+export const importWizardController = createModuleLoader(
+    import.meta.glob<ControllerModule>([
+        '../apps/wizard/controllers/**/*.js',
+        '../apps/wizard/controllers/**/*.ts',
+        '!../apps/wizard/controllers/**/*.test.*',
+        '!../apps/wizard/controllers/**/*.stories.*',
+        '!../apps/wizard/controllers/**/*.d.ts'
+    ]),
+    '../apps/wizard/controllers/'
+);
 
-/** Loads an HTML view (`name` includes the `.html` extension) from `apps/wizard/controllers`. */
-export const importWizardView = (name: string): Promise<HtmlModule> =>
-    import(/* webpackChunkName: "[request]" */ `../apps/wizard/controllers/${name}`);
+/** Loads an HTML view (for example `start/index.html`) from `apps/wizard/controllers`. */
+export const importWizardView = createModuleLoader(
+    import.meta.glob<HtmlModule>('../apps/wizard/controllers/**/*.html', { query: '?raw' }),
+    '../apps/wizard/controllers/'
+);
 
 /**
  * Loads a view controller from `apps/legacy/controllers`. Tab controllers in subdirectories pass
  * the directory prefix, for example `music/musicartists`.
  */
-export const importLegacyController = (name: string): Promise<ControllerModule> =>
-    import(/* webpackChunkName: "[request]" */ `../apps/legacy/controllers/${name}`);
+export const importLegacyController = createModuleLoader(
+    import.meta.glob<ControllerModule>([
+        '../apps/legacy/controllers/**/*.js',
+        '../apps/legacy/controllers/**/*.ts',
+        '!../apps/legacy/controllers/**/*.test.*',
+        '!../apps/legacy/controllers/**/*.stories.*',
+        '!../apps/legacy/controllers/**/*.d.ts'
+    ]),
+    '../apps/legacy/controllers/'
+);
 
-/** Loads an HTML view (`name` includes the `.html` extension) from `apps/legacy/controllers`. */
-export const importLegacyView = (name: string): Promise<HtmlModule> =>
-    import(/* webpackChunkName: "[request]" */ `../apps/legacy/controllers/${name}`);
+/** Loads an HTML view (for example `session/login/index.html`) from `apps/legacy/controllers`. */
+export const importLegacyView = createModuleLoader(
+    import.meta.glob<HtmlModule>('../apps/legacy/controllers/**/*.html', { query: '?raw' }),
+    '../apps/legacy/controllers/'
+);
 
 /** Loads a built-in plugin, for example `playAccessValidation/plugin`. */
-export const importPlugin = (spec: string): Promise<PluginModule> =>
-    import(/* webpackChunkName: "[request]" */ `../plugins/${spec}`);
+export const importPlugin = createModuleLoader(
+    import.meta.glob<PluginModule>([
+        '../plugins/**/*.js',
+        '../plugins/**/*.ts',
+        '../plugins/**/*.tsx',
+        '!../plugins/**/*.test.*',
+        '!../plugins/**/*.stories.*',
+        '!../plugins/**/*.d.ts'
+    ]),
+    '../plugins/'
+);
 
 /** Loads a translation file, for example `en-us.json`. */
-export const importStrings = (file: string): Promise<StringsModule> =>
-    import(/* webpackChunkName: "[request]" */ `../strings/${file}`);
+export const importStrings = createModuleLoader(
+    import.meta.glob<StringsModule>('../strings/*.json'),
+    '../strings/'
+);
 
 /** Loads a Live TV guide provider editor, for example `xmltv`. */
-export const importTvProvider = (type: string): Promise<ControllerModule> =>
-    import(`../components/tvproviders/${type}`);
+export const importTvProvider = createModuleLoader(
+    import.meta.glob<ControllerModule>([
+        '../components/tvproviders/*.js',
+        '../components/tvproviders/*.ts',
+        '!../components/tvproviders/*.test.*',
+        '!../components/tvproviders/*.stories.*',
+        '!../components/tvproviders/*.d.ts'
+    ]),
+    '../components/tvproviders/'
+);
 
-/** Loads the HTML template of a Live TV guide provider editor. */
-export const importTvProviderTemplate = (type: string): Promise<HtmlModule> =>
-    import(`../components/tvproviders/${type}.template.html`);
+const loadTvProviderTemplate = createModuleLoader(
+    import.meta.glob<HtmlModule>('../components/tvproviders/*.template.html', { query: '?raw' }),
+    '../components/tvproviders/'
+);
+
+/** Loads the HTML template of a Live TV guide provider editor, for example `xmltv`. */
+export const importTvProviderTemplate: ModuleLoader<HtmlModule> = Object.assign(
+    (type: string) => loadTvProviderTemplate(`${type}.template`),
+    {
+        has: (type: string) => loadTvProviderTemplate.has(`${type}.template`),
+        keys: () => loadTvProviderTemplate.keys().map(key => key.replace(/\.template$/, ''))
+    }
+);
