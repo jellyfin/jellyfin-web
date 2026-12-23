@@ -1945,5 +1945,8 @@
     "LogLoadFailure": "No se pudo cargar el archivo de registro. Es posible que todavía se esté escribiendo en él.",
     "HlsAudioSeekStrategy": "Estrategia que se utilizará al buscar una posición en transmisiones HLS.",
     "LabelHlsAudioSeekStrategy": "Estrategia de búsqueda de audio.",
-    "MessageForgotPasswordRedirect": "Se te redirigió a un proveedor externo para restablecer la contraseña."
+    "MessageForgotPasswordRedirect": "Se te redirigió a un proveedor externo para restablecer la contraseña.",
+    "ManageMetadata": "Administrar metadatos",
+    "ManageServer": "Administrar servidor",
+    "MessageSubtitleFileTypeAllowed": "El archivo \"{0}\" no es un tipo de subtítulo compatible. Los tipos compatibles son: {1}"
 }
