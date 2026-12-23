@@ -17,7 +17,7 @@ import '../formdialog.scss';
 import 'material-design-icons-iconfont';
 import '../cardbuilder/card.scss';
 import toast from '../toast/toast';
-import template from './itemidentifier.template.html';
+import template from './itemidentifier.template.html?raw';
 import datetime from '../../scripts/datetime';
 import { remoteSearch } from '@/utils/remoteSearch';
 

@@ -88,9 +88,10 @@ const config = {
                     to: 'assets'
                 },
                 'config.json',
+                'manifest.json',
                 'robots.txt',
                 {
-                    from: 'touchicon*.png',
+                    from: '{favicon.ico,touchicon*.png}',
                     context: path.resolve(__dirname, 'node_modules/@jellyfin/ux-web/favicons'),
                     to: 'favicons'
                 },
@@ -134,9 +135,6 @@ const config = {
         filename: '[name].bundle.js',
         chunkFilename: '[name].[contenthash].chunk.js',
         assetModuleFilename: pathData => {
-            if (pathData.filename === 'manifest.json') {
-                return '[base]';
-            }
             if (pathData.filename.startsWith('assets/') || pathData.filename.startsWith('themes/')) {
                 return '[path][base][query]';
             }
@@ -195,10 +193,11 @@ const config = {
     module: {
         rules: [
             {
-                test: /\.(html)$/,
-                use: {
-                    loader: 'html-loader'
-                }
+                // HTML templates are imported as strings, using `?raw` for static imports.
+                // index.html is excluded so HtmlWebpackPlugin uses its own template loader.
+                test: /\.html$/,
+                exclude: path.resolve(__dirname, 'src/index.html'),
+                type: 'asset/source'
             },
             {
                 test: /\.(js|jsx|mjs)$/,
