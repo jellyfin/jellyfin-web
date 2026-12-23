@@ -1947,5 +1947,6 @@
     "LabelBitmapSubtitleAspectMode": "Bitmap Untertitel Seitenverhältnismodus",
     "MessageItemMetadataLocked": "Die Metadaten des Elements sind gesperrt. Entsperre sie, bevor die Identifitätsfunktion genutzt wird.",
     "ManageMetadata": "Metadaten verwalten",
-    "ManageServer": "Server verwalten"
+    "ManageServer": "Server verwalten",
+    "MessageSubtitleFileTypeAllowed": "Die Datei \"{0}\" ist kein unterstützter Untertiteltyp. Unterstützte Typen sind: {1}"
 }
