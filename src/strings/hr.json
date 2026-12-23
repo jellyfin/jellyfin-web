@@ -1947,5 +1947,6 @@
     "LabelHlsAudioSeekStrategy": "Strategija premotavanja zvuka.",
     "MessageForgotPasswordRedirect": "Preusmjereni ste vanjskom pružatelju usluge radi ponovnog postavljanja lozinke.",
     "ManageServer": "Upravljaj poslužiteljom",
-    "ManageMetadata": "Upravljaj metapodacima"
+    "ManageMetadata": "Upravljaj metapodacima",
+    "MessageSubtitleFileTypeAllowed": "Datoteka \"{0}\" nije podržana vrsta titla. Podržane vrste su: {1}"
 }
