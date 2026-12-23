@@ -567,7 +567,7 @@ function removeIndicatorImage(childrenItemsContainer) {
         childrenItemsContainer ??= document.querySelector('#itemDetailPage:not(.hide) #listChildrenCollapsible .itemsContainer');
         if (!childrenItemsContainer) return;
 
-        const img = childrenItemsContainer.querySelector('.listItem:not([data-playlistitemid]) > .listItemImage');
+        const img = childrenItemsContainer.querySelector('.listItem:not([data-playlistitemid]) > .listItemImage.playlistIndexIndicatorImage');
         const listIndex = img?.firstElementChild;
 
         if (!img || !listIndex) return;
@@ -597,7 +597,7 @@ function onPlayerStateChange(evtType) {
     }
 
     if (type === 'pause' || type === 'unpause') {
-        const img = document.querySelector('#itemDetailPage:not(.hide) #listChildrenCollapsible .itemsContainer .listItem:not([data-playlistitemid]) > .listItemImage');
+        const img = document.querySelector('#itemDetailPage:not(.hide) #listChildrenCollapsible .itemsContainer .listItem:not([data-playlistitemid]) > .listItemImage.playlistIndexIndicatorImage');
         if (!img) return;
 
         img.classList.toggle('playlistIndexIndicatorPausedImage', playbackManager.paused());
