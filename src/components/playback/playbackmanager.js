@@ -1981,14 +1981,29 @@ export class PlaybackManager {
                     }
                 }
 
-                return getItemsForPlayback(serverId, mergePlaybackQueries({
+                const getFolderItems = (query) => getItemsForPlayback(serverId, mergePlaybackQueries({
                     ParentId: firstItem.Id,
                     Filters: 'IsNotFolder',
                     Recursive: true,
                     // These are pre-sorted
                     SortBy: sortBy,
-                    MediaTypes: 'Audio,Video'
+                    ...query
                 }, queryOptions));
+
+                return getFolderItems({
+                    MediaTypes: 'Audio,Video'
+                }).then(function (result) {
+                    if (result.Items.length || firstItem.Type !== 'BoxSet') {
+                        return result;
+                    }
+
+                    // A collection with nothing but photos: play them as a slideshow instead
+                    return getFolderItems({
+                        // Only include Photos because we do not handle mixed queues currently
+                        MediaTypes: 'Photo',
+                        Limit: UNLIMITED_ITEMS
+                    });
+                });
             }
 
             return null;

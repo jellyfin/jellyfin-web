@@ -263,14 +263,29 @@ function executeAction(card, target, action) {
             const sortValues = userSettings.getSortValuesLegacy(sortParentId, 'SortName');
 
             if (playbackManager.canPlay(item)) {
+                let queryOptions = {
+                    SortBy: sortValues.sortBy,
+                    SortOrder: sortValues.sortOrder
+                };
+
+                const collectionId = card.getAttribute('data-collectionid');
+                if (item.MediaType === 'Photo' && collectionId) {
+                    // Photos opened from a collection should page through the collection,
+                    // not through the folder the photo lives in
+                    queryOptions = {
+                        ParentId: collectionId,
+                        // Leave out the other media in mixed collections
+                        MediaTypes: 'Photo',
+                        // Use the collection's own order, as shown on its page (null overrides the default sort)
+                        SortBy: null
+                    };
+                }
+
                 playbackManager.play({
                     ids: [playableItemId],
                     startPositionTicks: startPositionTicks,
                     serverId: serverId,
-                    queryOptions: {
-                        SortBy: sortValues.sortBy,
-                        SortOrder: sortValues.sortOrder
-                    }
+                    queryOptions
                 });
             } else {
                 console.warn('Unable to play item', item);
