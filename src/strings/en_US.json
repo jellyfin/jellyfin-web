@@ -1945,5 +1945,8 @@
     "LabelPlayerSizes": "Player sizes",
     "LabelPlaybackQuality": "Frame dropped / corrupted",
     "AudioLanguages": "Audio languages",
-    "SubtitleLanguages": "Subtitle languages"
+    "SubtitleLanguages": "Subtitle languages",
+    "ManageMetadata": "Manage Metadata",
+    "ManageServer": "Manage Server",
+    "MessageSubtitleFileTypeAllowed": "The file \"{0}\" is not a supported subtitle type. Supported types are: {1}"
 }
