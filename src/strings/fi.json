@@ -1947,5 +1947,6 @@
     "LabelHlsAudioSeekStrategy": "Äänen siirtymisstrategia.",
     "MessageForgotPasswordRedirect": "Sinut on ohjattu ulkoiselle palveluntarjoajalle salasanan palauttamista varten.",
     "ManageMetadata": "Metatietojen hallinta",
-    "ManageServer": "Palvelimen hallinta"
+    "ManageServer": "Palvelimen hallinta",
+    "MessageSubtitleFileTypeAllowed": "Tiedosto \"{0}\" ei ole tuettu tekstitystyyppi. Tuetut tyypit ovat: {1}"
 }
