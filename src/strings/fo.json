@@ -1947,5 +1947,6 @@
     "LabelVppTonemappingContrast": "Mótsetningahækkan undir VPP-tónaavmyndan",
     "LabelVppTonemappingContrastHelp": "Hækka litmótsetningar undir VPP-tónaavmyndan. Tilmælda virðið er 1.",
     "ManageMetadata": "Umsit metadátur",
-    "ManageServer": "Umsit ambætara"
+    "ManageServer": "Umsit ambætara",
+    "MessageSubtitleFileTypeAllowed": "Virksiføri vantar fyri undirtekstasniðinum í fíluni \"{0}\". Virkisføri er fyri: {1}"
 }
