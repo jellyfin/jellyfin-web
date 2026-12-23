@@ -1947,5 +1947,6 @@
     "LabelHlsAudioSeekStrategy": "Стратэгія перамотвання аўдыя.",
     "MessageForgotPasswordRedirect": "Вы былі перанакіраваны да знешняга пастаўшчыка для скіду пароля.",
     "ManageServer": "Кіраванне серверам",
-    "ManageMetadata": "Кіраванне метаданымі"
+    "ManageMetadata": "Кіраванне метаданымі",
+    "MessageSubtitleFileTypeAllowed": "Файл \"{0}\" не з'яўляецца падтрымліваным тыпам субцітраў. Падтрымліваюцца тыпы: {1}"
 }
