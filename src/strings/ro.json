@@ -1948,5 +1948,5 @@
     "MessageItemMetadataLocked": "Metadatele acestui element sunt blocate. Deblocați-le înainte de a utiliza funcția Identifică.",
     "ManageServer": "Gestionare Server",
     "ManageMetadata": "Gestionare metadate",
-    "MessageSubtitleFileTypeAllowed": "Fișierul „{0}” nu este un tip de subtitrare acceptat. Tipurile acceptate sunt: {1}"
+    "MessageSubtitleFileTypeAllowed": ""
 }
