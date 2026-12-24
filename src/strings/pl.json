@@ -1948,5 +1948,5 @@
     "MessageItemMetadataLocked": "Metadane tej pozycji są zablokowane. Odblokuj je przed użyciem funkcji identyfikacji.",
     "ManageMetadata": "Zarządzaj metadanymi",
     "ManageServer": "Zarządzaj serwerem",
-    "MessageSubtitleFileTypeAllowed": "Plik \"{0}\" nie jest obsługiwanym typem napisów. Obsługiwane typy to: {1}"
+    "MessageSubtitleFileTypeAllowed": ""
 }
