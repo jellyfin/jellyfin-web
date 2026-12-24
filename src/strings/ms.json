@@ -1778,7 +1778,6 @@
     "XmlTvNewsCategoriesHelp": "Program dengan kategori ini akan dipaparkan sebagai program berita. Pisahkan berbilang dengan '|'.",
     "XmlTvPathHelp": "Laluan ke fail XMLTV. Jellyfin akan membaca fail ini dan menyemaknya secara berkala untuk kemas kini. Anda bertanggungjawab untuk mencipta dan mengemas kini fail tersebut.",
     "XmlTvSportsCategoriesHelp": "Program dengan kategori ini akan dipaparkan sebagai program sukan. Pisahkan berbilang dengan '|'.",
-    "Yadif": "",
     "Yes": "Ya",
     "Yesterday": "Semalam",
     "HeaderSelectFallbackFontPath": "Pilih Laluan Folder Fon Sandaran",
