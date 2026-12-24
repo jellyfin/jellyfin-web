@@ -1945,5 +1945,8 @@
     "LabelUsernameAllowedCharactersHelp": "Os nomes de utilizador podem conter letras, números, espaços e os seguintes carateres: - _ ' . @ +. Não podem começar nem terminar com um espaço.",
     "AudioLanguages": "Idiomas de áudio",
     "SubtitleLanguages": "Idiomas das legendas",
-    "MessageItemMetadataLocked": "Os metadados deste item estão bloqueados. Desbloqueie-os antes de utilizar a funcionalidade de identificação."
+    "MessageItemMetadataLocked": "Os metadados deste item estão bloqueados. Desbloqueie-os antes de utilizar a funcionalidade de identificação.",
+    "ManageMetadata": "Gerir metadados",
+    "ManageServer": "Gerir servidor",
+    "MessageSubtitleFileTypeAllowed": "O ficheiro \"{0}\" não é um tipo de legenda suportado. Os tipos suportados são: {1}"
 }
