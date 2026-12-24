@@ -1793,7 +1793,7 @@
     "XmlTvNewsCategoriesHelp": "Os programas con estas categorías mostraranse como programas de noticias. Separa varias con '|'.",
     "XmlTvPathHelp": "Unha ruta a un ficheiro XMLTV. Jellyfin lerá este ficheiro e comprobará periodicamente se hai actualizacións. Es responsábel de crear e actualizar o ficheiro.",
     "XmlTvSportsCategoriesHelp": "Os programas con estas categorías mostraranse como programas deportivos. Separa varias con '|'.",
-    "Yadif": "Outro filtro de desentrelazado (YADIF)",
+    "Yadif": "",
     "HeaderSelectFallbackFontPath": "Selecciona a ruta do cartafol de fontes de reserva",
     "HeaderSelectFallbackFontPathHelp": "Navega ou introduce a ruta do cartafol de fontes de reserva que se usará para renderizar subtítulos ASS/SSA.",
     "HlsAudioSeekStrategy": "A estratexia que se usará ao buscar en fluxos HLS.",
