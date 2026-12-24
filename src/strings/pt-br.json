@@ -1945,5 +1945,8 @@
     "BitmapSubtitleAspectModeContain": "Conter",
     "ViewDoublePage": "Visualização em página dupla",
     "ViewSinglePage": "Visualização em página única",
-    "Novel": "Romance"
+    "Novel": "Romance",
+    "ManageMetadata": "Gerenciar metadados",
+    "ManageServer": "Gerenciar servidor",
+    "MessageSubtitleFileTypeAllowed": "O arquivo \"{0}\" não é um tipo de legenda suportado. Os tipos suportados são: {1}"
 }
