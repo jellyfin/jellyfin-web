@@ -1946,7 +1946,7 @@
     "EnableVideoToolboxTonemapping": "VideoToolbox ٹون میپنگ فعال کریں",
     "MessageForgotPasswordRedirect": "پاس ورڈ ری سیٹ کے لیے آپ کو ایک بیرونی فراہم کنندہ کی جانب بھیج دیا گیا ہے۔",
     "MessageItemMetadataLocked": "اس آئٹم کا میٹا ڈیٹا لاک ہے۔ شناخت کی خصوصیت استعمال کرنے سے پہلے اسے ان لاک کریں۔",
-    "ManageMetadata": "میٹا ڈیٹا کا انتظام کریں",
-    "ManageServer": "سرور کا انتظام کریں",
-    "MessageSubtitleFileTypeAllowed": "فائل \"{0}\" معاون سب ٹائٹل قسم نہیں ہے۔ معاون اقسام یہ ہیں: {1}"
+    "ManageMetadata": "",
+    "ManageServer": "",
+    "MessageSubtitleFileTypeAllowed": ""
 }
