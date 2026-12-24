@@ -1945,5 +1945,8 @@
     "Screenplay": "Manus",
     "HlsAudioSeekStrategy": "Strategien som brukes ved søking i HLS-strømmer.",
     "LabelHlsAudioSeekStrategy": "Strategi for lydsøking.",
-    "MessageForgotPasswordRedirect": "Du har blitt omdirigert til en ekstern leverandør for tilbakestilling av passord."
+    "MessageForgotPasswordRedirect": "Du har blitt omdirigert til en ekstern leverandør for tilbakestilling av passord.",
+    "ManageMetadata": "Administrer metadata",
+    "ManageServer": "Administrer server",
+    "MessageSubtitleFileTypeAllowed": "Filen «{0}» er ikke en støttet underteksttype. Støttede typer er: {1}"
 }
