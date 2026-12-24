@@ -1945,5 +1945,8 @@
     "LabelHlsAudioSeekStrategy": "Стратегія пошуку аудіо.",
     "LabelUsernameAllowedCharactersHelp": "Імена користувачів можуть містити літери, цифри, пробіли та такі символи: - _ ' . @ +. Вони не можуть починатися або закінчуватися пробілом.",
     "AudioLanguages": "Мови аудіо",
-    "SubtitleLanguages": "Мови субтитрів"
+    "SubtitleLanguages": "Мови субтитрів",
+    "ManageMetadata": "Керування метаданими",
+    "ManageServer": "Керування сервером",
+    "MessageSubtitleFileTypeAllowed": "Файл \"{0}\" має непідтримуваний тип субтитрів. Підтримувані типи: {1}"
 }
