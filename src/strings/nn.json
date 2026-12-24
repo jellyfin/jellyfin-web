@@ -1945,5 +1945,8 @@
     "HlsAudioSeekStrategy": "Strategien som skal brukast ved søking i HLS-straumar.",
     "LabelHlsAudioSeekStrategy": "Strategi for lydsøking.",
     "MessageForgotPasswordRedirect": "Du har blitt omdirigert til ein ekstern leverandør for tilbakestilling av passord.",
-    "MessageItemMetadataLocked": "Metadata for dette elementet er låste. Lås dei opp før du brukar identifiseringsfunksjonen."
+    "MessageItemMetadataLocked": "Metadata for dette elementet er låste. Lås dei opp før du brukar identifiseringsfunksjonen.",
+    "ManageMetadata": "Handsam metadata",
+    "ManageServer": "Handsam tenar",
+    "MessageSubtitleFileTypeAllowed": "Fila «{0}» er ikkje ein støtta underteksttype. Støtta typar er: {1}"
 }
