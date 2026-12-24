@@ -3,7 +3,7 @@ import globalize from 'lib/globalize';
 import Widget from './Widget';
 import DeviceCard from 'apps/dashboard/features/devices/components/DeviceCard';
 import Stack from '@mui/material/Stack';
-import useLiveSessions from 'apps/dashboard/features/sessions/hooks/useLiveSessions';
+import useLiveSessions from 'hooks/api/useLiveSessions';
 
 const DevicesWidget = () => {
     const { data: devices } = useLiveSessions();

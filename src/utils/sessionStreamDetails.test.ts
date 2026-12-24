@@ -7,7 +7,7 @@ vi.mock('lib/globalize', () => ({
     }
 }));
 
-import getSessionStreamDetails, { getConnectionInfo, getConnectionLabel } from './getSessionStreamDetails';
+import getSessionStreamDetails, { getConnectionInfo, getConnectionLabel } from './sessionStreamDetails';
 
 const baseSession = (): SessionInfoDto => ({
     Id: 'session',

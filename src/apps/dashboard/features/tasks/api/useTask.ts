@@ -5,7 +5,7 @@ import { getScheduledTaskApi } from '@jellyfin/sdk/lib/utils/api/scheduled-task-
 import { useQuery } from '@tanstack/react-query';
 
 import { useApi } from 'hooks/useApi';
-import { QUERY_KEY } from './useTasks';
+import { QUERY_KEY } from 'hooks/api/useTasks';
 
 const fetchTask = async (
     api: Api,

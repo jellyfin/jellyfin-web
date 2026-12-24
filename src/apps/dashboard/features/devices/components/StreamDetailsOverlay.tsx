@@ -1,5 +1,5 @@
 import React from 'react';
-import type { SessionStreamDetailTrack, SessionStreamDetails } from '../../sessions/utils/getSessionStreamDetails';
+import type { SessionStreamDetailTrack, SessionStreamDetails } from 'utils/sessionStreamDetails';
 import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';

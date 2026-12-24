@@ -27,7 +27,7 @@ import { PlaystateCommand } from '@jellyfin/sdk/lib/generated-client/models/play
 import InputDialog from 'components/InputDialog';
 import { useSendMessage } from '../../sessions/api/useSendMessage';
 import { useApi } from 'hooks/useApi';
-import getSessionStreamDetails from '../../sessions/utils/getSessionStreamDetails';
+import getSessionStreamDetails from 'utils/sessionStreamDetails';
 import StreamDetailsOverlay from './StreamDetailsOverlay';
 
 type DeviceCardProps = {
