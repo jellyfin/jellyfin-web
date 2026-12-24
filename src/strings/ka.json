@@ -1340,7 +1340,7 @@
     "LabelDisableVbrAudioEncoding": "VBR აუდიოკოდირების გათიშვა",
     "ReplaceTrickplayImages": "Trickplay-ის არსებული გამოსახულებების ჩანაცვლება",
     "LabelAllowFmp4TranscodingContainer": "fMP4 ტრანსკოდერის კონტეინერის დაშვება",
-    "RenderPgsSubtitle": "PGS და VobSub სუბტიტრების ექსპერიმენტული რენდერინგი",
+    "RenderPgsSubtitle": "ექსპერიმენტული PGS სუბტიტრის რენდერი",
     "UseCustomTagDelimiters": "მომხმარებლის ჭდეების გამყოფის გამოყენება",
     "CopyLogSuccess": "ჟურნალის შემცველობა წარმატებით დაკოპირდა.",
     "LabelGroupShowsIntoCollections": "სერიალების დაჯგუფება კოლექციებში",
