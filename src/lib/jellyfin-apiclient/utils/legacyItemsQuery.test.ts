@@ -72,4 +72,22 @@ describe('toItemsRequest', () => {
         toItemsRequest(query);
         expect(query).toEqual({ Ids: 'a,b', Limit: 1 });
     });
+
+    it('joins multiple genres with a pipe for playback item queries', () => {
+        expect(toItemsRequest({ genres: ['Metal', 'Rock'] })).toEqual({ genres: 'Metal|Rock' });
+    });
+
+    it('converts legacy comma-separated genres to pipe-delimited values', () => {
+        expect(toItemsRequest({ Genres: 'Metal,Rock' })).toEqual({ genres: 'Metal|Rock' });
+    });
+
+    it('joins multiple official ratings and tags with a pipe', () => {
+        expect(toItemsRequest({
+            OfficialRatings: 'PG,PG-13',
+            Tags: 'a,b'
+        })).toEqual({
+            officialRatings: 'PG|PG-13',
+            tags: 'a|b'
+        });
+    });
 });

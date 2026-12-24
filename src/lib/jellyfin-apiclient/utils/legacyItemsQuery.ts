@@ -41,6 +41,28 @@ const LIST_PARAMS: ReadonlySet<ItemsParam> = new Set<ItemsParam>([
     'seriesStatus', 'studioIds', 'genreIds', 'audioLanguages', 'subtitleLanguages'
 ]);
 
+/** Jellyfin expects these list filters as a single pipe-delimited query value, not comma-separated. */
+const PIPE_DELIMITED_LIST_PARAMS: ReadonlySet<ItemsParam> = new Set<ItemsParam>([
+    'genres',
+    'officialRatings',
+    'tags'
+]);
+
+function formatPipeDelimitedListParam(value: unknown): unknown {
+    if (value === undefined || value === null) {
+        return value;
+    }
+
+    const values = Array.isArray(value) ? value : [value];
+    const strings = values.filter((entry): entry is string => typeof entry === 'string');
+
+    if (!strings.length) {
+        return value;
+    }
+
+    return strings.length === 1 ? strings[0] : strings.join('|');
+}
+
 /**
  * Converts a legacy getItems query to SDK request parameters.
  *
@@ -63,6 +85,12 @@ export function toItemsRequest(query?: Record<string, unknown> | null): LibraryA
         params[name] = LIST_PARAMS.has(name) && typeof value === 'string' ?
             value.split(',') :
             value;
+    }
+
+    for (const name of PIPE_DELIMITED_LIST_PARAMS) {
+        if (name in params) {
+            params[name] = formatPipeDelimitedListParam(params[name]);
+        }
     }
 
     return params as LibraryApiGetItemsRequest;
