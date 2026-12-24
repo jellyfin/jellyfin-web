@@ -1824,7 +1824,7 @@
     "StillWatchingPrompt": "Demando pri daŭra spektado",
     "StillWatchingOption": "{0} epizodoj aŭ {1} minutoj",
     "StopWatching": "Ĉesi spektadon",
-    "StorageType.CDRom": "CD-ROM",
+    "StorageType.CDRom": "",
     "StorageType.Fixed": "Fiksa",
     "StorageType.Network": "Reta",
     "StorageType.NoRootDirectory": "Neniu radika dosierujo",
