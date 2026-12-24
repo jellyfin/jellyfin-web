@@ -1,4 +1,5 @@
 import { ImageType } from '@jellyfin/sdk/lib/generated-client/models/image-type';
+import type { SessionInfoDto } from '@jellyfin/sdk/lib/generated-client/models/session-info-dto';
 import { TaskState } from '@jellyfin/sdk/lib/generated-client/models/task-state';
 import { getImageApi } from '@jellyfin/sdk/lib/utils/api/image-api';
 import Insights from '@mui/icons-material/Insights';
@@ -8,6 +9,7 @@ import Avatar from '@mui/material/Avatar';
 import Badge from '@mui/material/Badge';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
+import CircularProgress from '@mui/material/CircularProgress';
 import Divider from '@mui/material/Divider';
 import IconButton from '@mui/material/IconButton';
 import LinearProgress from '@mui/material/LinearProgress';
@@ -29,6 +31,42 @@ import globalize from 'lib/globalize';
 import { getSessionsSummary, type SessionSummaryItem } from 'utils/sessionsSummary';
 
 export const ID = 'app-status-menu';
+
+const getSessionProgress = (session: SessionInfoDto) => {
+    const position = session.PlayState?.PositionTicks;
+    const runtime = session.NowPlayingItem?.RunTimeTicks;
+    if (position == null || !runtime) return undefined;
+
+    return Math.min(100, Math.max(0, (position / runtime) * 100));
+};
+
+const StatusProgressWheel = ({ value }: { value: number }) => (
+    <Box
+        role='img'
+        aria-label={globalize.translate('LabelPercentWatched', Math.round(value))}
+        sx={{ position: 'relative', display: 'inline-flex' }}
+    >
+        <CircularProgress
+            variant='determinate'
+            value={value}
+            size={26}
+            thickness={4}
+        />
+        <Box
+            sx={{
+                position: 'absolute',
+                inset: 0,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center'
+            }}
+        >
+            <Typography sx={{ fontSize: 8, fontWeight: 700, lineHeight: 1 }}>
+                {Math.round(value)}
+            </Typography>
+        </Box>
+    </Box>
+);
 
 const StatusMenuContent = () => {
     const navigate = useNavigate();
@@ -193,13 +231,21 @@ const StatusMenuContent = () => {
                                         secondary: { noWrap: true }
                                     }}
                                 />
-                                <Typography
-                                    variant='caption'
-                                    color={item.isTranscode ? 'warning.main' : 'success.main'}
+                                <Stack
+                                    alignItems='flex-end'
+                                    spacing={0.25}
                                     sx={{ marginLeft: 1, flexShrink: 0 }}
                                 >
-                                    {item.method}
-                                </Typography>
+                                    <Typography
+                                        variant='caption'
+                                        color={item.isTranscode ? 'warning.main' : 'success.main'}
+                                    >
+                                        {item.method}
+                                    </Typography>
+                                    {getSessionProgress(item.session) != null && (
+                                        <StatusProgressWheel value={getSessionProgress(item.session) ?? 0} />
+                                    )}
+                                </Stack>
                             </ListItemButton>
                         ))}
                     </List>
