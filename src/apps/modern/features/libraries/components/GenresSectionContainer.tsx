@@ -4,9 +4,9 @@ import { ImageType } from '@jellyfin/sdk/lib/generated-client/models/image-type'
 import { BaseItemKind } from '@jellyfin/sdk/lib/generated-client/models/base-item-kind';
 import { ItemSortBy } from '@jellyfin/sdk/lib/generated-client/models/item-sort-by';
 import { SortOrder } from '@jellyfin/sdk/lib/generated-client/models/sort-order';
-import React, { type FC } from 'react';
+import React, { type FC, useMemo } from 'react';
 
-import { useItems } from 'apps/modern/features/libraries/hooks/api/useItems';
+import { getItemsQuery, useItems } from 'apps/modern/features/libraries/hooks/api/useItems';
 import { CardShape } from 'components/cardbuilder/utils/shape';
 import { useApi } from 'hooks/useApi';
 import Loading from 'components/loading/LoadingComponent';
@@ -28,27 +28,27 @@ const GenresSectionContainer: FC<GenresSectionContainerProps> = ({
     itemType,
     genre
 }) => {
-    const { serverId } = useApi();
-    const getParametersOptions = () => {
-        return {
-            sortBy: [ItemSortBy.Random],
-            sortOrder: [SortOrder.Ascending],
-            includeItemTypes: itemType,
-            recursive: true,
-            fields: [
-                ItemFields.PrimaryImageAspectRatio,
-                ItemFields.MediaSourceCount
-            ],
-            imageTypeLimit: 1,
-            enableImageTypes: [ImageType.Primary],
-            limit: 25,
-            genreIds: genre.Id ? [genre.Id] : undefined,
-            enableTotalRecordCount: false,
-            parentId: parentId ?? undefined
-        };
-    };
+    const { api, serverId, user } = useApi();
+    const params = useMemo(() => ({
+        sortBy: [ItemSortBy.Random],
+        sortOrder: [SortOrder.Ascending],
+        includeItemTypes: itemType,
+        recursive: true,
+        fields: [
+            ItemFields.PrimaryImageAspectRatio,
+            ItemFields.MediaSourceCount
+        ],
+        imageTypeLimit: 1,
+        enableImageTypes: [ImageType.Primary],
+        limit: 25,
+        genreIds: genre.Id ? [genre.Id] : undefined,
+        enableTotalRecordCount: false,
+        parentId: parentId ?? undefined,
+        userId: user?.Id
+    }), [genre.Id, itemType, parentId, user?.Id]);
 
-    const { isLoading, data: itemsResult } = useItems(getParametersOptions());
+    const { isLoading, data: itemsResult } = useItems(params);
+    const queryKey = useMemo(() => getItemsQuery(api, params).queryKey, [api, params]);
 
     const getRouteUrl = (item: ItemDto) => {
         return appRouter.getRouteUrl(item, {
@@ -66,6 +66,9 @@ const GenresSectionContainer: FC<GenresSectionContainerProps> = ({
         title={genre.Name || ''}
         url={getRouteUrl(genre)}
         items={itemsResult?.Items}
+        itemsContainerProps={{
+            queryKey
+        }}
         cardOptions={{
             scalable: true,
             overlayPlayButton: true,
@@ -75,6 +78,7 @@ const GenresSectionContainer: FC<GenresSectionContainerProps> = ({
             shape: collectionType === CollectionType.Music ? CardShape.SquareOverflow : CardShape.PortraitOverflow,
             showParentTitle: collectionType === CollectionType.Music,
             showYear: collectionType !== CollectionType.Music,
+            queryKey,
             serverId
         }}
     />;
