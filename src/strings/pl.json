@@ -1947,5 +1947,6 @@
     "MessageForgotPasswordRedirect": "Przekierowano do zewnętrznego dostawcy w celu zresetowania hasła.",
     "MessageItemMetadataLocked": "Metadane tej pozycji są zablokowane. Odblokuj je przed użyciem funkcji identyfikacji.",
     "ManageMetadata": "Zarządzaj metadanymi",
-    "ManageServer": "Zarządzaj serwerem"
+    "ManageServer": "Zarządzaj serwerem",
+    "MessageSubtitleFileTypeAllowed": "Plik \"{0}\" nie jest obsługiwanym typem napisów. Obsługiwane typy to: {1}"
 }
