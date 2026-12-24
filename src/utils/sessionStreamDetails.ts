@@ -16,6 +16,8 @@ export type SessionStreamDetailTrack = {
     modeKind: StreamModeKind;
 };
 
+export type ConnectionKind = 'proxy' | 'local' | 'remote' | 'unknown';
+
 export type SessionConnectionDetails = {
     label: string;
     address?: string;
@@ -95,7 +97,7 @@ const resolutionName = (width?: number | null, height?: number | null) => {
     return undefined;
 };
 
-const bitrateName = (bitrate?: number | null) => {
+export const formatBitrate = (bitrate?: number | null) => {
     if (!bitrate || bitrate <= 0) return undefined;
     if (bitrate >= 1000000) return `${(bitrate / 1000000).toFixed(2)} Mbps`;
     return `${Math.round(bitrate / 1000)} kbps`;
@@ -153,6 +155,26 @@ const isLocalIPv4 = (address: string) => {
 
 const isIPv6 = (address: string) => address.includes(':') && /^[\da-f:.]+$/.test(address);
 const isLocalIPv6 = (address: string) => isIPv6(address) && /^(f[cd][\da-f]{2}|fe[89ab][\da-f]):/.test(address);
+
+export const getConnectionKind = (endpoint?: string | null): ConnectionKind | undefined => {
+    const address = normalizeEndpoint(endpoint);
+    if (!address) return undefined;
+
+    if (address === '::1' || address === 'localhost' || (isIPv4(address) && address.startsWith('127.'))) {
+        return 'proxy';
+    }
+    if (isLocalIPv4(address)) {
+        return 'local';
+    }
+    if (isIPv4(address)) {
+        return 'remote';
+    }
+    if (isIPv6(address)) {
+        return isLocalIPv6(address) ? 'local' : 'remote';
+    }
+
+    return 'unknown';
+};
 
 export const getConnectionInfo = (endpoint?: string | null): SessionConnectionDetails | undefined => {
     const address = normalizeEndpoint(endpoint);
@@ -235,7 +257,7 @@ const getVideoTrack = (stream: MediaStream, transcoding?: TranscodingInfo): Sess
         join(
             resolutionName(transcoding?.Width, transcoding?.Height),
             codecName(transcoding?.VideoCodec),
-            bitrateName(transcoding?.Bitrate)
+            formatBitrate(transcoding?.Bitrate)
         );
 
     return {
@@ -291,8 +313,8 @@ const getMetaLines = (
     const sourceBits = join(
         videoStream?.BitDepth ? `${videoStream.BitDepth}-bit` : undefined,
         framerateName(videoStream?.AverageFrameRate || videoStream?.RealFrameRate || videoStream?.ReferenceFrameRate),
-        bitrateName(videoStream?.BitRate),
-        audioStream?.BitRate ? `${bitrateName(audioStream.BitRate)} audio` : undefined
+        formatBitrate(videoStream?.BitRate),
+        audioStream?.BitRate ? `${formatBitrate(audioStream.BitRate)} audio` : undefined
     );
     if (sourceBits) meta.push(sourceBits);
 

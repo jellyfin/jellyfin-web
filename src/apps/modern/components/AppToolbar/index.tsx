@@ -9,6 +9,7 @@ import ServerButton from 'components/toolbar/ServerButton';
 import RemotePlayButton from './RemotePlayButton';
 import SyncPlayButton from './SyncPlayButton';
 import SearchButton from './SearchButton';
+import StatusMenu from './StatusMenu';
 import UserViewNav from './userViews/UserViewNav';
 
 interface AppToolbarProps {
@@ -40,6 +41,7 @@ const AppToolbar: FC<AppToolbarProps> = ({
                     <SyncPlayButton />
                     <RemotePlayButton />
                     <SearchButton />
+                    <StatusMenu />
                 </>
             )}
             isDrawerAvailable={isDrawerAvailable}
