@@ -1947,5 +1947,6 @@
     "LabelHlsAudioSeekStrategy": "Стратегија премотавања звука.",
     "MessageForgotPasswordRedirect": "Преусмерени сте на спољног добављача услуге ради ресетовања лозинке.",
     "ManageMetadata": "Управљање метаподацима",
-    "ManageServer": "Управљање сервером"
+    "ManageServer": "Управљање сервером",
+    "MessageSubtitleFileTypeAllowed": "Датотека „{0}” није подржани тип титла. Подржани типови су: {1}"
 }
