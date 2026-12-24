@@ -1948,5 +1948,5 @@
     "MessageItemMetadataLocked": "Objektets metadata är låsta. Lås upp dem innan du använder funktionen Identifiera.",
     "ManageMetadata": "Hantera Metadata",
     "ManageServer": "Hantera Server",
-    "MessageSubtitleFileTypeAllowed": "Filen \"{0}\" är inte en undertexttyp som stöds. Typer som stöds är: {1}"
+    "MessageSubtitleFileTypeAllowed": ""
 }
