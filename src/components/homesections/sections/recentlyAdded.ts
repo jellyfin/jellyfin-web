@@ -17,6 +17,7 @@ import ServerConnections from 'lib/jellyfin-apiclient/ServerConnections';
 import { queryClient } from 'utils/query/queryClient';
 
 import type { SectionContainerElement, SectionOptions } from './section';
+import { getHomeSectionSkeletonHtml } from './skeleton';
 
 function getFetchLatestItemsFn(
     apiClient: ApiClient,
@@ -140,6 +141,7 @@ function renderLatestSection(
 
     const itemsContainer: SectionContainerElement | null = elem.querySelector('.itemsContainer');
     if (!itemsContainer) return;
+    itemsContainer.innerHTML = getHomeSectionSkeletonHtml(options.enableOverflow ? 6 : 8);
     itemsContainer.fetchData = getFetchLatestItemsFn(apiClient, user, parent.Id, parent.CollectionType, options);
     itemsContainer.getItemsHtml = getLatestItemsHtmlFn(parent.Type, parent.CollectionType, options);
     itemsContainer.parentContainer = elem;
@@ -167,7 +169,6 @@ export function loadRecentlyAdded(
 
         const frag = document.createElement('div');
         frag.classList.add('verticalSection');
-        frag.classList.add('hide');
         elem.appendChild(frag);
 
         renderLatestSection(frag, apiClient, user, item, options);

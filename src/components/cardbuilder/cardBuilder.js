@@ -41,6 +41,7 @@ import {
     resolveMixedShapeByAspectRatio
 } from './utils/builder';
 import { getBackdropShape, getPortraitShape, getSquareShape } from './utils/shape';
+import { formatDurationShort } from 'utils/duration';
 import { getCardImageUrl } from './utils/url';
 
 const enableFocusTransform = !browser.slow && !browser.edge;
@@ -366,6 +367,29 @@ function getPeopleRoleOrTypeLabel({ Type, Role }) {
  * @param {Object} urls - Various urls for the footer
  * @returns {string} HTML markup of the card's footer text element.
  */
+function getTimeLeftBadgeHtml(item) {
+    if (!item.RunTimeTicks) return '';
+
+    const position = item.UserData?.PlaybackPositionTicks || 0;
+    const remaining = item.RunTimeTicks - position;
+    if (remaining <= 0) return '';
+
+    const pct = Math.min(100, Math.max(0, (position / item.RunTimeTicks) * 100));
+    const radius = 8;
+    const circumference = 2 * Math.PI * radius;
+    const dashOffset = circumference * (1 - (pct / 100));
+    const timeLeft = globalize.translate('LabelTimeLeft', formatDurationShort(remaining));
+
+    return '<div class="cardOverlayBadge" title="' + escapeHtml(timeLeft) + '">'
+        + '<svg class="cardOverlayBadgeRing" viewBox="0 0 20 20" aria-hidden="true">'
+        + '<circle class="cardOverlayBadgeRingTrack" cx="10" cy="10" r="' + radius + '"></circle>'
+        + '<circle class="cardOverlayBadgeRingValue" cx="10" cy="10" r="' + radius + '" '
+        + 'stroke-dasharray="' + circumference + '" stroke-dashoffset="' + dashOffset + '"></circle>'
+        + '</svg>'
+        + '<span>' + escapeHtml(timeLeft) + '</span>'
+        + '</div>';
+}
+
 function getCardFooterText(item, apiClient, options, footerClass, progressHtml, flags, urls) {
     item = item.ProgramInfo || item;
     let html = '';
@@ -925,6 +949,10 @@ function buildCard(index, item, apiClient, options) {
 
     if (!imgUrl) {
         cardImageContainerOpen += getDefaultText(item, options);
+    }
+
+    if (options.showTimeLeftBadge) {
+        cardImageContainerOpen += getTimeLeftBadgeHtml(item);
     }
 
     const tagName = layoutManager.tv && !overlayButtons ? 'button' : 'div';

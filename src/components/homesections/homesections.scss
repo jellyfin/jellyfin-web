@@ -27,3 +27,97 @@
     text-overflow: ellipsis;
     overflow: hidden;
 }
+
+.homeSectionSkeletonCard {
+    flex: 0 0 clamp(13em, 18vw, 18em);
+    max-width: 18em;
+    box-sizing: border-box;
+    padding: 0 0.5em 0.5em;
+}
+
+.homeSectionSkeletonImage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border-radius: 0.5em;
+    background:
+        linear-gradient(
+            100deg,
+            rgba(255, 255, 255, 0.06) 30%,
+            rgba(255, 255, 255, 0.14) 50%,
+            rgba(255, 255, 255, 0.06) 70%
+        );
+    background-size: 200% 100%;
+    animation: homeSkeletonShimmer 1.6s ease-in-out infinite;
+}
+
+.homeSectionSkeletonBadge {
+    position: absolute;
+    bottom: 0.55em;
+    left: 0.55em;
+    display: flex;
+    align-items: center;
+    gap: 0.3em;
+    padding: 0.2em 0.5em 0.2em 0.3em;
+    border-radius: 0.4em;
+    background: rgba(255, 255, 255, 0.1);
+
+    &::before {
+        content: '';
+        width: 1.2em;
+        height: 1.2em;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.18);
+    }
+
+    &::after {
+        content: '';
+        width: 3.5em;
+        height: 0.55em;
+        border-radius: 0.2em;
+        background: rgba(255, 255, 255, 0.14);
+    }
+}
+
+.homeSectionSkeletonLine {
+    width: 100%;
+    height: 0.8em;
+    margin-top: 0.55em;
+    border-radius: 0.25em;
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.homeSectionSkeletonLine-short {
+    width: 58%;
+}
+
+.itemsContainer.vertical-wrap .homeSectionSkeletonCard {
+    flex: 0 0 calc(20% - 1em);
+    max-width: none;
+}
+
+@media all and (max-width: 50em) {
+    .homeSectionSkeletonCard {
+        flex-basis: 70vw;
+    }
+
+    .itemsContainer.vertical-wrap .homeSectionSkeletonCard {
+        flex-basis: calc(50% - 1em);
+    }
+}
+
+@keyframes homeSkeletonShimmer {
+    from {
+        background-position: 200% 0;
+    }
+
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .homeSectionSkeletonImage {
+        animation: none;
+    }
+}

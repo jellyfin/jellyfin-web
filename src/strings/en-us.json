@@ -1023,6 +1023,7 @@
     "Bold": "Bold",
     "LabelTheme": "Theme",
     "LabelTime": "Time",
+    "LabelTimeLeft": "{0} left",
     "LabelTimeLimitHours": "Time limit (hours)",
     "LabelTitle": "Title",
     "LabelTonemappingAlgorithm": "Select the Tone mapping algorithm to use",
