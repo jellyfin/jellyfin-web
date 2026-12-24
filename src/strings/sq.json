@@ -1787,7 +1787,7 @@
     "XmlTvNewsCategoriesHelp": "Programet me këto kategori do të shfaqen si programe lajmesh. Ndani disa me '|'.",
     "XmlTvPathHelp": "Një shteg drejt një skedari XMLTV. Jellyfin do ta lexojë këtë skedar dhe do ta kontrollojë periodikisht për përditësime. Ju jeni përgjegjës për krijimin dhe përditësimin e skedarit.",
     "XmlTvSportsCategoriesHelp": "Programet me këto kategori do të shfaqen si programe sportive. Ndani disa me '|'.",
-    "Yadif": "Një filtër tjetër deinterlacing (YADIF)",
+    "Yadif": "",
     "Yes": "Po",
     "Yesterday": "Dje",
     "HeaderSelectFallbackFontPath": "Zgjidh shtegun e dosjes së shkronjave rezervë",
