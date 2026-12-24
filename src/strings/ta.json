@@ -1945,5 +1945,8 @@
     "LabelPlayerSizes": "பிளேயர் அளவுகள்",
     "LabelPlaybackQuality": "சட்டகம் கைவிடப்பட்டது / சிதைந்தது",
     "AudioLanguages": "ஆடியோ மொழிகள்",
-    "SubtitleLanguages": "துணைத் தலைப்பு மொழிகள்"
+    "SubtitleLanguages": "துணைத் தலைப்பு மொழிகள்",
+    "ManageMetadata": "மெட்டாடேட்டாவை நிர்வகி",
+    "ManageServer": "சேவையகத்தை நிர்வகி",
+    "MessageSubtitleFileTypeAllowed": "\"{0}\" கோப்பு ஆதரிக்கப்படும் வசன வரி வகை அல்ல. ஆதரிக்கப்படும் வகைகள்: {1}"
 }
