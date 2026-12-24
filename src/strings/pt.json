@@ -1946,7 +1946,7 @@
     "AudioLanguages": "Idiomas de áudio",
     "SubtitleLanguages": "Idiomas das legendas",
     "MessageItemMetadataLocked": "Os metadados deste item estão bloqueados. Desbloqueia-os antes de utilizares a função Identificar.",
-    "ManageMetadata": "Gerir metadados",
-    "ManageServer": "Gerir servidor",
-    "MessageSubtitleFileTypeAllowed": "O ficheiro \"{0}\" não é um tipo de legenda suportado. Os tipos suportados são: {1}"
+    "ManageMetadata": "",
+    "ManageServer": "",
+    "MessageSubtitleFileTypeAllowed": ""
 }
