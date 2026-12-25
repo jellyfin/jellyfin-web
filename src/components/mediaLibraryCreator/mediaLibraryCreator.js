@@ -90,13 +90,9 @@ function initEditor(page, collectionTypeOptions) {
     selectCollectionType.addEventListener('change', function () {
         const value = this.value;
         const dlg = dom.parentWithClass(this, 'dialog');
-        libraryoptionseditor.setContentType(dlg.querySelector('.libraryOptions'), value);
-
-        if (value) {
-            dlg.querySelector('.libraryOptions').classList.remove('hide');
-        } else {
-            dlg.querySelector('.libraryOptions').classList.add('hide');
-        }
+        const libraryOptions = dlg.querySelector('.libraryOptions');
+        libraryoptionseditor.setContentType(libraryOptions, value);
+        libraryOptions.classList.toggle('hide', !value);
 
         if (value != 'mixed') {
             const index = this.selectedIndex;
@@ -193,8 +189,22 @@ function onDialogClosed() {
 }
 
 function initLibraryOptions(dlg) {
-    libraryoptionseditor.embed(dlg.querySelector('.libraryOptions')).then(() => {
-        dlg.querySelector('#selectCollectionType').dispatchEvent(new Event('change'));
+    const libraryOptions = dlg.querySelector('.libraryOptions');
+    // Hidden until the collection type change handler (initEditor) reveals it.
+    libraryOptions.classList.add('hide');
+    libraryoptionseditor.embed(libraryOptions).catch((err) => {
+        console.error('[MediaLibraryCreator] failed to load library options', err);
+        if (dlg.isConnected) {
+            toast(globalize.translate('ErrorDefault'));
+        }
+    }).then(() => {
+        // embed resets the options to its own (Mixed) content type; re-apply a
+        // type picked while it was loading. Not a 'change' dispatch, which would
+        // also overwrite the display name the user may have typed meanwhile.
+        const contentType = dlg.querySelector('#selectCollectionType').value;
+        if (dlg.isConnected && contentType) {
+            libraryoptionseditor.setContentType(libraryOptions, contentType);
+        }
     });
 }
 
