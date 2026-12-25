@@ -1,26 +1,26 @@
-// @ts-check
-
 import eslint from '@eslint/js';
+import { defineConfig } from 'eslint/config';
 import comments from '@eslint-community/eslint-plugin-eslint-comments/configs';
 import compat from 'eslint-plugin-compat';
+import path from 'node:path';
 import globals from 'globals';
-import importPlugin from 'eslint-plugin-import';
+import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
+import { createNodeResolver, importX } from 'eslint-plugin-import-x';
 import jsxA11y from 'eslint-plugin-jsx-a11y';
 import reactPlugin from 'eslint-plugin-react';
-import reactHooks from 'eslint-plugin-react-hooks';
+import * as reactHooks from 'eslint-plugin-react-hooks';
 import restrictedGlobals from 'confusing-browser-globals';
-import sonarjs from 'eslint-plugin-sonarjs';
+import * as sonarjs from 'eslint-plugin-sonarjs';
 import stylistic from '@stylistic/eslint-plugin';
-// eslint-disable-next-line import/no-unresolved
 import tseslint from 'typescript-eslint';
 
-export default tseslint.config(
+export default defineConfig(
     eslint.configs.recommended,
     tseslint.configs.recommended,
-    // @ts-expect-error Harmless type mismatch in dependency
     comments.recommended,
     compat.configs['flat/recommended'],
-    importPlugin.flatConfigs.errors,
+    importX.flatConfigs.recommended,
+    importX.flatConfigs.typescript,
     sonarjs.configs.recommended,
 
     reactPlugin.configs.flat.recommended,
@@ -44,12 +44,41 @@ export default tseslint.config(
         ]
     },
 
+    // Import resolution
+    // NOTE: `importX.flatConfigs.typescript` also sets the legacy `import-x/resolver` setting, which is ignored while
+    // `import-x/resolver-next` is set. Keep this block unscoped (no `files`) or unmatched files fall back to it.
+    {
+        settings: {
+            'import-x/resolver-next': [
+                createTypeScriptImportResolver({
+                    // Absolute so resolution works regardless of the cwd ESLint runs from
+                    project: path.join(import.meta.dirname, 'tsconfig.json'),
+                    // Prefer implementations over hand-written declarations (e.g. scripts/browser.js over browser.d.ts)
+                    extensions: [ '.ts', '.tsx', '.js', '.jsx', '.d.ts', '.json', '.node' ]
+                }),
+                createNodeResolver()
+            ]
+        },
+        rules: {
+            // Replaces core `no-duplicate-imports`: compares resolved paths (e.g. `lib/globalize` vs `@/lib/globalize`)
+            // and, with `prefer-inline`, also flags separate `import type` + value imports of the same module
+            'no-duplicate-imports': 'off',
+            'import-x/no-duplicates': ['error', { 'prefer-inline': true }],
+            // TODO: Enable the following rules and fix issues
+            // Modules exporting the same binding as both named and default (`export class X` + `export default X`)
+            // are imported by their default; switch these imports to the named export
+            'import-x/no-named-as-default': 'off',
+            // Modules exporting a default object (globalize, loading, dom, Dashboard, ...) are used as
+            // `globalize.translate()` throughout; migrate to named imports (`import { translate } from 'lib/globalize'`)
+            'import-x/no-named-as-default-member': 'off'
+        }
+    },
+
     // Global style rules
     {
         plugins: {
             '@stylistic': stylistic
         },
-        extends: [ importPlugin.flatConfigs.typescript ],
         rules: {
             'array-callback-return': ['error', { 'checkForEach': true }],
             'curly': ['error', 'multi-line', 'consistent'],
@@ -61,14 +90,13 @@ export default tseslint.config(
                     'newIsCapExceptionPattern': String.raw`\.default$`
                 }
             ],
-            'no-duplicate-imports': 'error',
             'no-empty-function': 'error',
             'no-extend-native': 'error',
             'no-lonely-if': 'error',
             'no-nested-ternary': 'error',
             'no-redeclare': 'off',
             '@typescript-eslint/no-redeclare': ['error', { builtinGlobals: false }],
-            'no-restricted-globals': ['error'].concat(restrictedGlobals),
+            'no-restricted-globals': ['error', ...restrictedGlobals],
             'no-restricted-properties': [
                 'error',
                 {
@@ -99,18 +127,6 @@ export default tseslint.config(
             '@typescript-eslint/prefer-for-of': 'error',
             'radix': 'error',
             'yoda': 'error',
-
-            'import/no-unresolved': [
-                'error',
-                {
-                    ignore: [
-                        // Swiper does not have supported module definitions
-                        'swiper/css',
-                        'swiper/modules',
-                        'swiper/react'
-                    ]
-                }
-            ],
 
             'sonarjs/fixme-tag': 'warn',
             'sonarjs/todo-tag': 'off',
@@ -186,7 +202,7 @@ export default tseslint.config(
 
     // Config files use node globals
     {
-        ignores: [ 'src' ],
+        ignores: [ 'src/**' ],
         languageOptions: {
             globals: {
                 ...globals.node
@@ -197,7 +213,7 @@ export default tseslint.config(
     // Config files are commonjs by default
     {
         files: [ '**/*.{cjs,js}' ],
-        ignores: [ 'src' ],
+        ignores: [ 'src/**' ],
         languageOptions: {
             sourceType: 'commonjs'
         },
@@ -235,23 +251,6 @@ export default tseslint.config(
             }
         },
         settings: {
-            'import/resolver': {
-                node: {
-                    extensions: [
-                        '.js',
-                        '.ts',
-                        '.jsx',
-                        '.tsx'
-                    ],
-                    moduleDirectory: [
-                        'node_modules',
-                        'src'
-                    ]
-                },
-                typescript: {
-                    project: 'tsconfig.json'
-                }
-            },
             polyfills: [
                 'Promise',
                 // whatwg-fetch
