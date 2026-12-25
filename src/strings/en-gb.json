@@ -1948,5 +1948,5 @@
     "MessageItemMetadataLocked": "This item's metadata is locked. Unlock it before using the identify feature.",
     "ManageMetadata": "Manage Metadata",
     "ManageServer": "Manage Server",
-    "MessageSubtitleFileTypeAllowed": "The file \"{0}\" is not a supported subtitle type. Supported types are: {1}"
+    "MessageSubtitleFileTypeAllowed": ""
 }
