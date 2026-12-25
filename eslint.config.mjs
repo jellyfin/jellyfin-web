@@ -230,8 +230,7 @@ export default tseslint.config(
                 __JF_BUILD_VERSION__: 'readonly',
                 __PACKAGE_JSON_NAME__: 'readonly',
                 __PACKAGE_JSON_VERSION__: 'readonly',
-                __USE_SYSTEM_FONTS__: 'readonly',
-                __WEBPACK_SERVE__: 'readonly'
+                __USE_SYSTEM_FONTS__: 'readonly'
             }
         },
         settings: {
