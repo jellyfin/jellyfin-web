@@ -1945,8 +1945,5 @@
     "HlsAudioSeekStrategy": "An straitéis le húsáid agus tú ag cuardach i sruthanna HLS.",
     "LabelHlsAudioSeekStrategy": "Straitéis cuardaigh fuaime.",
     "MessageForgotPasswordRedirect": "Atreoraíodh thú chuig soláthraí seachtrach chun an focal faire a athshocrú.",
-    "MessageItemMetadataLocked": "Tá meiteashonraí na míre seo faoi ghlas. Díghlasáil iad sula n-úsáideann tú an ghné aitheantais.",
-    "ManageMetadata": "",
-    "ManageServer": "",
-    "MessageSubtitleFileTypeAllowed": ""
+    "MessageItemMetadataLocked": "Tá meiteashonraí na míre seo faoi ghlas. Díghlasáil iad sula n-úsáideann tú an ghné aitheantais."
 }

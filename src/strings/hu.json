@@ -1947,6 +1947,5 @@
     "LabelHlsAudioSeekStrategy": "Hangkeresési stratégia.",
     "MessageForgotPasswordRedirect": "A jelszó visszaállításához átirányítottunk egy külső szolgáltatóhoz.",
     "ManageServer": "Szerver kezelése.",
-    "ManageMetadata": "Metaadatok kezelése",
-    "MessageSubtitleFileTypeAllowed": ""
+    "ManageMetadata": "Metaadatok kezelése"
 }

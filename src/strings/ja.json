@@ -1947,6 +1947,5 @@
     "AudioLanguages": "音声言語",
     "SubtitleLanguages": "字幕言語",
     "ManageMetadata": "メタデータ管理",
-    "ManageServer": "サーバー管理",
-    "MessageSubtitleFileTypeAllowed": ""
+    "ManageServer": "サーバー管理"
 }

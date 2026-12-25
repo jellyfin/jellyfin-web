@@ -1947,6 +1947,5 @@
     "LabelBitmapSubtitleAspectMode": "Modalità di aspetto dei sottotitoli bitmap",
     "MessageItemMetadataLocked": "I metadati di questo oggetto sono bloccati. Sbloccali prima di usare la funzione identifica.",
     "ManageServer": "Gestisci server",
-    "ManageMetadata": "Gestisci metadati",
-    "MessageSubtitleFileTypeAllowed": ""
+    "ManageMetadata": "Gestisci metadati"
 }

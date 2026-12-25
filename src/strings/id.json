@@ -1934,19 +1934,5 @@
     "ViewRightToLeft": "Kanan ke Kiri",
     "SeriesName": "Nama Serial",
     "AudioLanguages": "Bahasa audio",
-    "SubtitleLanguages": "Bahasa subtitel",
-    "BitmapSubtitleAspectModeContain": "",
-    "BitmapSubtitleAspectModeCover": "",
-    "BitmapSubtitleAspectModeHelp": "",
-    "BitmapSubtitleAspectModeStretch": "",
-    "LabelBitmapSubtitleAspectMode": "",
-    "ManageMetadata": "",
-    "ManageServer": "",
-    "MessageForgotPasswordRedirect": "",
-    "MessageSubtitleFileTypeAllowed": "",
-    "Novel": "",
-    "Screenplay": "",
-    "HlsAudioSeekStrategy": "",
-    "LabelHlsAudioSeekStrategy": "",
-    "LabelUsernameAllowedCharactersHelp": ""
+    "SubtitleLanguages": "Bahasa subtitel"
 }

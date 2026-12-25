@@ -1947,6 +1947,5 @@
     "LabelHlsAudioSeekStrategy": "Audio meklēšanas stratēģija.",
     "MessageForgotPasswordRedirect": "Paroles atiestatīšanai jūs novirzīja pie ārēja pakalpojumu sniedzēja.",
     "ManageMetadata": "Pārvaldīt metadatus",
-    "ManageServer": "Pārvaldīt serveri",
-    "MessageSubtitleFileTypeAllowed": ""
+    "ManageServer": "Pārvaldīt serveri"
 }

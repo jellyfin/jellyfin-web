@@ -1947,6 +1947,5 @@
     "MessageForgotPasswordRedirect": "You have been redirected to an external provider for the password reset.",
     "MessageItemMetadataLocked": "This item's metadata is locked. Unlock it before using the identify feature.",
     "ManageMetadata": "Manage Metadata",
-    "ManageServer": "Manage Server",
-    "MessageSubtitleFileTypeAllowed": ""
+    "ManageServer": "Manage Server"
 }
