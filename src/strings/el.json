@@ -1948,5 +1948,5 @@
     "MessageForgotPasswordRedirect": "Έχετε ανακατευθυνθεί σε εξωτερικό πάροχο για την επαναφορά του κωδικού πρόσβασης.",
     "ManageServer": "Διαχείριση server",
     "ManageMetadata": "Διαχείριση μεταδεδομένων",
-    "MessageSubtitleFileTypeAllowed": "Το αρχείο \"{0}\" δεν είναι υποστηριζόμενος τύπος υπότιτλων. Οι υποστηριζόμενοι τύποι είναι: {1}"
+    "MessageSubtitleFileTypeAllowed": ""
 }
