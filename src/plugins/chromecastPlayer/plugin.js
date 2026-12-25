@@ -1,5 +1,6 @@
 import { LocationType } from '@jellyfin/sdk/lib/generated-client/models/location-type';
 
+import { PlayerEvent } from 'apps/legacy/features/playback/constants/playerEvent';
 import { PluginType } from 'constants/pluginType';
 
 import appSettings from '../../scripts/settings/appSettings';
@@ -555,7 +556,7 @@ function initializeChromecast() {
         instance._castPlayer.initializeCastPlayer();
 
         const state = instance.getPlayerStateInternal(data);
-        Events.trigger(instance, 'playbackstart', [state]);
+        Events.trigger(instance, PlayerEvent.PlaybackStart, [state]);
 
         // be prepared that after this media item a next one may follow. See playbackManager
         instance._playNextAfterEnded = true;
@@ -571,7 +572,7 @@ function initializeChromecast() {
             state.nextItem = null;
             state.NextMediaType = null;
         }
-        Events.trigger(instance, 'playbackstop', [state]);
+        Events.trigger(instance, PlayerEvent.PlaybackStop, [state]);
 
         state = instance.lastPlayerData.PlayState || {};
         const volume = state.VolumeLevel || 0.5;
@@ -590,22 +591,22 @@ function initializeChromecast() {
         console.debug('[chromecastPlayer] positionchange');
         const state = instance.getPlayerStateInternal(data);
 
-        Events.trigger(instance, 'timeupdate', [state]);
+        Events.trigger(instance, PlayerEvent.TimeUpdate, [state]);
     });
 
-    bindEventForRelay(instance, 'timeupdate');
-    bindEventForRelay(instance, 'pause');
-    bindEventForRelay(instance, 'unpause');
-    bindEventForRelay(instance, 'volumechange');
-    bindEventForRelay(instance, 'repeatmodechange');
-    bindEventForRelay(instance, 'shufflequeuemodechange');
+    bindEventForRelay(instance, PlayerEvent.TimeUpdate);
+    bindEventForRelay(instance, PlayerEvent.Pause);
+    bindEventForRelay(instance, PlayerEvent.Unpause);
+    bindEventForRelay(instance, PlayerEvent.VolumeChange);
+    bindEventForRelay(instance, PlayerEvent.RepeatModeChange);
+    bindEventForRelay(instance, PlayerEvent.ShuffleModeChange);
 
     Events.on(instance._castPlayer, 'playstatechange', function (e, data) {
         console.debug('[chromecastPlayer] playstatechange');
 
         // Updates the player and nowPlayingBar state to the current 'pause' state.
         const state = instance.getPlayerStateInternal(data);
-        Events.trigger(instance, 'pause', [state]);
+        Events.trigger(instance, PlayerEvent.Pause, [state]);
     });
 }
 
@@ -704,7 +705,7 @@ class ChromecastPlayer {
         normalizeImages(data);
 
         if (triggerStateChange) {
-            Events.trigger(this, 'statechange', [data]);
+            Events.trigger(this, PlayerEvent.StateChange, [data]);
         }
 
         return data;

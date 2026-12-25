@@ -25,6 +25,7 @@ import { getItems } from 'lib/jellyfin-apiclient/utils/getItems';
 import { getItemBackdropImageUrl } from 'lib/jellyfin-apiclient/utils/backdropImage';
 import { toItemsRequest } from 'lib/jellyfin-apiclient/utils/legacyItemsQuery';
 
+import { PlaybackManagerEvent } from 'apps/legacy/features/playback/constants/playbackManagerEvent';
 import { PlayerEvent } from 'apps/legacy/features/playback/constants/playerEvent';
 import { bindMediaSegmentManager } from 'apps/legacy/features/playback/utils/mediaSegmentManager';
 import { bindMediaSessionSubscriber } from 'apps/legacy/features/playback/utils/mediaSessionSubscriber';
@@ -55,12 +56,12 @@ function supportsPhysicalVolumeControl(player) {
 function bindToFullscreenChange(player) {
     if (Screenfull.isEnabled) {
         Screenfull.on('change', function () {
-            Events.trigger(player, 'fullscreenchange', [Screenfull.isFullscreen]);
+            Events.trigger(player, PlayerEvent.FullscreenChange, [Screenfull.isFullscreen]);
         });
     } else {
         // iOS Safari
         document.addEventListener('webkitfullscreenchange', function () {
-            Events.trigger(player, 'fullscreenchange', [document.webkitIsFullScreen]);
+            Events.trigger(player, PlayerEvent.FullscreenChange, [document.webkitIsFullScreen]);
         }, false);
     }
 }
@@ -74,14 +75,14 @@ function triggerPlayerChange(playbackManagerInstance, newPlayer, newTarget, prev
         return;
     }
 
-    Events.trigger(playbackManagerInstance, 'playerchange', [newPlayer, newTarget, previousPlayer]);
+    Events.trigger(playbackManagerInstance, PlaybackManagerEvent.PlayerChange, [newPlayer, newTarget, previousPlayer]);
 }
 
 function reportPlayback(playbackManagerInstance, state, player, reportPlaylist, serverId, method, progressEventName) {
     if (!serverId) {
         // Not a server item
         // We can expand on this later and possibly report them
-        Events.trigger(playbackManagerInstance, 'reportplayback', [false]);
+        Events.trigger(playbackManagerInstance, PlaybackManagerEvent.ReportPlayback, [false]);
         return;
     }
 
@@ -100,7 +101,7 @@ function reportPlayback(playbackManagerInstance, state, player, reportPlaylist, 
     const reportPlaybackPromise = apiClient[method](info);
     // Notify that report has been sent
     reportPlaybackPromise.then(() => {
-        Events.trigger(playbackManagerInstance, 'reportplayback', [true]);
+        Events.trigger(playbackManagerInstance, PlaybackManagerEvent.ReportPlayback, [true]);
     });
 }
 
@@ -843,13 +844,13 @@ export class PlaybackManager {
                 player.tryPair(targetInfo) :
                 Promise.resolve();
 
-            Events.trigger(self, 'pairing');
+            Events.trigger(self, PlaybackManagerEvent.Pairing);
 
             promise.then(function () {
-                Events.trigger(self, 'paired');
+                Events.trigger(self, PlaybackManagerEvent.Paired);
                 setCurrentPlayerInternal(player, targetInfo);
             }, function () {
-                Events.trigger(self, 'pairerror');
+                Events.trigger(self, PlaybackManagerEvent.PairError);
                 if (currentPairingId === targetInfo.id) {
                     currentPairingId = null;
                 }
@@ -2442,7 +2443,7 @@ export class PlaybackManager {
                 removeCurrentPlayer(player);
             }
 
-            Events.trigger(self, 'playbackcancelled');
+            Events.trigger(self, PlaybackManagerEvent.PlaybackCancelled);
         }
 
         function onInterceptorRejection() {
@@ -3144,7 +3145,7 @@ export class PlaybackManager {
 
             const isCurrentIndex = removeResult.isCurrentIndex;
 
-            Events.trigger(player, 'playlistitemremove', [
+            Events.trigger(player, PlayerEvent.PlaylistItemRemove, [
                 {
                     playlistItemIds: playlistItemIds
                 }
@@ -3169,7 +3170,7 @@ export class PlaybackManager {
                 return;
             }
 
-            Events.trigger(player, 'playlistitemmove', [
+            Events.trigger(player, PlayerEvent.PlaylistItemMove, [
                 {
                     playlistItemId: moveResult.playlistItemId,
                     newIndex: moveResult.newIndex
@@ -3358,7 +3359,7 @@ export class PlaybackManager {
             } else {
                 self._playQueueManager.queue(items);
             }
-            Events.trigger(player, 'playlistitemadd');
+            Events.trigger(player, PlayerEvent.PlaylistItemAdd);
         }
 
         function onPlayerProgressInterval() {
@@ -3412,8 +3413,8 @@ export class PlaybackManager {
 
             state.IsFirstItem = isFirstItem;
             state.IsFullscreen = fullscreen;
-            Events.trigger(player, 'playbackstart', [state]);
-            Events.trigger(self, 'playbackstart', [player, state]);
+            Events.trigger(player, PlayerEvent.PlaybackStart, [state]);
+            Events.trigger(self, PlaybackManagerEvent.PlaybackStart, [player, state]);
 
             // only used internally as a safeguard to avoid reporting other events to the server before playback start
             streamInfo.started = true;
@@ -3443,8 +3444,8 @@ export class PlaybackManager {
 
             state.IsFirstItem = isFirstItem;
             state.IsFullscreen = fullscreen;
-            Events.trigger(player, 'playbackstart', [state]);
-            Events.trigger(self, 'playbackstart', [player, state]);
+            Events.trigger(player, PlayerEvent.PlaybackStart, [state]);
+            Events.trigger(self, PlaybackManagerEvent.PlaybackStart, [player, state]);
 
             // only used internally as a safeguard to avoid reporting other events to the server before playback start
             streamInfo.started = true;
@@ -3483,8 +3484,8 @@ export class PlaybackManager {
 
             state.NextItem = playbackStopInfo.nextItem;
 
-            Events.trigger(player, 'playbackstop', [state]);
-            Events.trigger(self, 'playbackstop', [playbackStopInfo]);
+            Events.trigger(player, PlayerEvent.PlaybackStop, [state]);
+            Events.trigger(self, PlaybackManagerEvent.PlaybackStop, [playbackStopInfo]);
 
             const nextItemPlayOptions = nextItem ? (nextItem.item.playOptions || getDefaultPlayOptions()) : getDefaultPlayOptions();
             const newPlayer = nextItem ? getPlayer(nextItem.item, nextItemPlayOptions) : null;
@@ -3547,7 +3548,7 @@ export class PlaybackManager {
                 }
             }
 
-            Events.trigger(self, 'playbackerror', [errorType]);
+            Events.trigger(self, PlaybackManagerEvent.PlaybackError, [errorType]);
 
             onPlaybackStopped.call(player, e, `.${errorType}`);
         }
@@ -3598,8 +3599,8 @@ export class PlaybackManager {
                 self._playQueueManager.reset();
             }
 
-            Events.trigger(player, 'playbackstop', [state]);
-            Events.trigger(self, 'playbackstop', [playbackStopInfo]);
+            Events.trigger(player, PlayerEvent.PlaybackStop, [state]);
+            Events.trigger(self, PlaybackManagerEvent.PlaybackStop, [playbackStopInfo]);
 
             const nextItemPlayOptions = nextItem ? (nextItem.item.playOptions || getDefaultPlayOptions()) : getDefaultPlayOptions();
             const newPlayer = nextItem ? getPlayer(nextItem.item, nextItemPlayOptions) : null;
@@ -3620,7 +3621,7 @@ export class PlaybackManager {
                         self.nextTrack();
 
                         if (newPlayer !== player) {
-                            Events.trigger(self, 'playbackstop', [{
+                            Events.trigger(self, PlaybackManagerEvent.PlaybackStop, [{
                                 player,
                                 state,
                                 nextItem,
@@ -3661,7 +3662,7 @@ export class PlaybackManager {
                     reportPlayback(self, state, activePlayer, true, serverId, 'reportPlaybackStopped');
                 }
 
-                Events.trigger(self, 'playbackstop', [{
+                Events.trigger(self, PlaybackManagerEvent.PlaybackStop, [{
                     player: activePlayer,
                     state: state,
                     nextItem: newItem,
@@ -3672,8 +3673,8 @@ export class PlaybackManager {
 
         function bindStopped(player) {
             if (enableLocalPlaylistManagement(player)) {
-                Events.off(player, 'stopped', onPlaybackStopped);
-                Events.on(player, 'stopped', onPlaybackStopped);
+                Events.off(player, PlayerEvent.Stopped, onPlaybackStopped);
+                Events.on(player, PlayerEvent.Stopped, onPlaybackStopped);
             }
         }
 
@@ -3723,7 +3724,7 @@ export class PlaybackManager {
         }
 
         function unbindStopped(player) {
-            Events.off(player, 'stopped', onPlaybackStopped);
+            Events.off(player, PlayerEvent.Stopped, onPlaybackStopped);
         }
 
         function initLegacyVolumeMethods(player) {
@@ -3752,28 +3753,28 @@ export class PlaybackManager {
             }
 
             if (enableLocalPlaylistManagement(player)) {
-                Events.on(player, 'error', onPlaybackError);
-                Events.on(player, 'timeupdate', onPlaybackTimeUpdate);
-                Events.on(player, 'pause', onPlaybackPause);
-                Events.on(player, 'unpause', onPlaybackUnpause);
-                Events.on(player, 'volumechange', onPlaybackVolumeChange);
-                Events.on(player, 'repeatmodechange', onRepeatModeChange);
-                Events.on(player, 'shufflequeuemodechange', onShuffleQueueModeChange);
-                Events.on(player, 'playlistitemmove', onPlaylistItemMove);
-                Events.on(player, 'playlistitemremove', onPlaylistItemRemove);
-                Events.on(player, 'playlistitemadd', onPlaylistItemAdd);
+                Events.on(player, PlayerEvent.Error, onPlaybackError);
+                Events.on(player, PlayerEvent.TimeUpdate, onPlaybackTimeUpdate);
+                Events.on(player, PlayerEvent.Pause, onPlaybackPause);
+                Events.on(player, PlayerEvent.Unpause, onPlaybackUnpause);
+                Events.on(player, PlayerEvent.VolumeChange, onPlaybackVolumeChange);
+                Events.on(player, PlayerEvent.RepeatModeChange, onRepeatModeChange);
+                Events.on(player, PlayerEvent.ShuffleModeChange, onShuffleQueueModeChange);
+                Events.on(player, PlayerEvent.PlaylistItemMove, onPlaylistItemMove);
+                Events.on(player, PlayerEvent.PlaylistItemRemove, onPlaylistItemRemove);
+                Events.on(player, PlayerEvent.PlaylistItemAdd, onPlaylistItemAdd);
             } else if (player.isLocalPlayer) {
-                Events.on(player, 'itemstarted', onPlaybackStartedFromSelfManagingPlayer);
-                Events.on(player, 'itemstopped', onPlaybackStoppedFromSelfManagingPlayer);
-                Events.on(player, 'timeupdate', onPlaybackTimeUpdate);
-                Events.on(player, 'pause', onPlaybackPause);
-                Events.on(player, 'unpause', onPlaybackUnpause);
-                Events.on(player, 'volumechange', onPlaybackVolumeChange);
-                Events.on(player, 'repeatmodechange', onRepeatModeChange);
-                Events.on(player, 'shufflequeuemodechange', onShuffleQueueModeChange);
-                Events.on(player, 'playlistitemmove', onPlaylistItemMove);
-                Events.on(player, 'playlistitemremove', onPlaylistItemRemove);
-                Events.on(player, 'playlistitemadd', onPlaylistItemAdd);
+                Events.on(player, PlayerEvent.ItemStarted, onPlaybackStartedFromSelfManagingPlayer);
+                Events.on(player, PlayerEvent.ItemStopped, onPlaybackStoppedFromSelfManagingPlayer);
+                Events.on(player, PlayerEvent.TimeUpdate, onPlaybackTimeUpdate);
+                Events.on(player, PlayerEvent.Pause, onPlaybackPause);
+                Events.on(player, PlayerEvent.Unpause, onPlaybackUnpause);
+                Events.on(player, PlayerEvent.VolumeChange, onPlaybackVolumeChange);
+                Events.on(player, PlayerEvent.RepeatModeChange, onRepeatModeChange);
+                Events.on(player, PlayerEvent.ShuffleModeChange, onShuffleQueueModeChange);
+                Events.on(player, PlayerEvent.PlaylistItemMove, onPlaylistItemMove);
+                Events.on(player, PlayerEvent.PlaylistItemRemove, onPlaylistItemRemove);
+                Events.on(player, PlayerEvent.PlaylistItemAdd, onPlaylistItemAdd);
             }
 
             if (player.isLocalPlayer) {
@@ -3821,7 +3822,7 @@ export class PlaybackManager {
 
             ServerConnections.getApiClient(serverId).getLiveStreamMediaInfo(liveStreamId).then(function (info) {
                 mediaSource.MediaStreams = info.MediaStreams;
-                Events.trigger(player, 'mediastreamschange');
+                Events.trigger(player, PlayerEvent.MediaStreamsChange);
             }, function () {
                 // Swallow errors
             });
@@ -4276,7 +4277,7 @@ export class PlaybackManager {
         }
 
         this._playQueueManager.setRepeatMode(value);
-        Events.trigger(player, 'repeatmodechange');
+        Events.trigger(player, PlayerEvent.RepeatModeChange);
     }
 
     getRepeatMode(player = this._currentPlayer) {
@@ -4293,7 +4294,7 @@ export class PlaybackManager {
         }
 
         this._playQueueManager.setShuffleMode(value);
-        Events.trigger(player, 'shufflequeuemodechange');
+        Events.trigger(player, PlayerEvent.ShuffleModeChange);
     }
 
     getQueueShuffleMode(player = this._currentPlayer) {
@@ -4321,7 +4322,7 @@ export class PlaybackManager {
         } else {
             this._playQueueManager.toggleShuffleMode();
         }
-        Events.trigger(player, 'shufflequeuemodechange');
+        Events.trigger(player, PlayerEvent.ShuffleModeChange);
     }
 
     clearQueue(clearCurrentItem = false, player = this._currentPlayer) {
@@ -4330,7 +4331,7 @@ export class PlaybackManager {
         }
 
         this._playQueueManager.clearPlaylist(clearCurrentItem);
-        Events.trigger(player, 'playlistitemremove');
+        Events.trigger(player, PlayerEvent.PlaylistItemRemove);
     }
 
     trySetActiveDeviceName(name) {

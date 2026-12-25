@@ -9,6 +9,7 @@ import { SortOrder } from '@jellyfin/sdk/lib/generated-client/models/sort-order'
 import { getLatestMediaQuery } from '@/apps/legacy/features/libraries/api/useLatestMedia';
 import { getItemsQuery } from '@/apps/modern/features/libraries/hooks/api/useItems';
 import { getMovieRecommendationsQuery } from '@/apps/modern/features/libraries/hooks/api/useMovieRecommendations';
+import { PlaybackManagerEvent } from 'apps/legacy/features/playback/constants/playbackManagerEvent';
 import cardBuilder from 'components/cardbuilder/cardBuilder';
 import { getBackdropShape, getPortraitShape } from 'components/cardbuilder/utils/shape';
 import imageLoader from 'components/images/imageLoader';
@@ -398,12 +399,12 @@ export default function (view, params) {
             }
         }
 
-        Events.on(playbackManager, 'playbackstop', onPlaybackStop);
+        Events.on(playbackManager, PlaybackManagerEvent.PlaybackStop, onPlaybackStop);
         inputManager.on(window, onInputCommand);
     });
     view.addEventListener('viewbeforehide', function () {
         inputManager.off(window, onInputCommand);
-        Events.off(playbackManager, 'playbackstop', onPlaybackStop);
+        Events.off(playbackManager, PlaybackManagerEvent.PlaybackStop, onPlaybackStop);
     });
     for (const tabController of tabControllers) {
         if (tabController.destroy) {

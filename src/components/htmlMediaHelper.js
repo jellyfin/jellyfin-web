@@ -3,6 +3,7 @@ import { Events as HlsEvents, ErrorTypes as HlsErrorTypes } from 'hls.js/dist/hl
 import appSettings from '../scripts/settings/appSettings';
 import browser from '../scripts/browser';
 import Events from '../utils/events.ts';
+import { PlayerEvent } from 'apps/legacy/features/playback/constants/playerEvent';
 import { MediaError } from 'types/mediaError';
 
 /**
@@ -136,7 +137,7 @@ export function onErrorInternal(instance, type) {
         instance.destroyCustomTrack(instance._mediaElement);
     }
 
-    Events.trigger(instance, 'error', [{ type }]);
+    Events.trigger(instance, PlayerEvent.Error, [{ type }]);
 }
 
 export function isValidDuration(duration) {
@@ -355,7 +356,7 @@ export function onEndedInternal(instance, elem, onErrorFn) {
         src: instance._currentSrc
     };
 
-    Events.trigger(instance, 'stopped', [stopInfo]);
+    Events.trigger(instance, PlayerEvent.Stopped, [stopInfo]);
 
     instance._currentTime = null;
     instance._currentSrc = null;

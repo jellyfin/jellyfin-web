@@ -1,3 +1,4 @@
+import { PlaybackManagerEvent } from 'apps/legacy/features/playback/constants/playbackManagerEvent';
 import { playbackManager } from './playbackmanager';
 import layoutManager from '../layoutManager';
 import Events from '../../utils/events.ts';
@@ -13,7 +14,7 @@ function onOrientationChangeError(err) {
     console.error('error locking orientation: ' + err);
 }
 
-Events.on(playbackManager, 'playbackstart', function (e, player) {
+Events.on(playbackManager, PlaybackManagerEvent.PlaybackStart, function (e, player) {
     const isLocalVideo = player.isLocalPlayer && !player.isExternalPlayer && playbackManager.isPlayingVideo(player);
 
     if (isLocalVideo && layoutManager.mobile) {
@@ -35,7 +36,7 @@ Events.on(playbackManager, 'playbackstart', function (e, player) {
     }
 });
 
-Events.on(playbackManager, 'playbackstop', function (e, playbackStopInfo) {
+Events.on(playbackManager, PlaybackManagerEvent.PlaybackStop, function (e, playbackStopInfo) {
     if (orientationLocked && !playbackStopInfo.nextMediaType) {
         const unlockOrientation = window.screen.unlockOrientation || window.screen.mozUnlockOrientation || window.screen.msUnlockOrientation || (window.screen.orientation?.unlock);
 

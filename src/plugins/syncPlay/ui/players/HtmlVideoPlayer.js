@@ -3,6 +3,7 @@
  * @module components/syncPlay/ui/players/HtmlVideoPlayer
  */
 
+import { PlayerEvent } from 'apps/legacy/features/playback/constants/playerEvent';
 import NoActivePlayer from './NoActivePlayer';
 import Events from '../../../../utils/events.ts';
 
@@ -77,13 +78,13 @@ class HtmlVideoPlayer extends NoActivePlayer {
             }, self.minBufferingThresholdMillis);
         };
 
-        Events.on(this.player, 'playbackstart', this._onPlaybackStart);
-        Events.on(this.player, 'playbackstop', this._onPlaybackStop);
-        Events.on(this.player, 'unpause', this._onUnpause);
-        Events.on(this.player, 'pause', this._onPause);
-        Events.on(this.player, 'timeupdate', this._onTimeUpdate);
-        Events.on(this.player, 'playing', this._onPlaying);
-        Events.on(this.player, 'waiting', this._onWaiting);
+        Events.on(this.player, PlayerEvent.PlaybackStart, this._onPlaybackStart);
+        Events.on(this.player, PlayerEvent.PlaybackStop, this._onPlaybackStop);
+        Events.on(this.player, PlayerEvent.Unpause, this._onUnpause);
+        Events.on(this.player, PlayerEvent.Pause, this._onPause);
+        Events.on(this.player, PlayerEvent.TimeUpdate, this._onTimeUpdate);
+        Events.on(this.player, PlayerEvent.Playing, this._onPlaying);
+        Events.on(this.player, PlayerEvent.Waiting, this._onWaiting);
 
         this.savedPlaybackRate = this.player.getPlaybackRate();
     }
@@ -94,13 +95,13 @@ class HtmlVideoPlayer extends NoActivePlayer {
     localUnbindFromPlayer() {
         super.localUnbindFromPlayer();
 
-        Events.off(this.player, 'playbackstart', this._onPlaybackStart);
-        Events.off(this.player, 'playbackstop', this._onPlaybackStop);
-        Events.off(this.player, 'unpause', this._onUnpause);
-        Events.off(this.player, 'pause', this._onPause);
-        Events.off(this.player, 'timeupdate', this._onTimeUpdate);
-        Events.off(this.player, 'playing', this._onPlaying);
-        Events.off(this.player, 'waiting', this._onWaiting);
+        Events.off(this.player, PlayerEvent.PlaybackStart, this._onPlaybackStart);
+        Events.off(this.player, PlayerEvent.PlaybackStop, this._onPlaybackStop);
+        Events.off(this.player, PlayerEvent.Unpause, this._onUnpause);
+        Events.off(this.player, PlayerEvent.Pause, this._onPause);
+        Events.off(this.player, PlayerEvent.TimeUpdate, this._onTimeUpdate);
+        Events.off(this.player, PlayerEvent.Playing, this._onPlaying);
+        Events.off(this.player, PlayerEvent.Waiting, this._onWaiting);
 
         this.player.setPlaybackRate(this.savedPlaybackRate);
     }
@@ -110,7 +111,7 @@ class HtmlVideoPlayer extends NoActivePlayer {
      */
     onQueueUpdate() {
         // TODO: find a more generic event? Tests show that this is working for now.
-        Events.trigger(this.player, 'playlistitemadd');
+        Events.trigger(this.player, PlayerEvent.PlaylistItemAdd);
     }
 
     /**

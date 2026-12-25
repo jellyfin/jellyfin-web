@@ -1,5 +1,7 @@
 import escapeHtml from 'escape-html';
 
+import { PlaybackManagerEvent } from 'apps/legacy/features/playback/constants/playbackManagerEvent';
+import { PlayerEvent } from 'apps/legacy/features/playback/constants/playerEvent';
 import { getImageUrl } from 'apps/legacy/features/playback/utils/image';
 import { getItemTextLines } from 'apps/legacy/features/playback/utils/itemText';
 import { AppFeature } from 'constants/appFeature';
@@ -598,18 +600,18 @@ export default function () {
         const player = currentPlayer;
 
         if (player) {
-            Events.off(player, 'playbackstart', onPlaybackStart);
-            Events.off(player, 'statechange', onStateChanged);
-            Events.off(player, 'repeatmodechange', onRepeatModeChange);
-            Events.off(player, 'shufflequeuemodechange', onShuffleQueueModeChange);
-            Events.off(player, 'playlistitemremove', onPlaylistItemRemoved);
-            Events.off(player, 'playlistitemmove', onPlaylistUpdate);
-            Events.off(player, 'playlistitemadd', onPlaylistUpdate);
-            Events.off(player, 'playbackstop', onPlaybackStopped);
-            Events.off(player, 'volumechange', onVolumeChanged);
-            Events.off(player, 'pause', onPlayPauseStateChanged);
-            Events.off(player, 'unpause', onPlayPauseStateChanged);
-            Events.off(player, 'timeupdate', onTimeUpdate);
+            Events.off(player, PlayerEvent.PlaybackStart, onPlaybackStart);
+            Events.off(player, PlayerEvent.StateChange, onStateChanged);
+            Events.off(player, PlayerEvent.RepeatModeChange, onRepeatModeChange);
+            Events.off(player, PlayerEvent.ShuffleModeChange, onShuffleQueueModeChange);
+            Events.off(player, PlayerEvent.PlaylistItemRemove, onPlaylistItemRemoved);
+            Events.off(player, PlayerEvent.PlaylistItemMove, onPlaylistUpdate);
+            Events.off(player, PlayerEvent.PlaylistItemAdd, onPlaylistUpdate);
+            Events.off(player, PlayerEvent.PlaybackStop, onPlaybackStopped);
+            Events.off(player, PlayerEvent.VolumeChange, onVolumeChanged);
+            Events.off(player, PlayerEvent.Pause, onPlayPauseStateChanged);
+            Events.off(player, PlayerEvent.Unpause, onPlayPauseStateChanged);
+            Events.off(player, PlayerEvent.TimeUpdate, onTimeUpdate);
             currentPlayer = null;
         }
     }
@@ -623,18 +625,18 @@ export default function () {
             onStateChanged.call(player, {
                 type: 'init'
             }, state);
-            Events.on(player, 'playbackstart', onPlaybackStart);
-            Events.on(player, 'statechange', onStateChanged);
-            Events.on(player, 'repeatmodechange', onRepeatModeChange);
-            Events.on(player, 'shufflequeuemodechange', onShuffleQueueModeChange);
-            Events.on(player, 'playlistitemremove', onPlaylistItemRemoved);
-            Events.on(player, 'playlistitemmove', onPlaylistUpdate);
-            Events.on(player, 'playlistitemadd', onPlaylistUpdate);
-            Events.on(player, 'playbackstop', onPlaybackStopped);
-            Events.on(player, 'volumechange', onVolumeChanged);
-            Events.on(player, 'pause', onPlayPauseStateChanged);
-            Events.on(player, 'unpause', onPlayPauseStateChanged);
-            Events.on(player, 'timeupdate', onTimeUpdate);
+            Events.on(player, PlayerEvent.PlaybackStart, onPlaybackStart);
+            Events.on(player, PlayerEvent.StateChange, onStateChanged);
+            Events.on(player, PlayerEvent.RepeatModeChange, onRepeatModeChange);
+            Events.on(player, PlayerEvent.ShuffleModeChange, onShuffleQueueModeChange);
+            Events.on(player, PlayerEvent.PlaylistItemRemove, onPlaylistItemRemoved);
+            Events.on(player, PlayerEvent.PlaylistItemMove, onPlaylistUpdate);
+            Events.on(player, PlayerEvent.PlaylistItemAdd, onPlaylistUpdate);
+            Events.on(player, PlayerEvent.PlaybackStop, onPlaybackStopped);
+            Events.on(player, PlayerEvent.VolumeChange, onVolumeChanged);
+            Events.on(player, PlayerEvent.Pause, onPlayPauseStateChanged);
+            Events.on(player, PlayerEvent.Unpause, onPlayPauseStateChanged);
+            Events.on(player, PlayerEvent.TimeUpdate, onTimeUpdate);
             const playerInfo = playbackManager.getPlayerInfo();
             const supportedCommands = playerInfo.supportedCommands;
             currentPlayerSupportedCommands = supportedCommands;
@@ -905,14 +907,14 @@ export default function () {
 
     function onDialogClosed() {
         releaseCurrentPlayer();
-        Events.off(playbackManager, 'playerchange', onPlayerChange);
+        Events.off(playbackManager, PlaybackManagerEvent.PlayerChange, onPlayerChange);
         lastPlayerState = null;
     }
 
     function onShow(context) {
         // Subscribe here, not in init(): init runs once per node but hide/show repeat.
-        Events.off(playbackManager, 'playerchange', onPlayerChange);
-        Events.on(playbackManager, 'playerchange', onPlayerChange);
+        Events.off(playbackManager, PlaybackManagerEvent.PlayerChange, onPlayerChange);
+        Events.on(playbackManager, PlaybackManagerEvent.PlayerChange, onPlayerChange);
         bindToPlayer(context, playbackManager.getCurrentPlayer());
     }
 

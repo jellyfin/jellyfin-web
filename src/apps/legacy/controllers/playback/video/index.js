@@ -1,5 +1,6 @@
 import escapeHtml from 'escape-html';
 
+import { PlaybackManagerEvent } from 'apps/legacy/features/playback/constants/playbackManagerEvent';
 import { PlayerEvent } from 'apps/legacy/features/playback/constants/playerEvent';
 import { AppFeature } from 'constants/appFeature';
 import { PluginType } from 'constants/pluginType';
@@ -605,19 +606,19 @@ export default function (view) {
         onStateChanged.call(player, {
             type: 'init'
         }, state);
-        Events.on(player, 'playbackstart', onPlaybackStart);
-        Events.on(player, 'playbackstop', onPlaybackStopped);
+        Events.on(player, PlayerEvent.PlaybackStart, onPlaybackStart);
+        Events.on(player, PlayerEvent.PlaybackStop, onPlaybackStopped);
         Events.on(player, PlayerEvent.PromptSkip, onPromptSkip);
-        Events.on(player, 'volumechange', onVolumeChanged);
-        Events.on(player, 'pause', onPlayPauseStateChanged);
-        Events.on(player, 'unpause', onPlayPauseStateChanged);
-        Events.on(player, 'timeupdate', onTimeUpdate);
-        Events.on(player, 'fullscreenchange', onFullscreenChanged);
-        Events.on(player, 'mediastreamschange', onMediaStreamsChanged);
-        Events.on(player, 'beginFetch', onBeginFetch);
-        Events.on(player, 'endFetch', onEndFetch);
-        Events.on(player, 'waiting', onWaiting);
-        Events.on(player, 'canplay', onCanPlay);
+        Events.on(player, PlayerEvent.VolumeChange, onVolumeChanged);
+        Events.on(player, PlayerEvent.Pause, onPlayPauseStateChanged);
+        Events.on(player, PlayerEvent.Unpause, onPlayPauseStateChanged);
+        Events.on(player, PlayerEvent.TimeUpdate, onTimeUpdate);
+        Events.on(player, PlayerEvent.FullscreenChange, onFullscreenChanged);
+        Events.on(player, PlayerEvent.MediaStreamsChange, onMediaStreamsChanged);
+        Events.on(player, PlayerEvent.BeginFetch, onBeginFetch);
+        Events.on(player, PlayerEvent.EndFetch, onEndFetch);
+        Events.on(player, PlayerEvent.Waiting, onWaiting);
+        Events.on(player, PlayerEvent.CanPlay, onCanPlay);
         resetUpNextDialog();
 
         if (player.isFetching) {
@@ -637,19 +638,19 @@ export default function (view) {
         const player = currentPlayer;
 
         if (player) {
-            Events.off(player, 'playbackstart', onPlaybackStart);
-            Events.off(player, 'playbackstop', onPlaybackStopped);
+            Events.off(player, PlayerEvent.PlaybackStart, onPlaybackStart);
+            Events.off(player, PlayerEvent.PlaybackStop, onPlaybackStopped);
             Events.off(player, PlayerEvent.PromptSkip, onPromptSkip);
-            Events.off(player, 'volumechange', onVolumeChanged);
-            Events.off(player, 'pause', onPlayPauseStateChanged);
-            Events.off(player, 'unpause', onPlayPauseStateChanged);
-            Events.off(player, 'timeupdate', onTimeUpdate);
-            Events.off(player, 'fullscreenchange', onFullscreenChanged);
-            Events.off(player, 'mediastreamschange', onMediaStreamsChanged);
-            Events.off(player, 'beginFetch', onBeginFetch);
-            Events.off(player, 'endFetch', onEndFetch);
-            Events.off(player, 'waiting', onWaiting);
-            Events.off(player, 'canplay', onCanPlay);
+            Events.off(player, PlayerEvent.VolumeChange, onVolumeChanged);
+            Events.off(player, PlayerEvent.Pause, onPlayPauseStateChanged);
+            Events.off(player, PlayerEvent.Unpause, onPlayPauseStateChanged);
+            Events.off(player, PlayerEvent.TimeUpdate, onTimeUpdate);
+            Events.off(player, PlayerEvent.FullscreenChange, onFullscreenChanged);
+            Events.off(player, PlayerEvent.MediaStreamsChange, onMediaStreamsChanged);
+            Events.off(player, PlayerEvent.BeginFetch, onBeginFetch);
+            Events.off(player, PlayerEvent.EndFetch, onEndFetch);
+            Events.off(player, PlayerEvent.Waiting, onWaiting);
+            Events.off(player, PlayerEvent.CanPlay, onCanPlay);
             currentPlayer = null;
         }
     }
@@ -1695,7 +1696,7 @@ export default function (view) {
     });
     view.addEventListener('viewshow', function () {
         try {
-            Events.on(playbackManager, 'playerchange', onPlayerChange);
+            Events.on(playbackManager, PlaybackManagerEvent.PlayerChange, onPlayerChange);
             bindToPlayer(playbackManager.getCurrentPlayer());
             /* eslint-disable-next-line compat/compat */
             dom.addEventListener(document, window.PointerEvent ? 'pointermove' : 'mousemove', onPointerMove, {
@@ -1787,7 +1788,7 @@ export default function (view) {
             passive: true
         });
         inputManager.off(window, onInputCommand);
-        Events.off(playbackManager, 'playerchange', onPlayerChange);
+        Events.off(playbackManager, PlaybackManagerEvent.PlayerChange, onPlayerChange);
         releaseCurrentPlayer();
     });
     view.querySelector('.btnFullscreen').addEventListener('click', function () {

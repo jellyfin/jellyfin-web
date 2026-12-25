@@ -1,6 +1,7 @@
 import escapeHtml from 'escape-html';
 import Headroom from 'headroom.js';
 
+import { PlaybackManagerEvent } from 'apps/legacy/features/playback/constants/playbackManagerEvent';
 import { AppFeature } from 'constants/appFeature';
 import { PluginType } from 'constants/pluginType';
 import { getUserViewsQuery } from 'hooks/api/useUserViews';
@@ -251,8 +252,8 @@ function bindMenuEvents() {
     if (layoutManager.mobile) {
         initHeadRoom(skinHeader);
     }
-    Events.on(playbackManager, 'playbackstart', onPlaybackStart);
-    Events.on(playbackManager, 'playbackstop', onPlaybackStop);
+    Events.on(playbackManager, PlaybackManagerEvent.PlaybackStart, onPlaybackStart);
+    Events.on(playbackManager, PlaybackManagerEvent.PlaybackStop, onPlaybackStop);
 }
 
 function onPlaybackStart() {
@@ -847,7 +848,7 @@ Events.on(ServerConnections, 'localusersignedout', function () {
     updateUserInHeader();
 });
 
-Events.on(playbackManager, 'playerchange', updateCastIcon);
+Events.on(playbackManager, PlaybackManagerEvent.PlayerChange, updateCastIcon);
 
 fetchServerName(getCurrentApiClient());
 loadNavDrawer();
