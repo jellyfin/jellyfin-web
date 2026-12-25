@@ -557,9 +557,9 @@ function Guide(options) {
                 } else if (program.IsPremiere && programOptions.showPremiereIndicator) {
                     indicatorHtml = '<span class="premiereTvProgram guideProgramIndicator">' + globalize.translate('Premiere') + '</span>';
                 } else if (program.IsSeries && !program.IsRepeat && programOptions.showNewIndicator) {
-                    indicatorHtml = '<span class="newTvProgram guideProgramIndicator">' + globalize.translate('New') + '</span>';
+                    indicatorHtml = '<span class="newTvProgram guideProgramIndicator">' + globalize.translate('TvProgramNew') + '</span>';
                 } else if (program.IsSeries && program.IsRepeat && programOptions.showRepeatIndicator) {
-                    indicatorHtml = '<span class="repeatTvProgram guideProgramIndicator">' + globalize.translate('Repeat') + '</span>';
+                    indicatorHtml = '<span class="repeatTvProgram guideProgramIndicator">' + globalize.translate('TvProgramRepeat') + '</span>';
                 }
                 html += indicatorHtml || '';
 

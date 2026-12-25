@@ -524,7 +524,7 @@ const FilterButton: FC<FilterButtonProps> = ({
                             id='filtersPersonKinds-header'
                         >
                             <Typography>
-                                {globalize.translate('Credits')}
+                                {globalize.translate('FilterCredits')}
                             </Typography>
                         </AccordionSummary>
                         <AccordionDetails>

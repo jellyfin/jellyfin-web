@@ -127,7 +127,7 @@ const fetchLiveTv = (api: Api, userId: string | undefined, searchTerm: string | 
         },
         { signal }
     ).then(channelsData => {
-        addSection(sections, 'Channels', channelsData.Items);
+        addSection(sections, 'LiveTvChannels', channelsData.Items);
     });
 
     return Promise.all([ movies, episodes, sports, kids, news, programs, channels ]).then(() => sections);

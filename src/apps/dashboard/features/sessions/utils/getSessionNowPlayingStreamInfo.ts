@@ -1,6 +1,7 @@
 import type { SessionInfoDto } from '@jellyfin/sdk/lib/generated-client/models/session-info-dto';
 import playMethodHelper from 'components/playback/playMethodHelper';
 import globalize from 'lib/globalize';
+import { formatBitrate, formatFrameRate } from 'utils/units';
 
 // eslint-disable-next-line sonarjs/cognitive-complexity
 const getSessionNowPlayingStreamInfo = (session: SessionInfoDto): string => {
@@ -16,7 +17,7 @@ const getSessionNowPlayingStreamInfo = (session: SessionInfoDto): string => {
         text += globalize.translate('DirectStreaming');
     } else if (displayPlayMethod === 'Transcode') {
         if (session.TranscodingInfo?.Framerate) {
-            text += `${globalize.translate('Framerate')}: ${session.TranscodingInfo.Framerate}fps`;
+            text += globalize.translate('LabelFramerateValue', formatFrameRate(session.TranscodingInfo.Framerate));
         }
 
         showTranscodingInfo = true;
@@ -27,11 +28,7 @@ const getSessionNowPlayingStreamInfo = (session: SessionInfoDto): string => {
 
         if (session.TranscodingInfo) {
             if (session.TranscodingInfo.Bitrate) {
-                if (session.TranscodingInfo.Bitrate > 1e6) {
-                    line.push((session.TranscodingInfo.Bitrate / 1e6).toFixed(1) + ' Mbps');
-                } else {
-                    line.push(Math.floor(session.TranscodingInfo.Bitrate / 1e3) + ' Kbps');
-                }
+                line.push(formatBitrate(session.TranscodingInfo.Bitrate));
             }
 
             if (session.TranscodingInfo.Container) {

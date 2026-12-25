@@ -136,7 +136,7 @@ function addProgramIndicatorInfo(
         && userSettings.get('guide-indicator-new') === 'true'
     ) {
         addMiscInfo({
-            text: globalize.translate('New'),
+            text: globalize.translate('TvProgramNew'),
             cssClass: 'mediaInfoProgramAttribute newTvProgram'
         });
     } else if (
@@ -145,7 +145,7 @@ function addProgramIndicatorInfo(
         && userSettings.get('guide-indicator-repeat') === 'true'
     ) {
         addMiscInfo({
-            text: globalize.translate('Repeat'),
+            text: globalize.translate('TvProgramRepeat'),
             cssClass: 'mediaInfoProgramAttribute repeatTvProgram'
         });
     }
