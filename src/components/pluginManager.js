@@ -1,21 +1,12 @@
 import Events from '../utils/events.ts';
 import globalize from '../lib/globalize';
-import loading from './loading/loading';
-import appSettings from '../scripts/settings/appSettings';
-import { playbackManager } from './playback/playbackmanager';
-import { appHost } from '../components/apphost';
-import { appRouter } from './router/appRouter';
-import * as inputManager from '../scripts/inputManager';
-import toast from '../components/toast/toast';
-import confirm from '../components/confirm/confirm';
-import { ServerConnections } from 'lib/jellyfin-apiclient';
-import * as dashboard from '../utils/dashboard';
 
 // TODO: replace with each plugin version
 const cacheParam = new Date().getTime();
 
 class PluginManager {
     pluginsList = [];
+    #dependencies;
 
     get plugins() {
         return this.pluginsList;
@@ -60,6 +51,24 @@ class PluginManager {
         return this.#registerPlugin(plugin);
     }
 
+    /**
+     * Loads the dependencies passed to plugins registered via `window`.
+     * NOTE: These are loaded lazily so that pluginManager does not statically depend on
+     * playbackManager, appRouter, etc. (which depend on pluginManager themselves).
+     * Call this before loading plugins so that `window` plugins do not wait on the network.
+     */
+    loadDependencies() {
+        if (!this.#dependencies) {
+            this.#dependencies = import('./pluginDependencies').catch(err => {
+                // Allow retrying if the chunk failed to load
+                this.#dependencies = undefined;
+                throw err;
+            });
+        }
+
+        return this.#dependencies;
+    }
+
     async loadPlugin(pluginSpec) {
         let plugin;
 
@@ -78,20 +87,8 @@ class PluginManager {
                 }
 
                 // init plugin and pass basic dependencies
-                plugin = new PluginClass({
-                    events: Events,
-                    loading,
-                    appSettings,
-                    playbackManager,
-                    globalize,
-                    appHost,
-                    appRouter,
-                    inputManager,
-                    toast,
-                    confirm,
-                    dashboard,
-                    ServerConnections
-                });
+                const { getPluginDependencies } = await this.loadDependencies();
+                plugin = new PluginClass(getPluginDependencies());
             } else {
                 console.debug(`Loading plugin (via dynamic import): ${pluginSpec}`);
                 const pluginResult = await import(/* webpackChunkName: "[request]" */ `../plugins/${pluginSpec}`);
