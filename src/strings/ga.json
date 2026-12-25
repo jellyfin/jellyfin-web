@@ -1946,7 +1946,7 @@
     "LabelHlsAudioSeekStrategy": "Straitéis cuardaigh fuaime.",
     "MessageForgotPasswordRedirect": "Atreoraíodh thú chuig soláthraí seachtrach chun an focal faire a athshocrú.",
     "MessageItemMetadataLocked": "Tá meiteashonraí na míre seo faoi ghlas. Díghlasáil iad sula n-úsáideann tú an ghné aitheantais.",
-    "ManageMetadata": "Bainistigh Meiteashonraí",
-    "ManageServer": "Bainistigh an Freastalaí",
-    "MessageSubtitleFileTypeAllowed": "Ní cineál fotheideal tacaithe é an comhad \"{0}\". Is iad na cineálacha tacaithe: {1}"
+    "ManageMetadata": "",
+    "ManageServer": "",
+    "MessageSubtitleFileTypeAllowed": ""
 }
