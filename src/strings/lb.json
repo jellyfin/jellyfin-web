@@ -1946,7 +1946,7 @@
     "LabelHlsAudioSeekStrategy": "Audio-Sichstrategie.",
     "MessageForgotPasswordRedirect": "Dir sidd fir d'Passwuertzerécksetzung un en externen Ubidder weidergeleet ginn.",
     "MessageItemMetadataLocked": "D'Metadate vun dësem Element si gespaart. Späert se op, éier Dir d'Identifikatiounsfunktioun benotzt.",
-    "ManageMetadata": "Metadaten verwalten",
-    "ManageServer": "Server verwalten",
-    "MessageSubtitleFileTypeAllowed": "D'Datei \"{0}\" ass keen ënnerstëtzten Sous-titre-Typ. Ënnerstëtzte Typen sinn: {1}"
+    "ManageMetadata": "",
+    "ManageServer": "",
+    "MessageSubtitleFileTypeAllowed": ""
 }
