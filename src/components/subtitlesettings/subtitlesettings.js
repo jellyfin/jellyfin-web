@@ -173,7 +173,8 @@ function onAppearanceFieldChange(e) {
 
     subtitleAppearanceHelper.applyStyles({
         window: view.querySelector('.subtitleappearance-fullpreview-window'),
-        text: view.querySelector('.subtitleappearance-fullpreview-text')
+        text: view.querySelector('.subtitleappearance-fullpreview-text'),
+        spacer: view.querySelector('.subtitleappearance-fullpreview-spacer')
     }, appearanceSettings);
 }
 
