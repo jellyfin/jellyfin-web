@@ -457,6 +457,14 @@
     background-image: url(../../assets/img/equalizer-paused.png) !important;
 }
 
+.listItemImage.playlistIndexIndicatorImage-small {
+    width: 2em;
+    height: 2em;
+    min-width: 0;
+    min-height: 0;
+    background-size: contain !important;
+}
+
 .hideVideoButtons .videoButton {
     display: none;
 }
