@@ -1946,7 +1946,7 @@
     "HlsAudioSeekStrategy": "Strategija koja se koristi pri premotavanju HLS tokova.",
     "LabelHlsAudioSeekStrategy": "Strategija premotavanja zvuka.",
     "MessageForgotPasswordRedirect": "Preusmjereni ste na vanjskog pružatelja usluge radi ponovnog postavljanja lozinke.",
-    "ManageMetadata": "Upravljanje metapodacima",
-    "ManageServer": "Upravljanje serverom",
-    "MessageSubtitleFileTypeAllowed": "Datoteka \"{0}\" nije podržani tip podnaslova. Podržani tipovi su: {1}"
+    "ManageMetadata": "",
+    "ManageServer": "",
+    "MessageSubtitleFileTypeAllowed": ""
 }
