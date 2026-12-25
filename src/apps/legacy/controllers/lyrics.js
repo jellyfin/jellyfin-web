@@ -13,6 +13,7 @@ import { ServerConnections } from 'lib/jellyfin-apiclient';
 import keyboardNavigation from 'scripts/keyboardNavigation';
 import LibraryMenu from 'scripts/libraryMenu';
 import Events from 'utils/events';
+import { keepScreenAwake } from 'utils/wakeLock';
 
 import 'styles/lyrics.scss';
 
@@ -98,6 +99,7 @@ export default function (view) {
             itemsContainer.innerHTML = html;
         }
         autoFocuser.autoFocus();
+        keepScreenAwake(false);
     }
 
     function renderLyrics(lyrics) {
@@ -122,12 +124,10 @@ export default function (view) {
 
     function updateLyrics(lyrics) {
         savedLyrics = lyrics;
-
         isDynamicLyric = Object.prototype.hasOwnProperty.call(lyrics[0], 'Start');
-
         renderLyrics(savedLyrics);
-
         autoFocuser.autoFocus(view);
+        keepScreenAwake(!currentPlayer.paused());
     }
 
     function getLyrics(serverId, itemId) {
@@ -162,6 +162,8 @@ export default function (view) {
         Events.on(player, 'timeupdate', onTimeUpdate);
         Events.on(player, 'playbackstart', onPlaybackStart);
         Events.on(player, 'playbackstop', onPlaybackStop);
+        Events.on(player, 'pause', onPlayPauseStateChanged);
+        Events.on(player, 'unpause', onPlayPauseStateChanged);
     }
 
     function releaseCurrentPlayer() {
@@ -171,6 +173,8 @@ export default function (view) {
             Events.off(player, 'timeupdate', onTimeUpdate);
             Events.off(player, 'playbackstart', onPlaybackStart);
             Events.off(player, 'playbackstop', onPlaybackStop);
+            Events.off(player, 'pause', onPlayPauseStateChanged);
+            Events.off(player, 'unpause', onPlayPauseStateChanged);
             currentPlayer = null;
         }
     }
@@ -201,6 +205,10 @@ export default function (view) {
         if (!state.NextMediaType) {
             appRouter.goHome();
         }
+    }
+
+    function onPlayPauseStateChanged() {
+        keepScreenAwake(!currentPlayer.paused());
     }
 
     function onPlayerChange() {
@@ -263,5 +271,6 @@ export default function (view) {
         document.removeEventListener('touchmove', onWheelOrTouchMove);
         document.removeEventListener('keydown', onKeyDown);
         releaseCurrentPlayer();
+        keepScreenAwake(false);
     });
 }
