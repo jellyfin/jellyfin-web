@@ -1948,5 +1948,5 @@
     "MessageForgotPasswordRedirect": "Preusmjereni ste vanjskom pružatelju usluge radi ponovnog postavljanja lozinke.",
     "ManageServer": "Upravljaj poslužiteljom",
     "ManageMetadata": "Upravljaj metapodacima",
-    "MessageSubtitleFileTypeAllowed": "Datoteka \"{0}\" nije podržana vrsta titla. Podržane vrste su: {1}"
+    "MessageSubtitleFileTypeAllowed": ""
 }
