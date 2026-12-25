@@ -1947,6 +1947,5 @@
     "MessageForgotPasswordRedirect": "Du har omdirigerats till en extern leverantör för lösenordsåterställning.",
     "MessageItemMetadataLocked": "Objektets metadata är låsta. Lås upp dem innan du använder funktionen Identifiera.",
     "ManageMetadata": "Hantera Metadata",
-    "ManageServer": "Hantera Server",
-    "MessageSubtitleFileTypeAllowed": ""
+    "ManageServer": "Hantera Server"
 }

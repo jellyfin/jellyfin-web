@@ -1947,6 +1947,5 @@
     "MessageForgotPasswordRedirect": "Przekierowano do zewnętrznego dostawcy w celu zresetowania hasła.",
     "MessageItemMetadataLocked": "Metadane tej pozycji są zablokowane. Odblokuj je przed użyciem funkcji identyfikacji.",
     "ManageMetadata": "Zarządzaj metadanymi",
-    "ManageServer": "Zarządzaj serwerem",
-    "MessageSubtitleFileTypeAllowed": ""
+    "ManageServer": "Zarządzaj serwerem"
 }

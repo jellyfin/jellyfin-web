@@ -1945,8 +1945,5 @@
     "LabelUsernameAllowedCharactersHelp": "Os nomes de utilizador podem conter letras, números, espaços e os seguintes carateres: - _ ' . @ +. Não podem começar nem terminar com um espaço.",
     "AudioLanguages": "Idiomas de áudio",
     "SubtitleLanguages": "Idiomas das legendas",
-    "MessageItemMetadataLocked": "Os metadados deste item estão bloqueados. Desbloqueia-os antes de utilizares a função Identificar.",
-    "ManageMetadata": "",
-    "ManageServer": "",
-    "MessageSubtitleFileTypeAllowed": ""
+    "MessageItemMetadataLocked": "Os metadados deste item estão bloqueados. Desbloqueia-os antes de utilizares a função Identificar."
 }

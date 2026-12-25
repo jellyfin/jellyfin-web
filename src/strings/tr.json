@@ -1947,6 +1947,5 @@
     "MessageForgotPasswordRedirect": "Parola sıfırlama işlemi için harici bir sağlayıcıya yönlendirildiniz.",
     "MessageItemMetadataLocked": "Bu ögenin meta verileri kilitlidir. Tanımlama özelliğini kullanmadan önce kilidi açın.",
     "ManageMetadata": "Meta Veriyi Yönet",
-    "ManageServer": "Sunucuyu Yönet",
-    "MessageSubtitleFileTypeAllowed": ""
+    "ManageServer": "Sunucuyu Yönet"
 }

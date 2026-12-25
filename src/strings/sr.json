@@ -1947,6 +1947,5 @@
     "LabelHlsAudioSeekStrategy": "Стратегија премотавања звука.",
     "MessageForgotPasswordRedirect": "Преусмерени сте на спољног добављача услуге ради ресетовања лозинке.",
     "ManageMetadata": "Управљање метаподацима",
-    "ManageServer": "Управљање сервером",
-    "MessageSubtitleFileTypeAllowed": ""
+    "ManageServer": "Управљање сервером"
 }

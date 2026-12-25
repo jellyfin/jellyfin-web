@@ -1945,8 +1945,5 @@
     "MessageForgotPasswordRedirect": "Вы были перенаправлены к внешнему провайдеру для сброса пароля.",
     "HlsAudioSeekStrategy": "Стратегия перемотки для HLS потоков.",
     "LabelHlsAudioSeekStrategy": "Стратегия переметоки аудио.",
-    "MessageItemMetadataLocked": "Метаданные этого элемента заблокированы. Разблокируйте их перед использованием функции «Распознать».",
-    "ManageMetadata": "",
-    "ManageServer": "",
-    "MessageSubtitleFileTypeAllowed": ""
+    "MessageItemMetadataLocked": "Метаданные этого элемента заблокированы. Разблокируйте их перед использованием функции «Распознать»."
 }
