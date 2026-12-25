@@ -1948,5 +1948,5 @@
     "MessageForgotPasswordRedirect": "Sind suunati parooli lähtestamiseks välise teenusepakkuja juurde.",
     "ManageMetadata": "Halda metaandmeid",
     "ManageServer": "Halda serverit",
-    "MessageSubtitleFileTypeAllowed": "Fail \"{0}\" ei ole toetatud subtiitritüüp. Toetatud tüübid on: {1}"
+    "MessageSubtitleFileTypeAllowed": ""
 }
