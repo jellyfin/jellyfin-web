@@ -1946,7 +1946,7 @@
     "NoCastTargets": "Ez dago cast helbururik eskuragarri",
     "LabelUsernameAllowedCharactersHelp": "Erabiltzaile-izenek letrak, zenbakiak, hutsuneak eta karaktere hauek izan ditzakete: - _ ' . @ +. Ezin dira hutsune batekin hasi edo amaitu.",
     "MessageItemMetadataLocked": "Elementu honen metadatuak blokeatuta daude. Desblokeatu “Identifikatu” funtzioa erabili aurretik.",
-    "ManageMetadata": "Kudeatu metadatuak",
-    "ManageServer": "Kudeatu zerbitzaria",
-    "MessageSubtitleFileTypeAllowed": "\"{0}\" fitxategia ez da onartzen den azpititulu mota bat. Onartzen diren motak hauek dira: {1}"
+    "ManageMetadata": "",
+    "ManageServer": "",
+    "MessageSubtitleFileTypeAllowed": ""
 }
