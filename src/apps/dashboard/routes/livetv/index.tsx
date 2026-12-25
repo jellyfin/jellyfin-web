@@ -8,7 +8,7 @@ import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import Loading from 'components/loading/LoadingComponent';
 import TunerDeviceCard from 'apps/dashboard/features/livetv/components/TunerDeviceCard';
-import useLiveTasks from 'apps/dashboard/features/tasks/hooks/useLiveTasks';
+import useLiveTasks from 'hooks/api/useLiveTasks';
 import Button from '@mui/material/Button';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import AddIcon from '@mui/icons-material/Add';

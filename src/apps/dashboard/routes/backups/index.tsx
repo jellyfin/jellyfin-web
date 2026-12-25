@@ -22,7 +22,7 @@ import { useRestoreBackup } from 'apps/dashboard/features/backups/api/useRestore
 import RestoreProgressDialog from 'apps/dashboard/features/backups/components/RestoreProgressDialog';
 import { useApi } from 'hooks/useApi';
 import { getSystemApi } from '@jellyfin/sdk/lib/utils/api/system-api';
-import useLiveTasks from 'apps/dashboard/features/tasks/hooks/useLiveTasks';
+import useLiveTasks from 'hooks/api/useLiveTasks';
 import { TaskState } from '@jellyfin/sdk/lib/generated-client/models/task-state';
 import ConfirmDialog from 'components/ConfirmDialog';
 

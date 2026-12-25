@@ -6,7 +6,7 @@ import Stack from '@mui/material/Stack';
 import { getCategories, getTasksByCategory } from '../../features/tasks/utils/tasks';
 import Loading from 'components/loading/LoadingComponent';
 import Tasks from '../../features/tasks/components/Tasks';
-import useLiveTasks from 'apps/dashboard/features/tasks/hooks/useLiveTasks';
+import useLiveTasks from 'hooks/api/useLiveTasks';
 
 export const Component = () => {
     const { data: tasks, isPending } = useLiveTasks({ isHidden: false });
