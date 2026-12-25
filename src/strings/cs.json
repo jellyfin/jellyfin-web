@@ -1948,5 +1948,5 @@
     "MessageItemMetadataLocked": "Metadata této položky jsou uzamčena. Odemkněte je před použitím funkce Identifikovat.",
     "ManageMetadata": "Správa metadat",
     "ManageServer": "Správa serveru",
-    "MessageSubtitleFileTypeAllowed": "Soubor „{0}“ není podporovaný typ titulků. Podporované typy jsou: {1}"
+    "MessageSubtitleFileTypeAllowed": ""
 }
