@@ -1946,7 +1946,7 @@
     "HlsAudioSeekStrategy": "Aðferðin sem notuð er þegar leitað er í HLS-straumum.",
     "LabelHlsAudioSeekStrategy": "Leitaraðferð fyrir hljóð.",
     "MessageForgotPasswordRedirect": "Þér hefur verið vísað til utanaðkomandi þjónustuveitu til að endurstilla lykilorðið.",
-    "ManageMetadata": "Stjórna lýsigögnum",
-    "ManageServer": "Stjórna þjóni",
-    "MessageSubtitleFileTypeAllowed": "Skráin „{0}“ er ekki studd skjátextategund. Studdar tegundir eru: {1}"
+    "ManageMetadata": "",
+    "ManageServer": "",
+    "MessageSubtitleFileTypeAllowed": ""
 }
