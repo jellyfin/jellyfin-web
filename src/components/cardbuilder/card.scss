@@ -883,3 +883,45 @@ button::-moz-focus-inner {
     transform: scale(1.4, 1.4);
     transition: 0.2s;
 }
+
+.cardOverlayBadge {
+    position: absolute;
+    bottom: 0.6em;
+    left: 0.6em;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    gap: 0.3em;
+    padding: 0.2em 0.5em 0.2em 0.3em;
+    border-radius: 0.4em;
+    background: rgba(0, 0, 0, 0.72);
+    color: #fff;
+    font-size: 0.78em;
+    font-weight: 600;
+    line-height: 1.2;
+    text-shadow: none;
+    pointer-events: none;
+    backdrop-filter: blur(4px);
+}
+
+.cardOverlayBadgeRing {
+    width: 1.4em;
+    height: 1.4em;
+    flex-shrink: 0;
+    overflow: visible;
+}
+
+.cardOverlayBadgeRingTrack {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.28);
+    stroke-width: 2.5;
+}
+
+.cardOverlayBadgeRingValue {
+    fill: none;
+    stroke: #00a4dc;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    transform: rotate(-90deg);
+    transform-origin: center;
+}

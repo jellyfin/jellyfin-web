@@ -15,6 +15,7 @@ import { toIsoDateOnlyString } from 'utils/date';
 import { queryClient } from 'utils/query/queryClient';
 
 import type { SectionContainerElement, SectionOptions } from './section';
+import { getHomeSectionSkeletonHtml } from './skeleton';
 
 function getNextUpFetchFn(
     apiClient: ApiClient,
@@ -68,7 +69,8 @@ function getNextUpItemsHtmlFn(
             context: 'home',
             centerText: !cardLayout,
             allowBottomPadding: !enableOverflow,
-            cardLayout: cardLayout
+            cardLayout: cardLayout,
+            showTimeLeftBadge: true
         });
     };
 }
@@ -110,11 +112,11 @@ export function loadNextUp(
     }
     html += '</div>';
 
-    elem.classList.add('hide');
     elem.innerHTML = html;
 
     const itemsContainer: SectionContainerElement | null = elem.querySelector('.itemsContainer');
     if (!itemsContainer) return;
+    itemsContainer.innerHTML = getHomeSectionSkeletonHtml(options.enableOverflow ? 6 : 8);
     itemsContainer.fetchData = getNextUpFetchFn(apiClient, userSettings, options);
     itemsContainer.getItemsHtml = getNextUpItemsHtmlFn(userSettings.useEpisodeImagesInNextUpAndResume(), options);
     itemsContainer.parentContainer = elem;

@@ -69,6 +69,7 @@ export interface CardOptions {
     showItemCounts?: boolean;
     showPersonRoleOrType?: boolean;
     showProgressBar?: boolean;
+    showTimeLeftBadge?: boolean;
     showPremiereDate?: boolean;
     showRuntime?: boolean;
     showSeriesTimerTime?: boolean;
