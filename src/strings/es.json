@@ -1948,5 +1948,5 @@
     "MessageItemMetadataLocked": "Los metadatos de este elemento están bloqueados. Desbloquéalos antes de usar la función Identificar.",
     "ManageMetadata": "Administrar metadatos",
     "ManageServer": "Administrar servidor",
-    "MessageSubtitleFileTypeAllowed": "El archivo \"{0}\" no es un tipo de subtítulo compatible. Los tipos compatibles son: {1}"
+    "MessageSubtitleFileTypeAllowed": ""
 }
