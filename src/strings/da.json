@@ -1948,5 +1948,5 @@
     "MessageItemMetadataLocked": "Dette elements metadata er låst. Lås dem op, før du bruger funktionen Identificér.",
     "ManageMetadata": "Administrér metadata",
     "ManageServer": "Administrér server",
-    "MessageSubtitleFileTypeAllowed": "Filen \"{0}\" er ikke en understøttet underteksttype. Understøttede typer er: {1}"
+    "MessageSubtitleFileTypeAllowed": ""
 }
