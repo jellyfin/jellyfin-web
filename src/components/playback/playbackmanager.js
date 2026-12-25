@@ -2368,7 +2368,8 @@ export class PlaybackManager {
                 const introItems = introsResult.Items;
                 let introPlayOptions;
 
-                firstItem.playOptions = truncatePlayOptions(options);
+                firstItem = { ...firstItem, playOptions: truncatePlayOptions(options) };
+                items[playStartIndex] = firstItem;
 
                 if (introItems.length) {
                     introPlayOptions = {
@@ -2384,10 +2385,12 @@ export class PlaybackManager {
                 introPlayOptions.items = items;
                 introPlayOptions.startIndex = playStartIndex;
 
-                return playInternal(items[playStartIndex], introPlayOptions, function () {
-                    self._playQueueManager.setPlaylist(items);
-
-                    setPlaylistState(items[playStartIndex].PlaylistItemId, playStartIndex);
+                const queueManager = self._playQueueManager;
+                const playlist = queueManager.preparePlaylist?.(items, playStartIndex);
+                return playInternal(playlist?.item ?? items[playStartIndex], introPlayOptions, function () {
+                    if (queueManager === self._playQueueManager) {
+                        playlist?.start();
+                    }
                     loading.hide();
                 });
             });
