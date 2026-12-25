@@ -1948,5 +1948,5 @@
     "MessageForgotPasswordRedirect": "Paroles atiestatīšanai jūs novirzīja pie ārēja pakalpojumu sniedzēja.",
     "ManageMetadata": "Pārvaldīt metadatus",
     "ManageServer": "Pārvaldīt serveri",
-    "MessageSubtitleFileTypeAllowed": "Fails \"{0}\" nav atbalstīts subtitru tips. Atbalstītie tipi ir: {1}"
+    "MessageSubtitleFileTypeAllowed": ""
 }
