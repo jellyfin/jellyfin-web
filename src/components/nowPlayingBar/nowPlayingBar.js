@@ -511,6 +511,7 @@ function updateNowPlayingInfo(state) {
             nowPlayingTextElement.style.marginLeft = null;
         } else {
             nowPlayingImageUrl = null;
+            imageLoader.cancelLazyImage(nowPlayingImageElement);
             nowPlayingImageElement.style.backgroundImage = '';
             nowPlayingImageElement.style.display = 'none';
             nowPlayingTextElement.style.marginLeft = '1em';
