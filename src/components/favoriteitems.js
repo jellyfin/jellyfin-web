@@ -162,24 +162,19 @@ function loadSection(elem, userId, topParentId, section, isSingleSection) {
                 html += '<div is="emby-itemscontainer" class="itemsContainer vertical-wrap padded-left padded-right">';
             }
 
-            // NOTE: Why is card layout always disabled?
-            // let cardLayout = appHost.preferVisualCards && section.autoCardLayout && section.showTitle;
-            const cardLayout = false;
-
             html += cardBuilder.getCardsHtml(result.Items, {
                 preferThumb: section.preferThumb,
                 shape: section.shape,
-                centerText: section.centerText && !cardLayout,
+                centerText: section.centerText,
                 overlayText: section.overlayText !== false,
                 showTitle: section.showTitle,
                 showParentTitle: section.showParentTitle,
                 scalable: true,
                 coverImage: section.coverImage,
                 overlayPlayButton: section.overlayPlayButton,
-                overlayMoreButton: section.overlayMoreButton && !cardLayout,
+                overlayMoreButton: section.overlayMoreButton,
                 action: section.action,
-                allowBottomPadding: !enableScrollX(),
-                cardLayout: cardLayout
+                allowBottomPadding: !enableScrollX()
             });
             html += '</div>';
         }
