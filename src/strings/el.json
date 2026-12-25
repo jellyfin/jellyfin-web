@@ -1947,6 +1947,5 @@
     "LabelHlsAudioSeekStrategy": "Στρατηγική αναζήτησης ήχου.",
     "MessageForgotPasswordRedirect": "Έχετε ανακατευθυνθεί σε εξωτερικό πάροχο για την επαναφορά του κωδικού πρόσβασης.",
     "ManageServer": "Διαχείριση server",
-    "ManageMetadata": "Διαχείριση μεταδεδομένων",
-    "MessageSubtitleFileTypeAllowed": ""
+    "ManageMetadata": "Διαχείριση μεταδεδομένων"
 }

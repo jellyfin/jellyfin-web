@@ -1947,6 +1947,5 @@
     "LabelHlsAudioSeekStrategy": "Strategi for lydspoling.",
     "MessageItemMetadataLocked": "Dette elements metadata er låst. Lås dem op, før du bruger funktionen Identificér.",
     "ManageMetadata": "Administrér metadata",
-    "ManageServer": "Administrér server",
-    "MessageSubtitleFileTypeAllowed": ""
+    "ManageServer": "Administrér server"
 }

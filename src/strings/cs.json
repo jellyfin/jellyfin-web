@@ -1947,6 +1947,5 @@
     "MessageForgotPasswordRedirect": "Byli jste přesměrováni na stránku externího poskytovatele za účelem resetování hesla.",
     "MessageItemMetadataLocked": "Metadata této položky jsou uzamčena. Odemkněte je před použitím funkce Identifikovat.",
     "ManageMetadata": "Správa metadat",
-    "ManageServer": "Správa serveru",
-    "MessageSubtitleFileTypeAllowed": ""
+    "ManageServer": "Správa serveru"
 }

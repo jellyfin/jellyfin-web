@@ -1945,8 +1945,5 @@
     "Screenplay": "Scenarij",
     "HlsAudioSeekStrategy": "Strategija koja se koristi pri premotavanju HLS tokova.",
     "LabelHlsAudioSeekStrategy": "Strategija premotavanja zvuka.",
-    "MessageForgotPasswordRedirect": "Preusmjereni ste na vanjskog pružatelja usluge radi ponovnog postavljanja lozinke.",
-    "ManageMetadata": "",
-    "ManageServer": "",
-    "MessageSubtitleFileTypeAllowed": ""
+    "MessageForgotPasswordRedirect": "Preusmjereni ste na vanjskog pružatelja usluge radi ponovnog postavljanja lozinke."
 }
