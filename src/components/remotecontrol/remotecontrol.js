@@ -20,6 +20,7 @@ import itemContextMenu from '../itemContextMenu';
 import toast from '../toast/toast';
 import { appRouter } from '../router/appRouter';
 import { getDefaultBackgroundClass } from '../cardbuilder/utils/builder';
+import { getItemTypeIcon } from '../../utils/image';
 
 import '../cardbuilder/card.scss';
 import '../../elements/emby-button/emby-button';
@@ -91,7 +92,7 @@ function showSubtitleMenu(context, player, button) {
     });
 }
 
-function updateNowPlayingInfo(context, state, serverId) {
+function updateNowPlayingInfo(context, state, coverState, serverId) {
     const item = state.NowPlayingItem;
     const displayName = item ?
         getItemTextLines(item).map(escapeHtml).join(' - ') :
@@ -185,7 +186,7 @@ function updateNowPlayingInfo(context, state, serverId) {
                 });
             });
         });
-        setImageUrl(context, state, url);
+        setImageUrl(context, state, url, coverState);
         setBackdrops([item]);
         apiClient.getItem(apiClient.getCurrentUserId(), item.Id).then(function (fullItem) {
             const userData = fullItem.UserData || {};
@@ -194,23 +195,93 @@ function updateNowPlayingInfo(context, state, serverId) {
             context.querySelector('.nowPlayingPageUserDataButtons').innerHTML = '<button is="emby-ratingbutton" type="button" class="paper-icon-button-light" data-id="' + fullItem.Id + '" data-serverid="' + fullItem.ServerId + '" data-itemtype="' + fullItem.Type + '" data-likes="' + likes + '" data-isfavorite="' + userData.IsFavorite + '"><span class="material-icons favorite" aria-hidden="true"></span></button>';
         });
     } else {
+        resetCover(context, coverState);
         clearBackdrop();
         context.querySelector('.nowPlayingPageUserDataButtons').innerHTML = '';
     }
 }
 
-function setImageUrl(context, state, url) {
+function resetCoverState(coverState) {
+    coverState.currentKey = null;
+    coverState.pendingKey = null;
+}
+
+function resetCover(context, coverState) {
+    resetCoverState(coverState);
+    const imgContainer = context.querySelector('.nowPlayingPageImageContainer');
+    if (imgContainer) imgContainer.innerHTML = '';
+}
+
+function getPlaceholderHtml(item) {
+    return `<button data-action="${ItemAction.Link}" class="cardImageContainer coveredImage ${getDefaultBackgroundClass(item.Name)} cardContent cardContent-shadow itemAction"><span class="cardImageIcon material-icons ${getItemTypeIcon(item.Type, item.MediaType === 'Audio' ? 'audiotrack' : 'movie')}" aria-hidden="true"></span></button>`;
+}
+
+function swapCover(imgContainer, node) {
+    const old = imgContainer.firstElementChild;
+    if (old) {
+        imgContainer.replaceChild(node, old);
+    } else {
+        // Only fade in when there was no previous cover to avoid flashing the background
+        node.classList.add(userSettings.enableFastFadein() ? 'lazy-image-fadein-fast' : 'lazy-image-fadein');
+        imgContainer.appendChild(node);
+    }
+}
+
+function showPlaceholder(imgContainer, item) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'nowPlayingPageImageContainerNoAlbum';
+    wrapper.innerHTML = getPlaceholderHtml(item);
+    swapCover(imgContainer, wrapper);
+}
+
+function setImageUrl(context, state, url, coverState) {
     const item = state.NowPlayingItem;
     const imgContainer = context.querySelector('.nowPlayingPageImageContainer');
+    // The placeholder colour depends on the item name, so the key includes the item id
+    const key = url || `none:${item.Id}`;
 
-    if (url) {
-        imgContainer.innerHTML = '<img class="nowPlayingPageImage" src="' + url + '" />';
+    if (key === coverState.currentKey || key === coverState.pendingKey) return;
 
-        context.querySelector('.nowPlayingPageImage').classList.toggle('nowPlayingPageImageAudio', item.Type === 'Audio');
-        context.querySelector('.nowPlayingPageImage').classList.toggle('nowPlayingPageImagePoster', item.Type !== 'Audio');
-    } else {
-        imgContainer.innerHTML = `<div class="nowPlayingPageImageContainerNoAlbum"><button data-action="${ItemAction.Link}" class="cardImageContainer coveredImage ${getDefaultBackgroundClass(item.Name)} cardContent cardContent-shadow itemAction"><span class="cardImageIcon material-icons album" aria-hidden="true"></span></button></div>`;
+    if (!url) {
+        showPlaceholder(imgContainer, item);
+        coverState.pendingKey = null;
+        coverState.currentKey = key;
+        return;
     }
+
+    const img = new Image();
+    img.className = 'nowPlayingPageImage';
+    img.classList.toggle('nowPlayingPageImageAudio', item.Type === 'Audio');
+    img.classList.toggle('nowPlayingPageImagePoster', item.Type !== 'Audio');
+    img.alt = '';
+    coverState.pendingKey = key;
+
+    const show = () => {
+        if (coverState.pendingKey !== key) return;
+        swapCover(imgContainer, img);
+        coverState.pendingKey = null;
+        coverState.currentKey = key;
+    };
+
+    img.addEventListener('load', () => {
+        if (coverState.pendingKey !== key) return;
+        if (typeof img.decode === 'function') {
+            // A decode failure should not block showing the image
+            img.decode().catch(() => { /* no-op */ }).then(show);
+        } else {
+            show();
+        }
+    }, { once: true });
+
+    img.addEventListener('error', () => {
+        if (coverState.pendingKey !== key) return;
+        showPlaceholder(imgContainer, item);
+        // Keep the failing URL as the key so later state changes do not retry it
+        coverState.pendingKey = null;
+        coverState.currentKey = key;
+    }, { once: true });
+
+    img.src = url;
 }
 
 function buttonVisible(btn, enabled) {
@@ -323,7 +394,7 @@ export default function () {
 
         updateRepeatModeDisplay(playbackManager.getRepeatMode());
         onShuffleQueueModeChange(false);
-        updateNowPlayingInfo(context, state);
+        updateNowPlayingInfo(context, state, coverState);
     }
 
     function updateAudioTracksDisplay(player, context) {
@@ -907,6 +978,7 @@ export default function () {
         releaseCurrentPlayer();
         Events.off(playbackManager, 'playerchange', onPlayerChange);
         lastPlayerState = null;
+        if (dlg) resetCover(dlg, coverState);
     }
 
     function onShow(context) {
@@ -921,6 +993,7 @@ export default function () {
     let lastPlayerState;
     let currentPlayerSupportedCommands = [];
     let lastUpdateTime = 0;
+    const coverState = { currentKey: null, pendingKey: null };
     let currentRuntimeTicks = 0;
     const self = this;
 

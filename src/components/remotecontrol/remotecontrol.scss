@@ -102,21 +102,30 @@
     [dir="rtl"] & {
         margin-left: 1em;
     }
+
+    // Square stage so the layout does not depend on the image load state
+    &::before {
+        content: "";
+        display: block;
+        padding-bottom: 100%;
+    }
 }
 
 .nowPlayingPageImageContainerNoAlbum {
-    width: 100%;
-    position: relative;
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+
+    .cardImageContainer {
+        width: 100%;
+        height: 100%;
+    }
 }
 
 .nowPlayingPageImageContainerNoAlbum button {
     cursor: default;
-}
-
-.nowPlayingPageImageContainerNoAlbum::after {
-    content: "";
-    display: block;
-    padding-bottom: 100%;
 }
 
 .btnPlayPause {
@@ -132,12 +141,17 @@
 }
 
 .nowPlayingPageImage {
-    display: block;
+    position: absolute;
+    top: 0;
+    right: 0;
     bottom: 0;
     left: 0;
-    right: 0;
-    margin: 0 auto;
-    width: 100%;
+    margin: auto;
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
     box-shadow: 0 0 1.9vh #000;
     border-radius: 0.2em;
     user-select: none;
@@ -289,6 +303,17 @@
 
     .nowPlayingPageTitle {
         margin: 0;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+    }
+
+    .nowPlayingSongName,
+    .nowPlayingEpisode {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     .nowPlayingAlbum,
@@ -315,20 +340,40 @@
     }
 
     .nowPlayingPageImageContainer {
-        display: flex;
-        flex-direction: column;
-        flex-grow: 1;
-        flex-shrink: 1;
-        align-items: center;
-        justify-content: center;
+        display: block;
+        flex: 1 1 85vw;
+        min-height: 6em;
         width: 100%;
-        min-height: 0;
         margin: 0 auto 0.5em;
+        container-type: size;
+
+        &::before {
+            content: none;
+        }
+    }
+
+    .nowPlayingPageImageContainerNoAlbum {
+        margin: auto;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1 / 1;
+        max-height: 100%;
+
+        @supports (width: 1cqmin) {
+            width: 100cqmin;
+            height: 100cqmin;
+            max-height: none;
+            aspect-ratio: auto;
+        }
     }
 
     .nowPlayingPageImageContainerNoAlbum .cardImageContainer .cardImageIcon {
-        font-size: 15em;
+        font-size: min(15em, 45vw);
         color: inherit;
+
+        @supports (width: 1cqmin) {
+            font-size: 55cqmin;
+        }
     }
 
     .nowPlayingInfoControls {
@@ -406,13 +451,6 @@
         font-size: 2em;
     }
 
-    .nowPlayingPageImage.nowPlayingPageImageAudio,
-    .nowPlayingPageImage.nowPlayingPageImagePoster {
-        width: auto;
-        max-width: 100%;
-        max-height: 100%;
-    }
-
     .playlistSectionButton .volumecontrol {
         width: 100%;
     }
@@ -425,6 +463,12 @@
     .nowPlayingButtonsContainer {
         display: flex;
         flex-direction: column !important;
+    }
+}
+
+@media all and (orientation: landscape) and (max-height: 30em) {
+    .nowPlayingPageImageContainer {
+        width: clamp(7em, 22%, 11em);
     }
 }
 
