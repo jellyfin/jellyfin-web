@@ -112,6 +112,7 @@
 - [shindouj](https://github.com/shindouj)
 - [FredMcAwesome](https://github.com/FredMcAwesome)
 - [TheDreadPirate](https://github.com/thedreaddpirate)
+- [excelsior](https://github.com/excelsior-dev)
 - [bymoxb](https://github.com/bymoxb)
 - [maxileith](https://github.com/maxileith)
 
