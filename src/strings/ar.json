@@ -1948,5 +1948,5 @@
     "MessageItemMetadataLocked": "البيانات الوصفية لهذا العنصر مقفلة. ألغِ قفلها قبل استخدام ميزة التعريف.",
     "ManageMetadata": "إدارة البيانات الوصفية",
     "ManageServer": "إدارة السيرفر",
-    "MessageSubtitleFileTypeAllowed": "الملف \"{0}\" ليس نوع ترجمة مدعومًا. الأنواع المدعومة هي: {1}"
+    "MessageSubtitleFileTypeAllowed": ""
 }
