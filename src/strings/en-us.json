@@ -1948,5 +1948,11 @@
     "LabelPlayerSizes": "Player sizes",
     "LabelPlaybackQuality": "Frame dropped / corrupted",
     "AudioLanguages": "Audio languages",
-    "SubtitleLanguages": "Subtitle languages"
+    "SubtitleLanguages": "Subtitle languages",
+    "StreamConnectionProxyOrLoopback": "Proxy / loopback",
+    "StreamConnectionLocalNetwork": "Local network",
+    "StreamConnectionRemoteNetwork": "Remote network",
+    "StreamConnectionUnknown": "Unknown network",
+    "StreamHardware": "HW",
+    "StreamSoftware": "SW"
 }
