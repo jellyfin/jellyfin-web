@@ -1,9 +1,11 @@
 {
     "ecmaVersion": "es5",
-    "files": "./dist/**/*.js",
-    "not": [
-        "./dist/libraries/pdf.worker.js",
-        "./dist/libraries/worker-bundle.js",
-        "./dist/libbitsub.*.js"
+    "files": [
+        "./dist/main.jellyfin.bundle.js",
+        "./dist/assets/*-legacy-*.js",
+        "./dist/assets/blurhash.worker-*.js",
+        "./dist/assets/hls.worker-*.js",
+        "./dist/libraries/npo.js",
+        "./dist/libraries/subtitles-octopus-worker*.js"
     ]
 }

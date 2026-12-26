@@ -2,11 +2,11 @@ import * as lazyLoader from '../lazyLoader/lazyLoaderIntersectionObserver';
 import * as userSettings from '../../scripts/settings/userSettings';
 import './style.scss';
 
-// The chunk name is excluded from splitChunks in webpack.common.js so the worker stays self-contained
-const worker = new Worker(new URL('./blurhash.worker.ts', import.meta.url), {
-    /* webpackChunkName: "blurhash.worker" */
-    type: 'module'
-});
+// The dev server serves the worker as an ES module (`import.meta.hot` only exists there). Builds
+// make it a classic script (`worker.format: 'iife'`), since older engines throw on module workers.
+const worker = import.meta.hot ?
+    new Worker(new URL('./blurhash.worker.ts', import.meta.url), { type: 'module' }) :
+    new Worker(new URL('./blurhash.worker.ts', import.meta.url));
 const targetDic = {};
 worker.addEventListener(
     'message',
