@@ -224,6 +224,19 @@ export class UserSettings {
     }
 
     /**
+     * Get or set 'Always Show Chapter Buttons' state.
+     * @param {boolean|undefined} [val] - Flag to enable 'Always Show Chapter Buttons' or undefined.
+     * @return {boolean} 'Always Show Chapter Buttons' state.
+     */
+    alwaysShowChapterButtons(val) {
+        if (val !== undefined) {
+            return this.set('alwaysShowChapterButtons', val.toString());
+        }
+
+        return toBoolean(this.get('alwaysShowChapterButtons'), false);
+    }
+
+    /**
      * Get or set 'Video Remaining/Total Time' state.
      * @param {boolean|undefined} val - Flag to enable 'Video Remaining/Total Time' or undefined.
      * @return {boolean} 'Video Remaining/Total Time' state.
@@ -717,6 +730,7 @@ export const limitSegmentLength = currentSettings.limitSegmentLength.bind(curren
 export const enableCinemaMode = currentSettings.enableCinemaMode.bind(currentSettings);
 export const selectAudioNormalization = currentSettings.selectAudioNormalization.bind(currentSettings);
 export const enableNextVideoInfoOverlay = currentSettings.enableNextVideoInfoOverlay.bind(currentSettings);
+export const alwaysShowChapterButtons = currentSettings.alwaysShowChapterButtons.bind(currentSettings);
 export const enableVideoRemainingTime = currentSettings.enableVideoRemainingTime.bind(currentSettings);
 export const enableThemeSongs = currentSettings.enableThemeSongs.bind(currentSettings);
 export const enableThemeVideos = currentSettings.enableThemeVideos.bind(currentSettings);
