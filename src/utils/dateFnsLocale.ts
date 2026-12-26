@@ -1,7 +1,7 @@
 import type { Locale } from 'date-fns';
 import enUS from 'date-fns/locale/en-US';
 
-import { getDateFnsLocaleId, LOCALES, normalizeLocaleCode } from 'constants/locales';
+import { type DateFnsLocaleId, getDateFnsLocaleId, LOCALES, normalizeLocaleCode } from 'constants/locales';
 
 /**
  * Maps normalized locale codes to date-fns locale ids.
@@ -37,10 +37,16 @@ export const LOCALE_MAP: Readonly<Record<string, string>> = buildLocaleMap();
 
 const DEFAULT_LOCALE = 'en-US';
 
-// One explicit import per date-fns locale used by LOCALES (keep both in sync): the bundler emits one
-// chunk per locale instead of one for every locale date-fns ships, and the dev server can pre-bundle them.
+type LocaleImporter = () => Promise<{ default: Locale }>;
+
+// One literal import per date-fns locale used by LOCALES: the bundler emits one chunk per locale
+// instead of one for every locale date-fns ships, and the dev server can pre-bundle them.
+// `satisfies` keeps this in sync with LOCALES: a missing or unused id is a type error.
+// TODO(vite): drop `/index.js` to use the ESM build. The splitChunks `name()` in webpack.common.js
+// would currently name every ESM locale `node_modules.date-fns.esm`, merging them all into that
+// initial bundle instead of emitting one chunk per locale.
 /* eslint-disable @typescript-eslint/naming-convention -- keys are date-fns locale codes */
-const LOCALE_IMPORTERS: Record<string, () => Promise<{ default: Locale }>> = {
+const LOCALE_IMPORTERS = {
     af: () => import('date-fns/locale/af/index.js'),
     ar: () => import('date-fns/locale/ar/index.js'),
     be: () => import('date-fns/locale/be/index.js'),
@@ -103,16 +109,19 @@ const LOCALE_IMPORTERS: Record<string, () => Promise<{ default: Locale }>> = {
     'zh-CN': () => import('date-fns/locale/zh-CN/index.js'),
     'zh-HK': () => import('date-fns/locale/zh-HK/index.js'),
     'zh-TW': () => import('date-fns/locale/zh-TW/index.js')
-};
+} satisfies Record<DateFnsLocaleId, LocaleImporter>;
 /* eslint-enable @typescript-eslint/naming-convention */
 
 let localeString = DEFAULT_LOCALE;
 let locale = enUS;
 
+function isSupportedLocale(localeName: string): localeName is DateFnsLocaleId {
+    return Object.prototype.hasOwnProperty.call(LOCALE_IMPORTERS, localeName);
+}
+
 export async function fetchLocale(localeName: string): Promise<Locale> {
-    const importLocale = LOCALE_IMPORTERS[localeName];
-    if (!importLocale) throw new Error(`Unsupported date-fns locale: ${localeName}`);
-    return (await importLocale()).default;
+    if (!isSupportedLocale(localeName)) throw new Error(`Unsupported date-fns locale: ${localeName}`);
+    return (await LOCALE_IMPORTERS[localeName]()).default;
 }
 
 export function normalizeLocale(localeName: string) {

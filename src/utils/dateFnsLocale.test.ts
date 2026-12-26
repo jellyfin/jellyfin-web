@@ -1,7 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { LOCALE_MAP } from './dateFnsLocale';
-
 type DateFnsLocaleModule = typeof import('./dateFnsLocale');
 
 describe('Utils: dateFnsLocale', () => {
@@ -11,13 +9,6 @@ describe('Utils: dateFnsLocale', () => {
     beforeEach(async () => {
         vi.resetModules();
         dateFnsLocale = await import('./dateFnsLocale');
-    });
-
-    describe('Constant: LOCALE_MAP', () => {
-        it.each([ ...new Set(Object.values(LOCALE_MAP)) ])('Should have an importer for "%s"', async (localeName) => {
-            const { code } = await dateFnsLocale.fetchLocale(localeName);
-            expect(code).toEqual(localeName);
-        });
     });
 
     describe('Function: fetchLocale', () => {

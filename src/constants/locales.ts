@@ -5,6 +5,9 @@
  * locale mapping, the language and date/time locale pickers) derives it from
  * this table. `locales.test.ts` verifies the entries against the translation
  * files in `src/strings` and the locales shipped by date-fns.
+ *
+ * The entries live in `LOCALE_TABLE`, which keeps their literal types so
+ * `DateFnsLocaleId` can be derived from it. Everything else reads `LOCALES`.
  */
 export interface LocaleDefinition {
     /**
@@ -28,7 +31,11 @@ export interface LocaleDefinition {
     isOfferedForDateTime?: boolean;
 }
 
-export const LOCALES: readonly LocaleDefinition[] = [
+/**
+ * The locale entries. Add new locales here.
+ * `as const` keeps the literal codes and ids for `DateFnsLocaleId`.
+ */
+const LOCALE_TABLE = [
     { code: 'af', name: 'Afrikaans' },
     { code: 'ar', name: 'العربية' },
     { code: 'be-BY', name: 'Беларуская', file: 'be-by', dateFns: 'be' },
@@ -106,7 +113,25 @@ export const LOCALES: readonly LocaleDefinition[] = [
     { code: 'zh-CN', name: '汉语 (简化字)', file: 'zh-cn' },
     { code: 'zh-HK', name: '廣東話 (香港)', file: 'zh-hk' },
     { code: 'zh-TW', name: '漢語 (繁体字)', file: 'zh-tw' }
-];
+] as const satisfies readonly LocaleDefinition[];
+
+// `extends string | null` lets an explicit `dateFns: undefined` fall back to `code`, as `getDateFnsLocaleId` does
+type DateFnsLocaleIdOf<L> = L extends { dateFns: infer Id extends string | null }
+    ? Extract<Id, string>
+    : L extends { code: infer Code extends string } ? Code : never;
+
+/**
+ * Every date-fns locale id used by `LOCALES`: the `dateFns` id of each entry,
+ * or its `code` when `dateFns` is not set. Entries with `dateFns: null` add none.
+ */
+export type DateFnsLocaleId = DateFnsLocaleIdOf<(typeof LOCALE_TABLE)[number]>;
+
+/**
+ * Every locale supported by the web client.
+ * Typed wide on purpose, so consumers don't get a union of every entry.
+ * Entries are added to `LOCALE_TABLE`.
+ */
+export const LOCALES: readonly LocaleDefinition[] = LOCALE_TABLE;
 
 /** Normalizes a locale code for comparisons (e.g. `pt_BR` -> `pt-br`) */
 export function normalizeLocaleCode(code: string) {
