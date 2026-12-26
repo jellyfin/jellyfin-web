@@ -1,79 +1,52 @@
 import type { Locale } from 'date-fns';
 import enUS from 'date-fns/locale/en-US';
 
-export const LOCALE_MAP: Readonly<Record<string, string>> = {
-    'af': 'af',
-    'ar': 'ar-DZ',
-    'be-by': 'be',
-    'bg-bg': 'bg',
-    'bn': 'bn',
-    'ca': 'ca',
-    'cs': 'cs',
-    'cy': 'cy',
-    'da': 'da',
-    'de': 'de',
-    'el': 'el',
-    'en-gb': 'en-GB',
-    'en-us': 'en-US',
-    'eo': 'eo',
-    'es': 'es',
-    'es-ar': 'es',
-    'es-do': 'es',
-    'es-mx': 'es',
-    'et': 'et',
-    'eu': 'eu',
-    'fa': 'fa-IR',
-    'fi': 'fi',
-    'fr': 'fr',
-    'fr-ca': 'fr-CA',
-    'gl': 'gl',
-    'gsw': 'de',
-    'he': 'he',
-    'hi-in': 'hi',
-    'hr': 'hr',
-    'hu': 'hu',
-    'id': 'id',
-    'is': 'is',
-    'it': 'it',
-    'ja': 'ja',
-    'kk': 'kk',
-    'ko': 'ko',
-    'lt-lt': 'lt',
-    'lv': 'lv',
-    'ms': 'ms',
-    'nb': 'nb',
-    'nl': 'nl',
-    'nn': 'nn',
-    'pl': 'pl',
-    'pt': 'pt',
-    'pt-br': 'pt-BR',
-    'pt-pt': 'pt',
-    'ro': 'ro',
-    'ru': 'ru',
-    'sk': 'sk',
-    'sl-si': 'sl',
-    'sv': 'sv',
-    'ta': 'ta',
-    'th': 'th',
-    'tr': 'tr',
-    'uk': 'uk',
-    'vi': 'vi',
-    'zh-cn': 'zh-CN',
-    'zh-hk': 'zh-HK',
-    'zh-tw': 'zh-TW'
-};
+import { getDateFnsLocaleId, LOCALES, normalizeLocaleCode } from 'constants/locales';
+
+/**
+ * Maps normalized locale codes to date-fns locale ids.
+ * Base languages (e.g. `bn` for `bn_BD`) are also mapped when every locale of
+ * that language uses the same date-fns locale, so browser languages resolve.
+ */
+function buildLocaleMap() {
+    const map: Record<string, string> = {};
+    const baseLanguages: Record<string, Set<string>> = {};
+
+    for (const locale of LOCALES) {
+        const id = getDateFnsLocaleId(locale);
+        if (!id) continue;
+
+        const code = normalizeLocaleCode(locale.code);
+        map[code] = id;
+
+        const base = code.replace(/-.*/, '');
+        baseLanguages[base] ??= new Set();
+        baseLanguages[base].add(id);
+    }
+
+    for (const [ base, ids ] of Object.entries(baseLanguages)) {
+        if (!map[base] && ids.size === 1) {
+            map[base] = [ ...ids ][0];
+        }
+    }
+
+    return map;
+}
+
+export const LOCALE_MAP: Readonly<Record<string, string>> = buildLocaleMap();
 
 const DEFAULT_LOCALE = 'en-US';
 
-// One explicit import per LOCALE_MAP target (keep both in sync): the bundler emits one chunk per
-// locale instead of one for every locale date-fns ships, and the dev server can pre-bundle them.
+// One explicit import per date-fns locale used by LOCALES (keep both in sync): the bundler emits one
+// chunk per locale instead of one for every locale date-fns ships, and the dev server can pre-bundle them.
 /* eslint-disable @typescript-eslint/naming-convention -- keys are date-fns locale codes */
 const LOCALE_IMPORTERS: Record<string, () => Promise<{ default: Locale }>> = {
     af: () => import('date-fns/locale/af/index.js'),
-    'ar-DZ': () => import('date-fns/locale/ar-DZ/index.js'),
+    ar: () => import('date-fns/locale/ar/index.js'),
     be: () => import('date-fns/locale/be/index.js'),
     bg: () => import('date-fns/locale/bg/index.js'),
     bn: () => import('date-fns/locale/bn/index.js'),
+    bs: () => import('date-fns/locale/bs/index.js'),
     ca: () => import('date-fns/locale/ca/index.js'),
     cs: () => import('date-fns/locale/cs/index.js'),
     cy: () => import('date-fns/locale/cy/index.js'),
@@ -102,8 +75,11 @@ const LOCALE_IMPORTERS: Record<string, () => Promise<{ default: Locale }>> = {
     ja: () => import('date-fns/locale/ja/index.js'),
     kk: () => import('date-fns/locale/kk/index.js'),
     ko: () => import('date-fns/locale/ko/index.js'),
+    lb: () => import('date-fns/locale/lb/index.js'),
     lt: () => import('date-fns/locale/lt/index.js'),
     lv: () => import('date-fns/locale/lv/index.js'),
+    mk: () => import('date-fns/locale/mk/index.js'),
+    mn: () => import('date-fns/locale/mn/index.js'),
     ms: () => import('date-fns/locale/ms/index.js'),
     nb: () => import('date-fns/locale/nb/index.js'),
     nl: () => import('date-fns/locale/nl/index.js'),
@@ -115,8 +91,11 @@ const LOCALE_IMPORTERS: Record<string, () => Promise<{ default: Locale }>> = {
     ru: () => import('date-fns/locale/ru/index.js'),
     sk: () => import('date-fns/locale/sk/index.js'),
     sl: () => import('date-fns/locale/sl/index.js'),
+    sq: () => import('date-fns/locale/sq/index.js'),
+    sr: () => import('date-fns/locale/sr/index.js'),
     sv: () => import('date-fns/locale/sv/index.js'),
     ta: () => import('date-fns/locale/ta/index.js'),
+    te: () => import('date-fns/locale/te/index.js'),
     th: () => import('date-fns/locale/th/index.js'),
     tr: () => import('date-fns/locale/tr/index.js'),
     uk: () => import('date-fns/locale/uk/index.js'),
@@ -137,8 +116,9 @@ export async function fetchLocale(localeName: string): Promise<Locale> {
 }
 
 export function normalizeLocale(localeName: string) {
-    return LOCALE_MAP[localeName]
-        || LOCALE_MAP[localeName.replace(/-.*/, '')]
+    const code = normalizeLocaleCode(localeName);
+    return LOCALE_MAP[code]
+        || LOCALE_MAP[code.replace(/-.*/, '')]
         || DEFAULT_LOCALE;
 }
 

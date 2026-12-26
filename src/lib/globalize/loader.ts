@@ -1,10 +1,16 @@
+import { getTranslationFile, LOCALES } from 'constants/locales';
+
 import globalize from './index';
-import locales from './locales';
+
+const translations = LOCALES.map(locale => ({
+    lang: locale.code,
+    path: `${getTranslationFile(locale)}.json`
+}));
 
 export function loadCoreDictionary() {
     globalize.defaultModule('core');
     return globalize.loadStrings({
         name: 'core',
-        translations: locales
+        translations
     });
 }
