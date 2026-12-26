@@ -25,7 +25,7 @@ export interface LocaleDefinition {
      */
     dateFns?: string | null;
     /** Whether the locale is offered as a date/time locale (default: true) */
-    dateTimeLocale?: boolean;
+    isOfferedForDateTime?: boolean;
 }
 
 export const LOCALES: readonly LocaleDefinition[] = [
@@ -51,7 +51,7 @@ export const LOCALES: readonly LocaleDefinition[] = [
     { code: 'es-MX', name: 'Español (México)', file: 'es-mx', dateFns: 'es' },
     { code: 'et', name: 'Eesti' },
     // NOTE: Euskara has never been offered as a date/time locale
-    { code: 'eu', name: 'Euskara', dateTimeLocale: false },
+    { code: 'eu', name: 'Euskara', isOfferedForDateTime: false },
     { code: 'fa', name: 'فارسی', dateFns: 'fa-IR' },
     { code: 'fi', name: 'Suomi' },
     { code: 'fil', name: 'Filipino', dateFns: null },
@@ -124,4 +124,4 @@ export function getDateFnsLocaleId(locale: LocaleDefinition) {
 }
 
 /** The locales offered in the date/time locale picker */
-export const DATE_TIME_LOCALES = LOCALES.filter(locale => locale.dateTimeLocale !== false);
+export const DATE_TIME_LOCALES = LOCALES.filter(locale => locale.isOfferedForDateTime !== false);
