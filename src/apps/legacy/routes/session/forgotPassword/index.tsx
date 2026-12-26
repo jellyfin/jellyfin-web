@@ -86,6 +86,7 @@ export const ForgotPasswordPage = () => {
     return (
         <Page
             id='forgotPasswordPage'
+            documentTitle={globalize.translate('ButtonForgotPassword')}
             className='standalonePage forgotPasswordPage mainAnimatedPage'
             shouldAutoFocus
         >

@@ -1081,6 +1081,7 @@
     "LeaveBlankToNotSetAPassword": "You can leave this field blank to set no password.",
     "Letterer": "Letterer",
     "LibrariesLoadError": "Failed to load libraries",
+    "Library": "Library",
     "LibraryAccessHelp": "Select the libraries to share with this user. Administrators will be able to edit all folders using the metadata manager.",
     "LibraryNameInvalid": "Library name cannot be empty.",
     "LibraryScanFanoutConcurrency": "Parallel library scan tasks limit",

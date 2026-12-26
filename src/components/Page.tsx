@@ -1,13 +1,19 @@
 import classNames from 'classnames';
 import { BaseItemKind } from '@jellyfin/sdk/lib/generated-client/models/base-item-kind';
 import React, { type FC, type PropsWithChildren, type HTMLAttributes, useEffect, useRef, StrictMode } from 'react';
+import { useLocation } from 'react-router-dom';
 
 import autoFocuser from 'components/autoFocuser';
+import { getSectionTitleKeys } from 'components/router/pathTitles';
 import viewManager from 'components/viewManager/viewManager';
+import globalize from 'lib/globalize';
+import { resetDocumentTitle, setDocumentTitle } from 'utils/documentTitle';
 
 type CustomPageProps = {
     id: string, // id is required for libraryMenu
     title?: string,
+    /** The title of the browser tab, if it is different from the title in the header. */
+    documentTitle?: string,
     isBackButtonEnabled?: boolean,
     isMenuButtonEnabled?: boolean,
     isNowPlayingBarEnabled?: boolean,
@@ -27,6 +33,7 @@ const Page: FC<PropsWithChildren<PageProps>> = ({
     id,
     className = '',
     title,
+    documentTitle = title,
     isBackButtonEnabled = true,
     isMenuButtonEnabled = false,
     isNowPlayingBarEnabled = true,
@@ -34,6 +41,7 @@ const Page: FC<PropsWithChildren<PageProps>> = ({
     shouldAutoFocus = false,
     backDropType
 }) => {
+    const { pathname } = useLocation();
     const element = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -62,6 +70,13 @@ const Page: FC<PropsWithChildren<PageProps>> = ({
         // pageshow - updates header/navigation in libraryMenu
         element.current?.dispatchEvent(new CustomEvent('pageshow', event));
     }, [ element, isNowPlayingBarEnabled, isThemeMediaSupported ]);
+
+    useEffect(() => {
+        const sections = getSectionTitleKeys(pathname).map(key => globalize.translate(key));
+        setDocumentTitle(documentTitle, sections);
+
+        return resetDocumentTitle;
+    }, [ documentTitle, pathname ]);
 
     useEffect(() => {
         if (shouldAutoFocus) {

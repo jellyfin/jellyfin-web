@@ -30,6 +30,7 @@ export const Component = () => {
     return (
         <Page
             id='usersEditPage'
+            title={user?.Name || undefined}
             className='mainAnimatedPage type-interior'
         >
             <Box className='content-primary'>

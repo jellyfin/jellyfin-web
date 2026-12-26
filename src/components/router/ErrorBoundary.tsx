@@ -9,6 +9,7 @@ import { useRouteError } from 'react-router-dom';
 
 import loading from 'components/loading/loading';
 import Page from 'components/Page';
+import globalize from 'lib/globalize';
 
 interface ErrorBoundaryParams {
     pageClasses?: string[]
@@ -26,6 +27,7 @@ const ErrorBoundary: FC<ErrorBoundaryParams> = ({
     return (
         <Page
             id='errorBoundary'
+            title={globalize.translate('HeaderError')}
             className={classNames('mainAnimatedPage', pageClasses)}
         >
             <Box className='content-primary'>
