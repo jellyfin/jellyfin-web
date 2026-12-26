@@ -112,8 +112,9 @@ const LOCALE_IMPORTERS = {
 } satisfies Record<DateFnsLocaleId, LocaleImporter>;
 /* eslint-enable @typescript-eslint/naming-convention */
 
-let localeString = DEFAULT_LOCALE;
 let locale = enUS;
+// Incremented by every `updateLocale` call, so only the most recent request is applied
+let latestRequest = 0;
 
 function isSupportedLocale(localeName: string): localeName is DateFnsLocaleId {
     return Object.prototype.hasOwnProperty.call(LOCALE_IMPORTERS, localeName);
@@ -132,10 +133,19 @@ export function normalizeLocale(localeName: string) {
 }
 
 export async function updateLocale(newLocale: string) {
+    const request = ++latestRequest;
     console.debug('[dateFnsLocale] updating date-fns locale', newLocale);
-    localeString = normalizeLocale(newLocale);
+    const localeString = normalizeLocale(newLocale);
     console.debug('[dateFnsLocale] mapped to date-fns locale', localeString);
-    locale = await fetchLocale(localeString);
+    const fetchedLocale = await fetchLocale(localeString);
+
+    // A newer request was made while this one was loading
+    if (request !== latestRequest) {
+        console.debug('[dateFnsLocale] discarding outdated date-fns locale', localeString);
+        return;
+    }
+
+    locale = fetchedLocale;
 }
 
 export function getLocale() {
