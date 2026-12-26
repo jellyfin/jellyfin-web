@@ -17,6 +17,28 @@ import { PersonKind } from '@jellyfin/sdk/lib/generated-client/models/person-kin
 import { ItemSortBy } from '@jellyfin/sdk/lib/generated-client/models/item-sort-by';
 import { stopMultiSelect } from 'components/multiSelect/multiSelect';
 
+/** The translation keys for the titles of lists that display all items of a type. */
+const LIST_TITLE_KEYS = new Map([
+    [ 'Audio', 'Songs' ],
+    [ 'Book', 'Books' ],
+    [ 'BoxSet', 'Collections' ],
+    [ 'Episode', 'Episodes' ],
+    [ 'LiveTVChannel', 'Channels' ],
+    [ 'Movie', 'Movies' ],
+    [ 'MusicAlbum', 'Albums' ],
+    [ 'MusicArtist', 'Artists' ],
+    [ 'MusicVideo', 'MusicVideos' ],
+    [ 'Person', 'People' ],
+    [ 'Photo', 'Photos' ],
+    [ 'PhotoAlbum', 'HeaderPhotoAlbums' ],
+    [ 'Playlist', 'Playlists' ],
+    [ 'Season', 'HeaderSeasons' ],
+    [ 'Series', 'Shows' ],
+    [ 'Studio', 'Studios' ],
+    [ 'Video', 'HeaderVideos' ],
+    [ 'Video,MusicVideo', 'HeaderVideos' ]
+]);
+
 function getInitialLiveTvQuery(instance, params, startIndex = 0, limit = 300) {
     const query = {
         UserId: ServerConnections.getApiClient(params.serverId).getCurrentUserId(),
@@ -709,36 +731,9 @@ class ItemsView {
                 return item.Name;
             }
 
-            if (params.type === 'Movie') {
-                return globalize.translate('Movies');
-            }
-
-            if (params.type === 'Series') {
-                return globalize.translate('Shows');
-            }
-
-            if (params.type === 'Season') {
-                return globalize.translate('Seasons');
-            }
-
-            if (params.type === 'Episode') {
-                return globalize.translate('Episodes');
-            }
-
-            if (params.type === 'MusicArtist') {
-                return globalize.translate('Artists');
-            }
-
-            if (params.type === 'MusicAlbum') {
-                return globalize.translate('Albums');
-            }
-
-            if (params.type === 'Audio') {
-                return globalize.translate('Songs');
-            }
-
-            if (params.type === 'Video') {
-                return globalize.translate('Videos');
+            const listTitleKey = LIST_TITLE_KEYS.get(params.type);
+            if (listTitleKey) {
+                return globalize.translate(listTitleKey);
             }
 
             if (params.tag) {
