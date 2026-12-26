@@ -2218,10 +2218,6 @@ export class PlaybackManager {
                 state.PlayState.VolumeLevel = player.getVolume();
                 state.PlayState.IsMuted = player.isMuted();
                 state.PlayState.IsPaused = player.paused();
-                state.PlayState.RepeatMode = self.getRepeatMode(player);
-                state.PlayState.ShuffleMode = self.getQueueShuffleMode(player);
-                // Needed for remote control because ShuffleMode doesn't exist in PlayerStateInfo from the server
-                state.PlayState.PlaybackOrder = state.PlayState.ShuffleMode === 'Shuffle' ? PlaybackOrder.Shuffle : PlaybackOrder.Default;
                 state.PlayState.MaxStreamingBitrate = self.getMaxStreamingBitrate(player);
 
                 state.PlayState.PositionTicks = getCurrentTicks(player);
@@ -2239,7 +2235,13 @@ export class PlaybackManager {
                     state.PlayState.LiveStreamId = mediaSource.LiveStreamId;
                 }
                 state.PlayState.PlaySessionId = self.playSessionId(player);
-                state.PlayState.PlaylistItemId = self.getCurrentPlaylistItemId(player);
+                if (player === self._currentPlayer || !enableLocalPlaylistManagement(player)) {
+                    state.PlayState.PlaylistItemId = self.getCurrentPlaylistItemId(player);
+                    state.PlayState.RepeatMode = self.getRepeatMode(player);
+                    state.PlayState.ShuffleMode = self.getQueueShuffleMode(player);
+                    // Remote control uses PlaybackOrder instead of ShuffleMode.
+                    state.PlayState.PlaybackOrder = state.PlayState.ShuffleMode === 'Shuffle' ? PlaybackOrder.Shuffle : PlaybackOrder.Default;
+                }
             }
 
             if (mediaSource) {
@@ -3568,7 +3570,9 @@ export class PlaybackManager {
 
             const errorOccurred = displayErrorCode && typeof (displayErrorCode) === 'string';
 
-            const nextItem = self._playNextAfterEnded && !errorOccurred ? self._playQueueManager.getNextItemInfo() : null;
+            // A reader opened by playOther can stop while another player owns the queue.
+            const ownsQueue = player === self._currentPlayer;
+            const nextItem = ownsQueue && self._playNextAfterEnded && !errorOccurred ? self._playQueueManager.getNextItemInfo() : null;
 
             const nextMediaType = (nextItem ? nextItem.item.MediaType : null);
 
@@ -3589,12 +3593,12 @@ export class PlaybackManager {
                 // only used internally as a safeguard to avoid reporting other events to the server after playback stopped
                 streamInfo.ended = true;
 
-                reportPlayback(self, state, player, true, streamInfo.item.ServerId, 'reportPlaybackStopped');
+                reportPlayback(self, state, player, ownsQueue, streamInfo.item.ServerId, 'reportPlaybackStopped');
             }
 
             state.NextItem = playbackStopInfo.nextItem;
 
-            if (!nextItem) {
+            if (ownsQueue && !nextItem) {
                 self._playQueueManager.reset();
             }
 
@@ -3616,6 +3620,10 @@ export class PlaybackManager {
                 const apiClient = ServerConnections.getApiClient(nextItem.item.ServerId);
 
                 apiClient.getCurrentUser().then(function (user) {
+                    if (player !== self._currentPlayer || data.streamInfo !== streamInfo) {
+                        return;
+                    }
+
                     if (user.Configuration.EnableNextEpisodeAutoPlay || nextMediaType !== MediaType.Video) {
                         self.nextTrack();
 
