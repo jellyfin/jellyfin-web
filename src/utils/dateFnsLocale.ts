@@ -42,9 +42,7 @@ type LocaleImporter = () => Promise<{ default: Locale }>;
 // One literal import per date-fns locale used by LOCALES: the bundler emits one chunk per locale
 // instead of one for every locale date-fns ships, and the dev server can pre-bundle them.
 // `satisfies` keeps this in sync with LOCALES: a missing or unused id is a type error.
-// TODO(vite): drop `/index.js` to use the ESM build. The splitChunks `name()` in webpack.common.js
-// would currently name every ESM locale `node_modules.date-fns.esm`, merging them all into that
-// initial bundle instead of emitting one chunk per locale.
+// TODO: drop `/index.js` to use the ESM build, which the suffix bypasses (planned with date-fns v4).
 /* eslint-disable @typescript-eslint/naming-convention -- keys are date-fns locale codes */
 const LOCALE_IMPORTERS = {
     af: () => import('date-fns/locale/af/index.js'),

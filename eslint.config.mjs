@@ -19,7 +19,11 @@ export default tseslint.config(
     tseslint.configs.recommended,
     // @ts-expect-error Harmless type mismatch in dependency
     comments.recommended,
-    compat.configs['flat/recommended'],
+    // Browser compatibility only matters for the client, not for Node tooling
+    {
+        ...compat.configs['flat/recommended'],
+        files: [ 'src/**/*.{js,jsx,ts,tsx}' ]
+    },
     importPlugin.flatConfigs.errors,
     sonarjs.configs.recommended,
 
@@ -252,6 +256,8 @@ export default tseslint.config(
                 }
             },
             polyfills: [
+                // ECMAScript APIs are polyfilled by @vitejs/plugin-legacy (core-js, based on usage)
+                'es:all',
                 'Promise',
                 // whatwg-fetch
                 'fetch',

@@ -2,8 +2,8 @@
  * Loaders for modules that are selected by name at runtime: route pages, legacy view controllers
  * and their HTML views, built-in plugins, translation files and Live TV provider editors.
  *
- * Each directory is scanned with `import.meta.glob`, which webpack (5.109+) and Vite both support
- * with the same syntax. Every matched file becomes its own lazily loaded chunk.
+ * Each directory is scanned with `import.meta.glob`. Every matched file becomes its own lazily
+ * loaded chunk.
  */
 
 import type { ComponentType } from 'react';

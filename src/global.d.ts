@@ -1,3 +1,5 @@
+/// <reference types="vite/client" />
+
 export declare global {
     import { ApiClient, Events } from 'jellyfin-apiclient';
     import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client/models/base-item-dto';
@@ -118,24 +120,9 @@ export declare global {
         'viewshow': CustomEvent;
     }
 
-    // Supported by webpack (5.109+) and Vite with the same syntax.
-    // Remove once `vite/client` types are included, since they declare the same property.
-    interface ImportMeta {
-        glob: import('vite').ImportGlobFunction;
-    }
-
     const __COMMIT_SHA__: string;
     const __JF_BUILD_VERSION__: string;
     const __PACKAGE_JSON_NAME__: string;
     const __PACKAGE_JSON_VERSION__: string;
     const __USE_SYSTEM_FONTS__: boolean;
-
-    // Provided by the bundler (webpack and Vite both define these).
-    interface ImportMetaEnv {
-        DEV: boolean;
-    }
-
-    interface ImportMeta {
-        readonly env: ImportMetaEnv;
-    }
 }
