@@ -118,6 +118,12 @@ export declare global {
         'viewshow': CustomEvent;
     }
 
+    // Supported by webpack (5.109+) and Vite with the same syntax.
+    // Remove once `vite/client` types are included, since they declare the same property.
+    interface ImportMeta {
+        glob: import('vite/types/importGlob').ImportGlobFunction;
+    }
+
     const __COMMIT_SHA__: string;
     const __JF_BUILD_VERSION__: string;
     const __PACKAGE_JSON_NAME__: string;
