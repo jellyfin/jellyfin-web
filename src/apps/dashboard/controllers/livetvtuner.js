@@ -110,7 +110,7 @@ function submitForm(page) {
     const api = ServerConnections.getApi();
     if (!api) throw new Error('No API instance available');
     getLiveTvApi(api).addTunerHost({
-        tunerHost: info
+        tunerHostInfo: info
     }).then(function () {
         Dashboard.processServerConfigurationUpdateResult();
         Dashboard.navigate('dashboard/livetv');
