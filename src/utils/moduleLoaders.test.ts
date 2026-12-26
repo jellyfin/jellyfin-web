@@ -12,7 +12,7 @@ import type { AsyncRoute } from 'components/router/AsyncRoute';
 import type { LegacyRoute } from 'components/router/LegacyRoute';
 import config from 'config.json';
 import { AppType } from 'constants/appType';
-import locales from 'lib/globalize/locales';
+import { getTranslationFile, LOCALES } from 'constants/locales';
 
 import { normalizeModuleKey, type ModuleLoader } from './moduleKey';
 import {
@@ -169,14 +169,14 @@ describe('Utils: moduleLoaders', () => {
     describe('Plugins and translations', () => {
         it('Should find the built-in plugins and locales', () => {
             expect(config.plugins.length).toBeGreaterThan(10);
-            expect(locales.length).toBeGreaterThan(50);
+            expect(LOCALES.length).toBeGreaterThan(50);
         });
 
         it.each(config.plugins)('Should resolve the built-in plugin "%s"', plugin => {
             expect(importPlugin.has(plugin)).toBe(true);
         });
 
-        it.each(locales.map(({ path }) => path))(
+        it.each(LOCALES.map(locale => `${getTranslationFile(locale)}.json`))(
             'Should resolve the translation file "%s"',
             path => {
                 expect(importStrings.has(path)).toBe(true);
