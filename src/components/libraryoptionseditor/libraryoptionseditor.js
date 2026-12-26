@@ -558,7 +558,7 @@ export function setContentType(parent, contentType) {
         parent.querySelector('.chkEnableEmbeddedEpisodeInfosContainer').classList.add('hide');
     }
 
-    if (contentType === 'tvshows' || contentType === 'movies' || contentType === 'musicvideos' || contentType === 'mixed') {
+    if (!contentType /* Mixed */ || contentType === 'tvshows' || contentType === 'movies' || contentType === 'musicvideos' || contentType === 'mixed') {
         parent.querySelector('.fldAllowEmbeddedSubtitlesContainer').classList.remove('hide');
         parent.querySelector('.subtitleDownloadSettings').classList.remove('hide');
     } else {
