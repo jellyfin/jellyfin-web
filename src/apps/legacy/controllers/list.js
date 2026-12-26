@@ -12,10 +12,19 @@ import { ServerConnections } from 'lib/jellyfin-apiclient';
 import 'elements/emby-itemscontainer/emby-itemscontainer';
 import 'elements/emby-scroller/emby-scroller';
 import LibraryMenu from 'scripts/libraryMenu';
+import { getItemTypeTitle } from 'utils/itemTitle';
 import { CollectionType } from '@jellyfin/sdk/lib/generated-client/models/collection-type';
 import { PersonKind } from '@jellyfin/sdk/lib/generated-client/models/person-kind';
 import { ItemSortBy } from '@jellyfin/sdk/lib/generated-client/models/item-sort-by';
 import { stopMultiSelect } from 'components/multiSelect/multiSelect';
+import viewManager from 'components/viewManager/viewManager';
+
+/** The collection types of sections that are not created by an administrator. */
+const BUILT_IN_SECTIONS = new Set([
+    CollectionType.Boxsets,
+    CollectionType.Folders,
+    CollectionType.Playlists
+]);
 
 /** The translation keys for the titles of lists that display all items of a type. */
 const LIST_TITLE_KEYS = new Map([
@@ -38,6 +47,13 @@ const LIST_TITLE_KEYS = new Map([
     [ 'Video', 'HeaderVideos' ],
     [ 'Video,MusicVideo', 'HeaderVideos' ]
 ]);
+
+/** Gets the title of the section that a list belongs to, or the type of the item that contains it. */
+function getSectionTitle(params, item) {
+    if (params.IsFavorite === 'true') return globalize.translate('Favorites');
+    if (params.type === 'tag') return globalize.translate('LabelTag');
+    return BUILT_IN_SECTIONS.has(item?.CollectionType) ? '' : getItemTypeTitle(item);
+}
 
 function getInitialLiveTvQuery(instance, params, startIndex = 0, limit = 300) {
     const query = {
@@ -677,7 +693,9 @@ class ItemsView {
         }
 
         function setTitle(item) {
-            LibraryMenu.setTitle(getTitle(item) || '');
+            const title = getTitle(item) || '';
+            LibraryMenu.setTitle(title);
+            viewManager.setDocumentTitle(view, title, getSectionTitle(params, item));
 
             if (item && item.CollectionType === CollectionType.Playlists) {
                 hideOrShowAll(view.querySelectorAll('.btnNewItem'), false);

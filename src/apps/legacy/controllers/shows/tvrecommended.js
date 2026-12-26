@@ -5,6 +5,7 @@ import layoutManager from 'components/layoutManager';
 import loading from 'components/loading/loading';
 import * as mainTabsManager from 'components/maintabsmanager';
 import { playbackManager } from 'components/playback/playbackmanager';
+import viewManager from 'components/viewManager/viewManager';
 import dom from 'utils/dom';
 import globalize from 'lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
@@ -365,10 +366,12 @@ export default function (view, params) {
                 apiClient.getItem(apiClient.getCurrentUserId(), parentId).then(function (item) {
                     view.setAttribute('data-title', item.Name);
                     libraryMenu.setTitle(item.Name);
+                    viewManager.setDocumentTitle(view, item.Name);
                 });
             } else {
                 view.setAttribute('data-title', globalize.translate('Shows'));
                 libraryMenu.setTitle(globalize.translate('Shows'));
+                viewManager.setDocumentTitle(view, globalize.translate('Shows'));
             }
         }
 

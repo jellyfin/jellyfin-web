@@ -140,7 +140,7 @@ const PLAYBACK_METHODS = {
  * 4. The app.
  */
 
-/** The parameters that pages outside of the dashboard need to find their content. */
+/** The parameters that pages outside of the dashboard need to find their content, if the URL has none. */
 const CONTENT_PARAMS = 'id=test-id&parentId=test-id&serverId=test-id&topParentId=test-id&userId=test-id';
 
 let currentApp: App | undefined;
@@ -175,8 +175,11 @@ async function startApp(app: App) {
 
 /** Opens a page of the app, and waits until it is displayed. */
 export async function openPage(app: App, url: string) {
+    // The setup wizard can only be opened if it is not completed
+    SERVER_INFO.StartupWizardCompleted = !url.startsWith('wizard/');
+
     const [ path, query ] = url.split('?');
-    const params = [ query, app !== 'dashboard' && CONTENT_PARAMS ].filter(Boolean).join('&');
+    const params = query ?? (app === 'dashboard' ? '' : CONTENT_PARAMS);
     const isSamePage = app === currentApp && window.location.hash.startsWith(`#/${path}?`);
 
     // Both React and legacy pages trigger this event when they are displayed

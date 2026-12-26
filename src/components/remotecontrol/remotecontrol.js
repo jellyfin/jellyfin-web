@@ -10,6 +10,7 @@ import { clearBackdrop, setBackdrops } from '../backdrop/backdrop';
 import listView from '../listview/listview';
 import imageLoader from '../images/imageLoader';
 import { playbackManager } from '../playback/playbackmanager';
+import viewManager from '../viewManager/viewManager';
 import Events from '../../utils/events.ts';
 import { appHost } from '../apphost';
 import globalize from '../../lib/globalize';
@@ -93,9 +94,9 @@ function showSubtitleMenu(context, player, button) {
 
 function updateNowPlayingInfo(context, state, serverId) {
     const item = state.NowPlayingItem;
-    const displayName = item ?
-        getItemTextLines(item).map(escapeHtml).join(' - ') :
-        '';
+    const textLines = item ? getItemTextLines(item) : [];
+    const displayName = textLines.map(escapeHtml).join(' - ');
+    viewManager.setDocumentTitle(context.closest('.page'), textLines.join(' - '));
     if (item) {
         const nowPlayingServerId = (item.ServerId || serverId);
         if (item.Type == 'AudioBook' || item.Type == 'Audio' || item.MediaStreams[0].Type == 'Audio') {

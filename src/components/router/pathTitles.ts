@@ -1,5 +1,6 @@
 /** Path prefixes of the pages in a section, and the translation key for the title of the section. */
 const SECTION_TITLE_KEYS: [string, string][] = [
+    ['/configurationpage', 'TabPlugins'],
     ['/dashboard/libraries/', 'HeaderLibraries'],
     ['/dashboard/livetv/', 'LiveTV'],
     ['/dashboard/logs/', 'TabLogs'],
@@ -8,8 +9,11 @@ const SECTION_TITLE_KEYS: [string, string][] = [
     ['/dashboard/tasks/', 'TabScheduledTasks'],
     ['/dashboard/users/', 'HeaderUsers'],
     // The dashboard must be after the sections that are part of it
+    ['/configurationpage', 'TabDashboard'],
     ['/dashboard', 'TabDashboard'],
+    ['/metadata', 'TabDashboard'],
     ['/mypreferences', 'Settings'],
+    ['/queue', 'Queue'],
     ['/search', 'Search']
 ];
 

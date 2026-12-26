@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { resetDocumentTitle, setDefaultDocumentTitle, setDocumentTitle, setLegacyDocumentTitle } from './documentTitle';
+import { resetDocumentTitle, setDefaultDocumentTitle, setDocumentTitle } from './documentTitle';
 
 describe('document title', () => {
     beforeEach(() => {
@@ -36,15 +36,5 @@ describe('document title', () => {
         expect(document.title).toBe('Settings | My Server');
         setDocumentTitle('My Server');
         expect(document.title).toBe('My Server');
-    });
-
-    it('Should only use the titles of legacy pages if no other page is displayed', () => {
-        setLegacyDocumentTitle('Subtitles');
-        expect(document.title).toBe('Subtitles');
-        setLegacyDocumentTitle('');
-        expect(document.title).toBe('My Server');
-        setDocumentTitle('Profile');
-        setLegacyDocumentTitle('Alice');
-        expect(document.title).toBe('Profile | My Server');
     });
 });

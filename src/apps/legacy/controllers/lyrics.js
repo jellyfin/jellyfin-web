@@ -8,11 +8,13 @@ import layoutManager from 'components/layoutManager';
 import { playbackManager } from 'components/playback/playbackmanager';
 import scrollManager from 'components/scrollManager';
 import focusManager from 'components/focusManager';
+import viewManager from 'components/viewManager/viewManager';
 import globalize from 'lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import keyboardNavigation from 'scripts/keyboardNavigation';
 import LibraryMenu from 'scripts/libraryMenu';
 import Events from 'utils/events';
+import { getItemTypeTitle } from 'utils/itemTitle';
 
 import 'styles/lyrics.scss';
 
@@ -222,6 +224,12 @@ export default function (view) {
 
             const state = playbackManager.getPlayerState(player);
             currentItem = state.NowPlayingItem;
+            viewManager.setDocumentTitle(
+                view,
+                globalize.translate('Lyrics'),
+                currentItem.Name,
+                getItemTypeTitle(currentItem)
+            );
 
             const serverId = state.NowPlayingItem.ServerId;
             const itemId = state.NowPlayingItem.Id;

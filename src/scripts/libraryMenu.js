@@ -22,7 +22,7 @@ import browser from './browser';
 import imageHelper from '../utils/image';
 import { getMenuLinks } from '../scripts/settings/webSettings';
 import Dashboard, { pageClassOn } from '../utils/dashboard';
-import { setDefaultDocumentTitle, setLegacyDocumentTitle } from '../utils/documentTitle';
+import { setDefaultDocumentTitle } from '../utils/documentTitle';
 import Events from '../utils/events.ts';
 import { getParameterByName } from '../utils/url.ts';
 import datetime from '../scripts/datetime';
@@ -744,8 +744,6 @@ function setDefaultTitle () {
         pageTitleElement.style.backgroundImage = null;
         pageTitleElement.innerHTML = '';
     }
-
-    setLegacyDocumentTitle();
 }
 
 function setTitle (title) {
@@ -770,8 +768,6 @@ function setTitle (title) {
         pageTitleElement.style.backgroundImage = null;
         pageTitleElement.innerText = html || '';
     }
-
-    setLegacyDocumentTitle(title);
 }
 
 function setTransparentMenu (transparent) {

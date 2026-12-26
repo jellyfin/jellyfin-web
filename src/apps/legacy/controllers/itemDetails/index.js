@@ -28,6 +28,7 @@ import ItemDetailsMetadataList from 'components/itemDetails/ItemDetailsMetadataL
 import { playbackManager } from 'components/playback/playbackmanager';
 import { appRouter } from 'components/router/appRouter';
 import itemShortcuts from 'components/shortcuts';
+import viewManager from 'components/viewManager/viewManager';
 import { AppFeature } from 'constants/appFeature';
 import { EventType } from 'constants/eventType';
 import { ItemAction } from 'constants/itemAction';
@@ -36,6 +37,7 @@ import { ServerConnections } from 'lib/jellyfin-apiclient';
 import browser from 'scripts/browser';
 import datetime from 'scripts/datetime';
 import dom from 'utils/dom';
+import { getItemTitle, getItemTypeTitle } from 'utils/itemTitle';
 import { renderComponent } from 'utils/reactUtils';
 import { download } from 'scripts/fileDownloader';
 import libraryMenu from 'scripts/libraryMenu';
@@ -553,10 +555,16 @@ function renderHeaderBackdrop(page, item, apiClient) {
     return hasbackdrop;
 }
 
+function updateTitle(page, item) {
+    // The header is blank, since the name is already displayed on the page
+    libraryMenu.setTitle('');
+    viewManager.setDocumentTitle(page, getItemTitle(item, itemHelper.getDisplayName(item)), getItemTypeTitle(item));
+}
+
 function reloadFromItem(instance, page, params, item, user) {
     const apiClient = ServerConnections.getApiClient(item.ServerId);
 
-    libraryMenu.setTitle('');
+    updateTitle(page, item);
     unmount(instance);
 
     // Start rendering the artwork first
@@ -2139,7 +2147,7 @@ export default function (view, params) {
 
             if (e.detail.isRestored) {
                 if (currentItem) {
-                    libraryMenu.setTitle('');
+                    updateTitle(page, currentItem);
                     renderTrackSelections(page, self, currentItem, true);
                     renderBackdrop(page, currentItem);
                     refreshSelectedVersion();

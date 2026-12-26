@@ -1,9 +1,9 @@
 let defaultTitle = 'Jellyfin';
-/** The titles of the current React page, or null if a legacy page is displayed. */
-let pageTitles: string[] | null = null;
+/** The titles of the current page and its sections. */
+let pageTitles: string[] = [];
 
 function updateDocumentTitle() {
-    const titles = [ ...(pageTitles ?? []), defaultTitle ].filter(Boolean);
+    const titles = [ ...pageTitles, defaultTitle ].filter(Boolean);
     // Remove duplicates, since a page can have the same title as its section or the server
     document.title = [ ...new Set(titles) ].join(' | ');
 }
@@ -29,14 +29,6 @@ export function setDocumentTitle(title?: string | null, sections: string[] = [])
 
 /** Clears the browser title when the current page is closed. */
 export function resetDocumentTitle() {
-    pageTitles = null;
+    pageTitles = [];
     updateDocumentTitle();
-}
-
-/**
- * Sets the browser title for a legacy page. React pages set their own title, so this does nothing for them.
- * @param title The page title. The default title is used if this is empty.
- */
-export function setLegacyDocumentTitle(title?: string | null) {
-    if (!pageTitles) document.title = title || defaultTitle;
 }
