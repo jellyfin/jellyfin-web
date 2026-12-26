@@ -1711,7 +1711,10 @@ export class PlaybackManager {
             const liveStreamId = getPlayerData(player).streamInfo.liveStreamId;
             const lastMediaInfoQuery = getPlayerData(player).streamInfo.lastMediaInfoQuery;
 
-            const playSessionId = self.playSessionId(player);
+            // A reporting ID from PlaybackInfo alone does not imply an active encoding.
+            const playSessionId = player.playSessionId
+                ? player.playSessionId()
+                : getParam('playSessionId', getPlayerData(player).streamInfo.url || '');
 
             const currentItem = self.currentItem(player);
 
@@ -1751,7 +1754,7 @@ export class PlaybackManager {
                         result.MediaSources[0].hasAlternateVersions = currentMediaSource.hasAlternateVersions;
                         currentMediaSource = result.MediaSources[0];
 
-                        const streamInfo = createStreamInfo(apiClient, currentItem.MediaType, currentItem, currentMediaSource, ticks, player);
+                        const streamInfo = createStreamInfo(apiClient, currentItem.MediaType, currentItem, currentMediaSource, ticks, player, result.PlaySessionId);
                         streamInfo.fullscreen = currentPlayOptions.fullscreen;
                         streamInfo.lastMediaInfoQuery = lastMediaInfoQuery;
                         streamInfo.resetSubtitleOffset = false;
@@ -1794,6 +1797,8 @@ export class PlaybackManager {
         function setSrcIntoPlayer(apiClient, player, streamInfo) {
             const playerData = getPlayerData(player);
 
+            // A source switch sends progress for the original playback without a new start.
+            streamInfo.playbackStartTimeTicks = playerData.streamInfo?.playbackStartTimeTicks;
             playerData.streamInfo = streamInfo;
 
             return player.play(streamInfo).then(function () {
@@ -2753,7 +2758,7 @@ export class PlaybackManager {
                     mediaSourceId ||= item.Id;
                 }
 
-                return getPlaybackMediaSource(player, apiClient, deviceProfile, item, mediaSourceId, options).then(async (mediaSource) => {
+                return getPlaybackMediaSource(player, apiClient, deviceProfile, item, mediaSourceId, options).then(async ({ mediaSource, playSessionId }) => {
                     if (trackOptions.DefaultSecondarySubtitleStreamIndex != null) {
                         mediaSource.DefaultSecondarySubtitleStreamIndex = trackOptions.DefaultSecondarySubtitleStreamIndex;
                     }
@@ -2775,7 +2780,7 @@ export class PlaybackManager {
 
                     const playedItem = await getItemOfMediaSource(apiClient, item, mediaSource, sourceItem);
 
-                    const streamInfo = createStreamInfo(apiClient, item.MediaType, playedItem, mediaSource, startPosition, player);
+                    const streamInfo = createStreamInfo(apiClient, item.MediaType, playedItem, mediaSource, startPosition, player, playSessionId);
                     streamInfo.aspectRatio = playOptions.aspectRatio;
                     streamInfo.fullscreen = playOptions.fullscreen;
 
@@ -2829,8 +2834,8 @@ export class PlaybackManager {
                         allowAudioStreamCopy: null
                     };
 
-                    return getPlaybackMediaSource(player, apiClient, deviceProfile, item, options.mediaSourceId, mediaOptions).then(function (mediaSource) {
-                        return createStreamInfo(apiClient, item.MediaType, item, mediaSource, startPosition, player);
+                    return getPlaybackMediaSource(player, apiClient, deviceProfile, item, options.mediaSourceId, mediaOptions).then(function ({ mediaSource, playSessionId }) {
+                        return createStreamInfo(apiClient, item.MediaType, item, mediaSource, startPosition, player, playSessionId);
                     });
                 });
             });
@@ -2868,7 +2873,7 @@ export class PlaybackManager {
             });
         };
 
-        function createStreamInfo(apiClient, type, item, mediaSource, startPosition, player) {
+        function createStreamInfo(apiClient, type, item, mediaSource, startPosition, player, playSessionId) {
             const api = ServerConnections.getApi(item.ServerId);
             let mediaUrl;
             let contentType;
@@ -2958,7 +2963,8 @@ export class PlaybackManager {
                 tracks: getTextTracks(item, mediaSource),
                 mediaType: type,
                 liveStreamId: liveStreamId,
-                playSessionId: getParam('playSessionId', mediaUrl),
+                // Direct playback URLs can omit the ID returned by PlaybackInfo.
+                playSessionId: getParam('playSessionId', mediaUrl) || playSessionId || '',
                 title: item.Name
             };
 
@@ -3065,7 +3071,7 @@ export class PlaybackManager {
                             showPlaybackInfoErrorMessage(self, `PlaybackError.${MediaError.NO_MEDIA_ERROR}`);
                             return Promise.reject();
                         }
-                    });
+                    }).then(mediaSource => ({ mediaSource, playSessionId: playbackInfoResult.PlaySessionId }));
                 } else {
                     return Promise.reject();
                 }
