@@ -33,6 +33,7 @@ class TabbedView {
 
         let currentTabIndex = parseInt(params.tab || this.getDefaultTabIndex(params.parentId), 10);
         this.initialTabIndex = currentTabIndex;
+        this.currentTabIndex = currentTabIndex;
 
         function validateTabLoad(index) {
             return self.validateTabLoad ? self.validateTabLoad(index) : Promise.resolve();
@@ -69,6 +70,8 @@ class TabbedView {
                 previousTabController.onPause();
             }
 
+            self.currentTabIndex = newIndex;
+            self.setTitle(newIndex);
             loadTab(newIndex, previousIndex);
         }
 
@@ -86,7 +89,7 @@ class TabbedView {
     }
 
     onResume() {
-        this.setTitle();
+        this.setTitle(this.currentTabIndex);
         clearBackdrop();
 
         const currentTabController = this.currentTabController;
