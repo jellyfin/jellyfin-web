@@ -46,7 +46,7 @@ function getSections() {
         overlayText: false,
         centerText: true
     }, {
-        name: 'Videos',
+        name: 'HeaderVideos',
         types: 'Video,MusicVideo',
         id: 'favoriteVideos',
         shape: getBackdropShape(enableScrollX()),

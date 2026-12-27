@@ -160,7 +160,7 @@ function getSections() {
         overlayText: false,
         centerText: true
     }, {
-        name: 'LiveTvChannels',
+        name: 'Channels',
         types: 'LiveTVChannel',
         shape: getBackdropShape(enableScrollX()),
         showTitle: true,

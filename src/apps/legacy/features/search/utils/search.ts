@@ -91,7 +91,7 @@ export function getTitleFromType(type: BaseItemKind) {
         case BaseItemKind.LiveTvProgram:
             return 'Programs';
         case BaseItemKind.TvChannel:
-            return 'LiveTvChannels';
+            return 'Channels';
         case BaseItemKind.PhotoAlbum:
             return 'HeaderPhotoAlbums';
         case BaseItemKind.Photo:

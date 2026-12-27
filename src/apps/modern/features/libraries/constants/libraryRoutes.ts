@@ -22,7 +22,7 @@ export const LibraryRoutes: LibraryRoute[] = [
             },
             {
                 index: 2,
-                label: 'LiveTvChannels',
+                label: 'Channels',
                 view: LibraryTab.Channels
             },
             {

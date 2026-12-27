@@ -166,7 +166,7 @@ function getLandingScreenOptions(type) {
                 value: LibraryTab.Guide
             },
             {
-                name: globalize.translate('LiveTvChannels'),
+                name: globalize.translate('Channels'),
                 value: LibraryTab.Channels
             },
             {
