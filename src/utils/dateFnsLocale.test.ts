@@ -76,6 +76,19 @@ describe('Utils: dateFnsLocale', () => {
     });
 
     describe('Function: updateLocale', () => {
+        // Both orders are tested, so one of them has the older request finishing last whichever locale loads faster
+        it.each([
+            [ 'de', 'en-US' ],
+            [ 'en-US', 'de' ]
+        ])('Should keep the most recently requested locale (requested "%s", then "%s")', async (olderLocale, newerLocale) => {
+            const older = dateFnsLocale.updateLocale(olderLocale);
+            const newer = dateFnsLocale.updateLocale(newerLocale);
+            await Promise.all([ older, newer ]);
+
+            expect(dateFnsLocale.getLocale().code).toEqual(newerLocale);
+            expect(dateFnsLocale.getLocaleWithSuffix().locale.code).toEqual(newerLocale);
+        });
+
         it('Should import "fr-ca" locale', async () => {
             const expectedCode = 'fr-CA';
 
