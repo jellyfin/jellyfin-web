@@ -50,16 +50,6 @@ export function show(options) {
                     serverId: item.ServerId
                 });
                 break;
-            case 'queue':
-                playbackManager.queue({
-                    items: [item]
-                });
-                break;
-            case 'shuffle':
-                playbackManager.shuffle(item);
-                break;
-            default:
-                break;
         }
     });
 }
