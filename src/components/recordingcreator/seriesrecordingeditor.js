@@ -151,17 +151,6 @@ function embed(itemId, serverId, options) {
     loading.show();
     options = options || {};
 
-    const dialogOptions = {
-        removeOnClose: true,
-        scrollY: false
-    };
-
-    if (layoutManager.tv) {
-        dialogOptions.size = 'fullscreen';
-    } else {
-        dialogOptions.size = 'small';
-    }
-
     const dlg = options.context;
 
     dlg.classList.add('hide');
