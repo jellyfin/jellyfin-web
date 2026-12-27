@@ -718,7 +718,6 @@ export class PlaybackManager {
         let currentPairingId = null;
 
         this._playNextAfterEnded = true;
-        const playerStates = {};
 
         this._playQueueManager = new PlayQueueManager();
 
@@ -2184,13 +2183,6 @@ export class PlaybackManager {
             }
             if (!player.name) {
                 throw new Error('player name cannot be null');
-            }
-            let state = playerStates[player.name];
-
-            if (!state) {
-                playerStates[player.name] = {};
-                // eslint-disable-next-line sonarjs/no-dead-store
-                state = playerStates[player.name];
             }
 
             return player;
