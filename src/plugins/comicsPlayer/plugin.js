@@ -28,7 +28,6 @@ export class ComicsPlayer {
         this.type = PluginType.MediaPlayer;
         this.id = 'comicsplayer';
         this.priority = 1;
-        this.imageMap = new Map();
 
         this.previous = this.previous.bind(this);
         this.next = this.next.bind(this);
