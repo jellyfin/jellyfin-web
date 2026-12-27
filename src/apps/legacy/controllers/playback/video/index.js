@@ -1683,8 +1683,15 @@ export default function (view) {
     nowPlayingPositionSlider.enableKeyboardDragging();
     nowPlayingVolumeSlider.enableKeyboardDragging();
 
-    if (layoutManager.tv) {
+    if (layoutManager.tv || browser.firefox) {
         nowPlayingPositionSlider.classList.add('focusable');
+    }
+
+    if (!layoutManager.tv && browser.firefox) {
+        nowPlayingVolumeSlider.classList.add('focusable');
+        nowPlayingVolumeSlider.addEventListener('pointerup', function() {
+            nowPlayingVolumeSlider.blur();
+        });
     }
 
     nowPlayingDurationText.addEventListener('click', nowPlayingDurationTextClick);
