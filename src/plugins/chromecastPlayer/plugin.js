@@ -1,7 +1,7 @@
 import { LocationType } from '@jellyfin/sdk/lib/generated-client/models/location-type';
-import { PlaybackErrorCode } from '@jellyfin/sdk/lib/generated-client/models/playback-error-code';
 
 import { PluginType } from 'constants/pluginType';
+import { getPlaybackErrorKey } from 'utils/playbackError';
 
 import appSettings from '../../scripts/settings/appSettings';
 import * as userSettings from '../../scripts/settings/userSettings';
@@ -16,25 +16,6 @@ import { getItems } from 'lib/jellyfin-apiclient/utils/getItems';
 // Based on https://github.com/googlecast/CastVideos-chrome/blob/master/CastVideos.js
 
 const PlayerName = 'Google Cast';
-
-/**
- * Maps a PlaybackErrorCode sent by the Chromecast receiver to a translation key.
- * Unknown or missing codes fall back to the generic Cast error message.
- * @param {string|undefined} errorCode
- * @returns {string}
- */
-function getPlaybackErrorKey(errorCode) {
-    switch (errorCode) {
-        case PlaybackErrorCode.NoCompatibleStream:
-            // Keep in sync with playbackmanager's validatePlaybackInfoResult
-            return 'PlaybackErrorNoCompatibleStream';
-        case PlaybackErrorCode.NotAllowed:
-        case PlaybackErrorCode.RateLimitExceeded:
-            return `PlaybackError.${errorCode}`;
-        default:
-            return 'MessagePlaybackError';
-    }
-}
 
 /*
  * Some async CastSDK function are completed with callbacks.
@@ -192,7 +173,7 @@ class CastPlayer {
             // The receiver sends the error code in `message` (not `data`)
             const errorCode = message.message;
             setTimeout(function () {
-                alertText(globalize.translate(getPlaybackErrorKey(errorCode)), globalize.translate('HeaderPlaybackError'));
+                alertText(globalize.translate(getPlaybackErrorKey(errorCode, 'MessagePlaybackError')), globalize.translate('HeaderPlaybackError'));
             }, 300);
         } else if (message.type === 'connectionerror') {
             setTimeout(function () {

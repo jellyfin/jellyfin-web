@@ -5,7 +5,6 @@ import { ItemSortBy } from '@jellyfin/sdk/lib/generated-client/models/item-sort-
 import { LocationType } from '@jellyfin/sdk/lib/generated-client/models/location-type';
 import { MediaType } from '@jellyfin/sdk/lib/generated-client/models/media-type';
 import { PlaybackOrder } from '@jellyfin/sdk/lib/generated-client/models/playback-order';
-import { PlaybackErrorCode } from '@jellyfin/sdk/lib/generated-client/models/playback-error-code';
 import { getMediaInfoApi } from '@jellyfin/sdk/lib/utils/api/media-info-api';
 import Screenfull from 'screenfull';
 
@@ -35,6 +34,7 @@ import { ServerConnections } from 'lib/jellyfin-apiclient';
 import { OutboundWebSocketMessageType } from '@jellyfin/sdk/lib/websocket';
 import { MediaError } from 'types/mediaError';
 import { getMediaError } from 'utils/mediaError';
+import { getPlaybackErrorKey } from 'utils/playbackError';
 import { bindSkipSegment } from './skipsegment.ts';
 import * as bitrateTest from 'utils/bitrateTest';
 
@@ -627,11 +627,8 @@ function supportsDirectPlay(apiClient, item, mediaSource) {
  */
 function validatePlaybackInfoResult(instance, result) {
     if (result.ErrorCode) {
-        // NOTE: To avoid needing to retranslate the "NoCompatibleStream" message,
-        // we need to keep the key in the same format.
-        const errMessage = result.ErrorCode === PlaybackErrorCode.NoCompatibleStream ?
-            'PlaybackErrorNoCompatibleStream' : `PlaybackError.${result.ErrorCode}`;
-        showPlaybackInfoErrorMessage(instance, errMessage);
+        showPlaybackInfoErrorMessage(instance,
+            getPlaybackErrorKey(result.ErrorCode, `PlaybackError.${MediaError.SERVER_ERROR}`));
         return false;
     }
 
