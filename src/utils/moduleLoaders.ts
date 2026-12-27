@@ -4,6 +4,10 @@
  *
  * Each directory is scanned with `import.meta.glob`. Every matched file becomes its own lazily
  * loaded chunk.
+ *
+ * Route globs skip the route tables (`routes.tsx`, `asyncRoutes/`, `legacyRoutes/`, …) and pages
+ * the routers import statically: they are never loaded by name, and a module that is also imported
+ * statically stays in its importer's chunk, so listing it here only adds an unused loader.
  */
 
 import type { ComponentType } from 'react';
@@ -43,6 +47,9 @@ export const importDashboardRoute = createModuleLoader(
         '../apps/dashboard/routes/**/*.js',
         '../apps/dashboard/routes/**/*.ts',
         '../apps/dashboard/routes/**/*.tsx',
+        '!../apps/dashboard/routes/routes.tsx',
+        '!../apps/dashboard/routes/_asyncRoutes.ts',
+        '!../apps/dashboard/routes/_legacyRoutes.ts',
         '!../apps/dashboard/routes/**/*.test.*',
         '!../apps/dashboard/routes/**/*.stories.*',
         '!../apps/dashboard/routes/**/*.d.ts'
@@ -56,6 +63,11 @@ export const importModernRoute = createModuleLoader(
         '../apps/modern/routes/**/*.js',
         '../apps/modern/routes/**/*.ts',
         '../apps/modern/routes/**/*.tsx',
+        '!../apps/modern/routes/routes.tsx',
+        '!../apps/modern/routes/asyncRoutes/**',
+        '!../apps/modern/routes/legacyRoutes/**',
+        // Imported by routes.tsx, since it combines new controls with the legacy view
+        '!../apps/modern/routes/video/**',
         '!../apps/modern/routes/**/*.test.*',
         '!../apps/modern/routes/**/*.stories.*',
         '!../apps/modern/routes/**/*.d.ts'
@@ -69,6 +81,9 @@ export const importLegacyRoute = createModuleLoader(
         '../apps/legacy/routes/**/*.js',
         '../apps/legacy/routes/**/*.ts',
         '../apps/legacy/routes/**/*.tsx',
+        '!../apps/legacy/routes/routes.tsx',
+        '!../apps/legacy/routes/asyncRoutes/**',
+        '!../apps/legacy/routes/legacyRoutes/**',
         '!../apps/legacy/routes/**/*.test.*',
         '!../apps/legacy/routes/**/*.stories.*',
         '!../apps/legacy/routes/**/*.d.ts'
@@ -133,15 +148,15 @@ export const importLegacyView = createModuleLoader(
     '../apps/legacy/controllers/'
 );
 
-/** Loads a built-in plugin, for example `playAccessValidation/plugin`. */
+/**
+ * Loads a built-in plugin, for example `playAccessValidation/plugin`. Only the `plugin` entry of
+ * each plugin directory is a plugin; the other files are its own modules.
+ */
 export const importPlugin = createModuleLoader(
     import.meta.glob<PluginModule>([
-        '../plugins/**/*.js',
-        '../plugins/**/*.ts',
-        '../plugins/**/*.tsx',
-        '!../plugins/**/*.test.*',
-        '!../plugins/**/*.stories.*',
-        '!../plugins/**/*.d.ts'
+        '../plugins/*/plugin.js',
+        '../plugins/*/plugin.ts',
+        '../plugins/*/plugin.tsx'
     ]),
     '../plugins/'
 );
