@@ -709,6 +709,17 @@ function sortPlayerTargets(a, b) {
     return aVal.localeCompare(bVal);
 }
 
+function getPlayerData(player) {
+    if (!player) {
+        throw new Error('player cannot be null');
+    }
+    if (!player.name) {
+        throw new Error('player name cannot be null');
+    }
+
+    return player;
+}
+
 export class PlaybackManager {
     constructor() {
         const self = this;
@@ -2176,17 +2187,6 @@ export class PlaybackManager {
 
             return playWithIntros(items, options);
         };
-
-        function getPlayerData(player) {
-            if (!player) {
-                throw new Error('player cannot be null');
-            }
-            if (!player.name) {
-                throw new Error('player name cannot be null');
-            }
-
-            return player;
-        }
 
         self.getPlayerState = function (player, item, mediaSource) {
             player = player || self._currentPlayer;
