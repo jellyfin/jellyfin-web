@@ -1,7 +1,7 @@
 import { waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
-import { openPage } from './openPage';
+import { openPage, playNextItem } from './openPage';
 
 /** The app, URL, and expected title of every page. The names of the server and all items are set in openPage. */
 const PAGES: [ app: 'dashboard' | 'legacy' | 'modern' | 'offline', url: string, title: string ][] = [
@@ -114,9 +114,26 @@ const PAGES: [ app: 'dashboard' | 'legacy' | 'modern' | 'offline', url: string, 
     [ 'offline', 'home', 'Server Unavailable | Jellyfin' ]
 ];
 
+/** The app, URL, and expected title of the pages that display the current item of the player, after the item changed. */
+const PLAYER_PAGES: typeof PAGES = [
+    [ 'legacy', 'lyrics', 'Lyrics | Next Name | Movie | My Server' ],
+    [ 'legacy', 'queue', 'Next Name | Queue | My Server' ],
+    [ 'legacy', 'video', 'Next Name | Movie | My Server' ],
+
+    [ 'modern', 'lyrics', 'Lyrics | Next Name | Movie | My Server' ],
+    [ 'modern', 'queue', 'Next Name | Queue | My Server' ],
+    [ 'modern', 'video', 'Next Name | Movie | My Server' ]
+];
+
 describe('page titles', () => {
     it.each(PAGES)('%s: /%s has the title "%s"', async (app, url, title) => {
         await openPage(app, url);
         await waitFor(() => expect(document.title).toBe(title));
     }, 20_000); // Starting the app can take a while
+
+    it.each(PLAYER_PAGES)('%s: /%s has the title "%s" after the next item starts', async (app, url, title) => {
+        await openPage(app, url);
+        playNextItem();
+        await waitFor(() => expect(document.title).toBe(title));
+    }, 20_000);
 });

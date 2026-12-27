@@ -3,6 +3,8 @@ import React from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { expect, vi } from 'vitest';
 
+import Events from 'utils/events';
+
 /*
  * This file runs the whole app in a test: with the real pages, but with a fake server and a fake player.
  */
@@ -119,8 +121,10 @@ vi.stubGlobal('fetch', (request: Request | string) => {
 });
 
 /*
- * 3. The fake player: always plays the same item, so the queue, the lyrics, and the video player can be opened.
+ * 3. The fake player: always plays an item, so the queue, the lyrics, and the video player can be opened.
  */
+
+let nowPlayingItem = ITEM;
 
 const PLAYER = {
     name: 'Test Player',
@@ -133,8 +137,14 @@ const PLAYER = {
 const PLAYBACK_METHODS = {
     getCurrentPlayer: () => PLAYER,
     getPlayerInfo: () => ({ supportedCommands: [] }),
-    getPlayerState: () => ({ NowPlayingItem: ITEM, NowPlayingQueue: [], PlayState: {} })
+    getPlayerState: () => ({ NowPlayingItem: nowPlayingItem, NowPlayingQueue: [], PlayState: {} })
 };
+
+/** Starts to play another item, like the player does when the current item ends. */
+export function playNextItem() {
+    nowPlayingItem = { ...ITEM, Id: 'next-id', Name: 'Next Name' };
+    Events.trigger(PLAYER, 'playbackstart', [ PLAYBACK_METHODS.getPlayerState() ]);
+}
 
 /*
  * 4. The app.
@@ -177,6 +187,7 @@ async function startApp(app: App) {
 export async function openPage(app: App, url: string) {
     // The setup wizard can only be opened if it is not completed
     SERVER_INFO.StartupWizardCompleted = !url.startsWith('wizard/');
+    nowPlayingItem = ITEM;
 
     const [ path, query ] = url.split('?');
     const params = query ?? (app === 'dashboard' ? '' : CONTENT_PARAMS);
