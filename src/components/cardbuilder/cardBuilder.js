@@ -197,8 +197,6 @@ function buildCardsHtmlInternal(items, options) {
                     if (isVertical) {
                         html += '</div>';
                     }
-                    // eslint-disable-next-line sonarjs/no-dead-store
-                    hasOpenSection = false;
                 }
 
                 if (isVertical) {
@@ -216,12 +214,6 @@ function buildCardsHtmlInternal(items, options) {
         }
 
         if (options.rows && itemsInRow === 0) {
-            if (hasOpenRow) {
-                html += '</div>';
-                // eslint-disable-next-line sonarjs/no-dead-store
-                hasOpenRow = false;
-            }
-
             html += '<div class="cardColumn">';
             hasOpenRow = true;
         }
