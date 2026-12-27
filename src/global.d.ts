@@ -121,7 +121,7 @@ export declare global {
     // Supported by webpack (5.109+) and Vite with the same syntax.
     // Remove once `vite/client` types are included, since they declare the same property.
     interface ImportMeta {
-        glob: import('vite/types/importGlob').ImportGlobFunction;
+        glob: import('vite').ImportGlobFunction;
     }
 
     const __COMMIT_SHA__: string;
