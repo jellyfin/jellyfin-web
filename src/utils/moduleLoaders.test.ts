@@ -85,32 +85,38 @@ const viewLoaders = {
     [AppType.Wizard]: [ importWizardController, importWizardView ]
 } as const;
 
+/** Route tables and statically imported pages, which the route globs skip */
+const DASHBOARD_ROUTE_TABLES = /^(?:routes\.tsx|_asyncRoutes\.ts|_legacyRoutes\.ts)$/;
+const MODERN_ROUTE_TABLES = /^(?:routes\.tsx|(?:asyncRoutes|legacyRoutes|video)\/)/;
+const LEGACY_ROUTE_TABLES = /^(?:routes\.tsx|(?:asyncRoutes|legacyRoutes)\/)/;
+
 /**
  * Each scanned directory, whether its glob is recursive, the files it should match, whether it
  * excludes test, story and type declaration files (only the code globs do), and its loader.
+ * The optional last item lists files of the directory that the glob deliberately skips.
  */
-const directories: [string, boolean, RegExp, boolean, ModuleLoader<unknown>][] = [
-    [ 'apps/dashboard/routes', true, /\.(js|tsx?)$/, true, importDashboardRoute ],
-    [ 'apps/modern/routes', true, /\.(js|tsx?)$/, true, importModernRoute ],
-    [ 'apps/legacy/routes', true, /\.(js|tsx?)$/, true, importLegacyRoute ],
+const directories: [string, boolean, RegExp, boolean, ModuleLoader<unknown>, RegExp?][] = [
+    [ 'apps/dashboard/routes', true, /\.(js|tsx?)$/, true, importDashboardRoute, DASHBOARD_ROUTE_TABLES ],
+    [ 'apps/modern/routes', true, /\.(js|tsx?)$/, true, importModernRoute, MODERN_ROUTE_TABLES ],
+    [ 'apps/legacy/routes', true, /\.(js|tsx?)$/, true, importLegacyRoute, LEGACY_ROUTE_TABLES ],
     [ 'apps/dashboard/controllers', true, /\.(js|ts)$/, true, importDashboardController ],
     [ 'apps/dashboard/controllers', true, /\.html$/, false, importDashboardView ],
     [ 'apps/wizard/controllers', true, /\.(js|ts)$/, true, importWizardController ],
     [ 'apps/wizard/controllers', true, /\.html$/, false, importWizardView ],
     [ 'apps/legacy/controllers', true, /\.(js|ts)$/, true, importLegacyController ],
     [ 'apps/legacy/controllers', true, /\.html$/, false, importLegacyView ],
-    [ 'plugins', true, /\.(js|tsx?)$/, true, importPlugin ],
+    [ 'plugins', true, /^[^/]+\/plugin\.(js|tsx?)$/, true, importPlugin ],
     [ 'strings', false, /\.json$/, false, importStrings ],
     [ 'components/tvproviders', false, /\.(js|ts)$/, true, importTvProvider ]
 ];
 
 describe('Utils: moduleLoaders', () => {
     describe('Directory coverage', () => {
-        it.each(directories)('Should resolve exactly the modules in %s (%s)', (dir, recursive, pattern, excludes, loader) => {
+        it.each(directories)('Should resolve exactly the modules in %s (%s)', (dir, recursive, pattern, excludes, loader, skipped) => {
             const files = listFiles(dir, recursive).filter(file => pattern.test(file));
             expect(files.length).toBeGreaterThan(0);
 
-            const included = files.filter(file => !excludes || !isExcluded(file));
+            const included = files.filter(file => (!excludes || !isExcluded(file)) && !skipped?.test(file));
             for (const file of files) {
                 expect(loader.has(file), file).toBe(included.includes(file));
             }
