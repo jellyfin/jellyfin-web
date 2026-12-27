@@ -720,6 +720,21 @@ function getPlayerData(player) {
     return player;
 }
 
+function getCurrentTicks(player) {
+    if (!player) {
+        throw new Error('player cannot be null');
+    }
+
+    let playerTime = Math.floor(10000 * (player).currentTime());
+
+    const streamInfo = getPlayerData(player).streamInfo;
+    if (streamInfo) {
+        playerTime += getPlayerData(player).streamInfo.transcodingOffsetTicks || 0;
+    }
+
+    return playerTime;
+}
+
 export class PlaybackManager {
     constructor() {
         const self = this;
@@ -2278,21 +2293,6 @@ export class PlaybackManager {
 
             return playerDuration;
         };
-
-        function getCurrentTicks(player) {
-            if (!player) {
-                throw new Error('player cannot be null');
-            }
-
-            let playerTime = Math.floor(10000 * (player).currentTime());
-
-            const streamInfo = getPlayerData(player).streamInfo;
-            if (streamInfo) {
-                playerTime += getPlayerData(player).streamInfo.transcodingOffsetTicks || 0;
-            }
-
-            return playerTime;
-        }
 
         // Only used internally
         self.getCurrentTicks = getCurrentTicks;
