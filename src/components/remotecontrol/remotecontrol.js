@@ -173,7 +173,8 @@ function updateNowPlayingInfo(context, state, serverId) {
             positionTo: contextButton
         };
         const apiClient = ServerConnections.getApiClient(item.ServerId);
-        apiClient.getItem(apiClient.getCurrentUserId(), item.Id).then(function (fullItem) {
+        const fullItemPromise = apiClient.getItem(apiClient.getCurrentUserId(), item.Id);
+        fullItemPromise.then(function (fullItem) {
             apiClient.getCurrentUser().then(function (user) {
                 contextButton.addEventListener('click', function () {
                     itemContextMenu.show(Object.assign({
@@ -187,7 +188,7 @@ function updateNowPlayingInfo(context, state, serverId) {
         });
         setImageUrl(context, state, url);
         setBackdrops([item]);
-        apiClient.getItem(apiClient.getCurrentUserId(), item.Id).then(function (fullItem) {
+        fullItemPromise.then(function (fullItem) {
             const userData = fullItem.UserData || {};
             const likes = userData.Likes == null ? '' : userData.Likes;
             context.querySelector('.nowPlayingPageUserDataButtonsTitle').innerHTML = '<button is="emby-ratingbutton" type="button" class="paper-icon-button-light" data-id="' + fullItem.Id + '" data-serverid="' + fullItem.ServerId + '" data-itemtype="' + fullItem.Type + '" data-likes="' + likes + '" data-isfavorite="' + userData.IsFavorite + '"><span class="material-icons favorite" aria-hidden="true"></span></button>';
