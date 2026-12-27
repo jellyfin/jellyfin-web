@@ -35,7 +35,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     config.ChapterImageResolution = data.ChapterImageResolution.toString() as ImageResolution;
 
     await getSystemApi(api)
-        .updateConfiguration({ serverConfiguration: config });
+        .updateConfiguration({ serverConfigurationDto: config });
 
     void queryClient.invalidateQueries({
         queryKey: [ QUERY_KEY ]

@@ -8,7 +8,7 @@ import Page from 'components/Page';
 import { QUERY_KEY, useNamedConfiguration } from 'hooks/useNamedConfiguration';
 import globalize from 'lib/globalize';
 import { ActionFunctionArgs, Form, useActionData, useNavigation, useSubmit } from 'react-router-dom';
-import type { LiveTvOptions } from '@jellyfin/sdk/lib/generated-client/models/live-tv-options';
+import type { LiveTvOptionsDto } from '@jellyfin/sdk/lib/generated-client/models/live-tv-options-dto';
 import Loading from 'components/loading/LoadingComponent';
 import Alert from '@mui/material/Alert';
 import InputAdornment from '@mui/material/InputAdornment';
@@ -31,10 +31,10 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     const api = ServerConnections.getApi();
     if (!api) throw new Error('No Api instance available');
 
-    const data = await request.json() as LiveTvOptions;
+    const data = await request.json() as LiveTvOptionsDto;
 
     await getSystemApi(api)
-        .updateNamedConfiguration({ key: CONFIG_KEY, body: data });
+        .updateLiveTvConfiguration({ liveTvOptionsDto: data });
 
     void queryClient.invalidateQueries({
         queryKey: [ QUERY_KEY, CONFIG_KEY ]
@@ -48,8 +48,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 export const Component = () => {
     const navigation = useNavigation();
     const actionData = useActionData() as ActionData | undefined;
-    const { data: initialConfig, isPending, isError } = useNamedConfiguration<LiveTvOptions>(CONFIG_KEY);
-    const [ config, setConfig ] = useState<LiveTvOptions | null>(null);
+    const { data: initialConfig, isPending, isError } = useNamedConfiguration<LiveTvOptionsDto>(CONFIG_KEY);
+    const [ config, setConfig ] = useState<LiveTvOptionsDto | null>(null);
     const [ prePaddingMinutes, setPrePaddingMinutes ] = useState('');
     const [ postPaddingMinutes, setPostPaddingMinutes ] = useState('');
     const isSubmitting = navigation.state === 'submitting';

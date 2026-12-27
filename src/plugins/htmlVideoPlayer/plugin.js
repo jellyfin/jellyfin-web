@@ -1413,7 +1413,7 @@ export class HtmlVideoPlayer {
             };
 
             Promise.all([
-                getSystemApi(api).getNamedConfiguration({ key: 'encoding' }).then(({ data }) => data),
+                getSystemApi(api).getEncodingConfiguration().then(({ data }) => data),
                 // Worker in Tizen 5 doesn't resolve relative path with async request
                 resolveUrl(options.workerUrl),
                 resolveUrl(options.legacyWorkerUrl)

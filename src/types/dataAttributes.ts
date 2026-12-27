@@ -24,7 +24,7 @@ export type AttributesOpts = {
     itemPath?: Nullable<string>,
     itemStartDate?: Nullable<string>,
     itemEndDate?: Nullable<string>,
-    itemUserData?: UserItemDataDto
+    itemUserData?: UserItemDataDto | null
 };
 
 export type DataAttributes = {

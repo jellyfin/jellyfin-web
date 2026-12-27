@@ -26,7 +26,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     config.RemoteClientBitrateLimit = Math.trunc(1e6 * parseFloat(bitrateLimit || '0'));
 
     await getSystemApi(api)
-        .updateConfiguration({ serverConfiguration: config });
+        .updateConfiguration({ serverConfigurationDto: config });
 
     void queryClient.invalidateQueries({
         queryKey: [ QUERY_KEY ]

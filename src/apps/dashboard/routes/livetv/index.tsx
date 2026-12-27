@@ -2,7 +2,7 @@ import React, { useCallback, useMemo, useRef, useState } from 'react';
 import Box from '@mui/material/Box';
 import Page from 'components/Page';
 import { useNamedConfiguration } from 'hooks/useNamedConfiguration';
-import type { LiveTvOptions } from '@jellyfin/sdk/lib/generated-client/models/live-tv-options';
+import type { LiveTvOptionsDto } from '@jellyfin/sdk/lib/generated-client/models/live-tv-options-dto';
 import globalize from 'lib/globalize';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
@@ -33,7 +33,7 @@ export const Component = () => {
         data: config,
         isPending: isConfigPending,
         isError: isConfigError
-    } = useNamedConfiguration<LiveTvOptions>(CONFIG_KEY);
+    } = useNamedConfiguration<LiveTvOptionsDto>(CONFIG_KEY);
     const {
         data: tasks,
         isPending: isTasksPending,

@@ -49,7 +49,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     options.ProcessThreads = parseInt(data.TrickplayThreads.toString() || '1', 10);
 
     await getSystemApi(api)
-        .updateConfiguration({ serverConfiguration: config });
+        .updateConfiguration({ serverConfigurationDto: config });
 
     void queryClient.invalidateQueries({
         queryKey: [ QUERY_KEY ]

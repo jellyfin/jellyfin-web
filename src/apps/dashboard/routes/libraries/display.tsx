@@ -20,7 +20,7 @@ import { ServerConnections } from 'lib/jellyfin-apiclient';
 import { type ActionFunctionArgs, Form, useActionData, useNavigation } from 'react-router-dom';
 import { ActionData } from 'types/actionData';
 import { queryClient } from 'utils/query/queryClient';
-import type { MetadataConfiguration } from '@jellyfin/sdk/lib/generated-client/models/metadata-configuration';
+import type { MetadataConfigurationDto } from '@jellyfin/sdk/lib/generated-client/models/metadata-configuration-dto';
 
 const CONFIG_KEY = 'metadata';
 
@@ -33,7 +33,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 
     const { data: config } = await getSystemApi(api).getConfiguration();
 
-    const metadataConfig: MetadataConfiguration = {
+    const metadataConfig: MetadataConfigurationDto = {
         UseFileCreationTimeForDateAdded: data.DateAddedBehavior.toString() === '1'
     };
 
@@ -44,10 +44,10 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     config.EnableExternalContentInSuggestions = data.EnableExternalContentInSuggestions?.toString() === 'on';
 
     await getSystemApi(api)
-        .updateConfiguration({ serverConfiguration: config });
+        .updateConfiguration({ serverConfigurationDto: config });
 
     await getSystemApi(api)
-        .updateNamedConfiguration({ key: CONFIG_KEY, body: metadataConfig });
+        .updateMetadataConfiguration({ metadataConfigurationDto: metadataConfig });
 
     void queryClient.invalidateQueries({
         queryKey: [ CONFIG_QUERY_KEY ]
@@ -71,7 +71,7 @@ export const Component = () => {
         data: namedConfig,
         isPending: isNamedConfigPending,
         isError: isNamedConfigError
-    } = useNamedConfiguration<MetadataConfiguration>(CONFIG_KEY);
+    } = useNamedConfiguration<MetadataConfigurationDto>(CONFIG_KEY);
 
     const navigation = useNavigation();
     const actionData = useActionData() as ActionData | undefined;
