@@ -19,16 +19,15 @@ import { useGetQueryFiltersLegacy } from 'apps/modern/features/libraries/hooks/a
 import { useGetStudios } from 'apps/modern/features/libraries/hooks/api/useStudios';
 import globalize from 'lib/globalize';
 
-import FiltersAudioLanguages from './FiltersAudioLanguages';
 import FiltersFeatures from './FiltersFeatures';
 import FiltersGenres from './FiltersGenres';
+import FiltersLanguages from './FiltersLanguages';
 import FiltersOfficialRatings from './FiltersOfficialRatings';
 import FiltersEpisodesStatus from './FiltersEpisodesStatus';
 import FiltersPersonKinds from './FiltersPersonKinds';
 import FiltersSeriesStatus from './FiltersSeriesStatus';
 import FiltersStatus from './FiltersStatus';
 import FiltersStudios from './FiltersStudios';
-import FiltersSubtitleLanguages from './FiltersSubtitleLanguages';
 import FiltersTags from './FiltersTags';
 import FiltersVideoTypes from './FiltersVideoTypes';
 import FiltersYears from './FiltersYears';
@@ -484,7 +483,8 @@ const FilterButton: FC<FilterButtonProps> = ({
                             </Typography>
                         </AccordionSummary>
                         <AccordionDetails>
-                            <FiltersAudioLanguages
+                            <FiltersLanguages
+                                filter='AudioLanguages'
                                 options={filters.AudioLanguages}
                                 libraryViewSettings={libraryViewSettings}
                                 setLibraryViewSettings={setLibraryViewSettings}
@@ -506,7 +506,8 @@ const FilterButton: FC<FilterButtonProps> = ({
                             </Typography>
                         </AccordionSummary>
                         <AccordionDetails>
-                            <FiltersSubtitleLanguages
+                            <FiltersLanguages
+                                filter='SubtitleLanguages'
                                 options={filters.SubtitleLanguages}
                                 libraryViewSettings={libraryViewSettings}
                                 setLibraryViewSettings={setLibraryViewSettings}
