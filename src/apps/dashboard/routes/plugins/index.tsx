@@ -3,7 +3,6 @@ import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
 import Chip from '@mui/material/Chip';
 import Divider from '@mui/material/Divider';
-import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import Typography from '@mui/material/Typography';
 import React, { useCallback, useMemo } from 'react';
@@ -16,6 +15,7 @@ import PluginCard from 'apps/dashboard/features/plugins/components/PluginCard';
 import { CATEGORY_LABELS } from 'apps/dashboard/features/plugins/constants/categoryLabels';
 import { PluginCategory } from 'apps/dashboard/features/plugins/constants/pluginCategory';
 import { PluginStatusOption } from 'apps/dashboard/features/plugins/constants/pluginStatusOption';
+import Grid from '@/components/common/Grid';
 import Loading from 'components/loading/LoadingComponent';
 import Page from 'components/Page';
 import useSearchParam from 'hooks/useSearchParam';
@@ -133,7 +133,7 @@ export const Component = () => {
                         <Box
                             sx={{
                                 display: 'flex',
-                                justifyContent: 'end',
+                                justifyContent: 'flex-end',
                                 marginTop: {
                                     xs: 2,
                                     sm: 0
@@ -183,21 +183,18 @@ export const Component = () => {
                                 >
                                     <Chip
                                         color={status === PluginStatusOption.All ? 'primary' : undefined}
-                                        // eslint-disable-next-line react/jsx-no-bind
                                         onClick={() => setStatus(PluginStatusOption.All)}
                                         label={globalize.translate('All')}
                                     />
 
                                     <Chip
                                         color={status === PluginStatusOption.Available ? 'primary' : undefined}
-                                        // eslint-disable-next-line react/jsx-no-bind
                                         onClick={() => setStatus(PluginStatusOption.Available)}
                                         label={globalize.translate('LabelAvailable')}
                                     />
 
                                     <Chip
                                         color={status === PluginStatusOption.Installed ? 'primary' : undefined}
-                                        // eslint-disable-next-line react/jsx-no-bind
                                         onClick={() => setStatus(PluginStatusOption.Installed)}
                                         label={globalize.translate('LabelInstalled')}
                                     />
@@ -206,7 +203,6 @@ export const Component = () => {
 
                                     <Chip
                                         color={!category ? 'primary' : undefined}
-                                        // eslint-disable-next-line react/jsx-no-bind
                                         onClick={() => setCategory('')}
                                         label={globalize.translate('All')}
                                     />
@@ -215,7 +211,6 @@ export const Component = () => {
                                         <Chip
                                             key={c}
                                             color={category === c.toLowerCase() ? 'primary' : undefined}
-                                            // eslint-disable-next-line react/jsx-no-bind
                                             onClick={() => setCategory(c.toLowerCase())}
                                             label={globalize.translate(CATEGORY_LABELS[c as PluginCategory])}
                                         />
@@ -226,12 +221,8 @@ export const Component = () => {
 
                             <Box>
                                 {filteredPlugins.length > 0 ? (
-                                // NOTE: Legacy Grid is required due to lack of gap support in JMP on some OSs
-                                // eslint-disable-next-line @typescript-eslint/no-deprecated
                                     <Grid container spacing={2}>
                                         {filteredPlugins.map(plugin => (
-                                            // NOTE: Legacy Grid is required due to lack of gap support in JMP on some OSs
-                                            // eslint-disable-next-line @typescript-eslint/no-deprecated
                                             <Grid
                                                 key={plugin.id}
                                                 item

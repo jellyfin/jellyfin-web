@@ -5,7 +5,7 @@ const CopyPlugin = require('copy-webpack-plugin');
 const ForkTsCheckerWebpackPlugin = require('fork-ts-checker-webpack-plugin');
 const HtmlWebpackPlugin = require('html-webpack-plugin');
 const MiniCssExtractPlugin = require('mini-css-extract-plugin');
-const { DefinePlugin, IgnorePlugin } = require('webpack');
+const { ContextReplacementPlugin, DefinePlugin, IgnorePlugin } = require('webpack');
 const packageJson = require('./package.json');
 
 const Assets = [
@@ -16,8 +16,7 @@ const Assets = [
     '@jellyfin/libass-wasm/dist/js/subtitles-octopus-worker.js',
     '@jellyfin/libass-wasm/dist/js/subtitles-octopus-worker.wasm',
     '@jellyfin/libass-wasm/dist/js/subtitles-octopus-worker-legacy.js',
-    'pdfjs-dist/build/pdf.worker.js',
-    'libpgs/dist/libpgs.worker.js'
+    'pdfjs-dist/build/pdf.worker.js'
 ];
 
 const DEV_MODE = process.env.NODE_ENV !== 'production';
@@ -33,6 +32,8 @@ try {
 }
 
 const NODE_MODULES_REGEX = /[\\/]node_modules[\\/]/;
+// Test files and directories that must never be included in the bundle.
+const TEST_FILES_REGEX = /(?:[\\/]__(?:tests|mocks|snapshots)__(?:[\\/]|$))|(?:\.(?:test|spec)\.[cm]?[jt]sx?$)/;
 
 const THEMES = fg.globSync('themes/**/*.scss', { cwd: path.resolve(__dirname, 'src') });
 const THEMES_BY_ID = THEMES.reduce((acc, theme) => {
@@ -44,7 +45,7 @@ const config = {
     context: path.resolve(__dirname, 'src'),
     target: 'browserslist',
     entry: {
-        'main.jellyfin': './index.jsx',
+        'main.jellyfin': './index.ts',
         ...THEMES_BY_ID
     },
     resolve: {
@@ -52,7 +53,11 @@ const config = {
         modules: [
             path.resolve(__dirname, 'src'),
             path.resolve(__dirname, 'node_modules')
-        ]
+        ],
+        alias: {
+            // Keep in sync with tsconfig.json.
+            '@': path.resolve(__dirname, 'src')
+        }
     },
     plugins: [
         new DefinePlugin({
@@ -73,8 +78,7 @@ const config = {
             // Append file hashes to bundle urls for cache busting
             hash: true,
             chunks: [
-                'main.jellyfin',
-                'serviceworker'
+                'main.jellyfin'
             ]
         }),
         new CopyPlugin({
@@ -104,6 +108,13 @@ const config = {
             resourceRegExp: /worker-bundle\.js$/,
             contextRegExp: /libarchive.js/
         }),
+        // Dynamic imports using template strings (e.g. import(`../routes/${page}`)) create a context module that
+        // bundles every file in the directory, including colocated tests. Exclude test files from these contexts.
+        new ContextReplacementPlugin(/[\\/]src[\\/]/, context => {
+            context.exclude = context.exclude ?
+                new RegExp(`${context.exclude.source}|${TEST_FILES_REGEX.source}`) :
+                TEST_FILES_REGEX;
+        }),
         new ForkTsCheckerWebpackPlugin({
             typescript: {
                 configFile: path.resolve(__dirname, 'tsconfig.json')
@@ -120,9 +131,7 @@ const config = {
         })
     ],
     output: {
-        filename: pathData => (
-            pathData.chunk.name === 'serviceworker' ? '[name].js' : '[name].bundle.js'
-        ),
+        filename: '[name].bundle.js',
         chunkFilename: '[name].[contenthash].chunk.js',
         assetModuleFilename: pathData => {
             if (pathData.filename === 'manifest.json') {
@@ -227,6 +236,7 @@ const config = {
                     path.resolve(__dirname, 'node_modules/highlight-words'),
                     path.resolve(__dirname, 'node_modules/idb-keyval'),
                     path.resolve(__dirname, 'node_modules/libarchive.js'),
+                    path.resolve(__dirname, 'node_modules/libbitsub'),
                     path.resolve(__dirname, 'node_modules/linkify-it'),
                     path.resolve(__dirname, 'node_modules/markdown-it'),
                     path.resolve(__dirname, 'node_modules/material-react-table'),
@@ -276,7 +286,8 @@ const config = {
                     {
                         loader: 'ts-loader',
                         options: {
-                            transpileOnly: true
+                            transpileOnly: true,
+                            compilerOptions: { sourceMap: DEV_MODE }
                         }
                     }
                 ]
@@ -287,7 +298,8 @@ const config = {
                 use: [{
                     loader: 'ts-loader',
                     options: {
-                        transpileOnly: true
+                        transpileOnly: true,
+                        compilerOptions: { sourceMap: DEV_MODE }
                     }
                 }]
             },
@@ -364,13 +376,6 @@ const config = {
             {
                 test: /\.(mp3)$/i,
                 type: 'asset/resource'
-            },
-            {
-                test: require.resolve('jquery'),
-                loader: 'expose-loader',
-                options: {
-                    exposes: ['$', 'jQuery']
-                }
             }
         ]
     }

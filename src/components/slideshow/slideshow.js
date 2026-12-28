@@ -347,10 +347,8 @@ export default function (options) {
             slides = currentOptions.items;
         }
 
-        //eslint-disable-next-line import/no-unresolved
         import('swiper/css/bundle');
 
-        // eslint-disable-next-line import/no-unresolved
         import('swiper/bundle').then(({ Swiper }) => {
             swiperInstance = new Swiper(dialogElement.querySelector('.slideshowSwiperContainer'), {
                 direction: 'horizontal',
@@ -576,6 +574,8 @@ export default function (options) {
         inputManager.off(window, onInputCommand);
         /* eslint-disable-next-line compat/compat */
         document.removeEventListener((window.PointerEvent ? 'pointermove' : 'mousemove'), onPointerMove);
+
+        currentOptions.onClose?.();
     }
 
     /**

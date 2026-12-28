@@ -665,7 +665,7 @@ export default function () {
     function savePlaylist() {
         import('../playlisteditor/playlisteditor').then(({ default: PlaylistEditor }) => {
             getSaveablePlaylistItems().then(function (items) {
-                const serverId = items.length ? items[0].ServerId : ApiClient.serverId();
+                const serverId = items.length ? items[0].ServerId : ServerConnections.currentApiClient().serverId();
                 const playlistEditor = new PlaylistEditor();
                 playlistEditor.show({
                     items: items.map(function (i) {
@@ -895,7 +895,6 @@ export default function () {
         bindEvents(context);
         context.querySelector('.sendMessageForm').addEventListener('submit', onMessageSubmit);
         context.querySelector('.typeTextForm').addEventListener('submit', onSendStringSubmit);
-        Events.on(playbackManager, 'playerchange', onPlayerChange);
 
         if (layoutManager.tv) {
             const positionSlider = context.querySelector('.nowPlayingPositionSlider');
@@ -911,6 +910,9 @@ export default function () {
     }
 
     function onShow(context) {
+        // Subscribe here, not in init(): init runs once per node but hide/show repeat.
+        Events.off(playbackManager, 'playerchange', onPlayerChange);
+        Events.on(playbackManager, 'playerchange', onPlayerChange);
         bindToPlayer(context, playbackManager.getCurrentPlayer());
     }
 

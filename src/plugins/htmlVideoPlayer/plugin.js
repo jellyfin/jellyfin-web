@@ -1,4 +1,6 @@
 import DOMPurify from 'dompurify';
+import { getSubtitleApi } from '@jellyfin/sdk/lib/utils/api/subtitle-api';
+import { getSystemApi } from '@jellyfin/sdk/lib/utils/api/system-api';
 import debounce from 'lodash-es/debounce';
 import Screenfull from 'screenfull';
 
@@ -24,7 +26,6 @@ import {
     destroyCastPlayer,
     getCrossOriginValue,
     enableHlsJsPlayerForCodecs,
-    applySrc,
     resetSrc,
     playWithPromise,
     onEndedInternal,
@@ -32,6 +33,7 @@ import {
     seekOnPlaybackStart,
     onErrorInternal,
     handleHlsJsMediaError,
+    requireHlsPlayer,
     getSavedVolume,
     isValidDuration,
     getBufferedRanges
@@ -44,6 +46,11 @@ import { setBackdropTransparency, TRANSPARENCY_LEVEL } from '../../components/ba
 import Events from '../../utils/events.ts';
 import { includesAny } from '../../utils/container.ts';
 import { isHls } from '../../utils/mediaSource.ts';
+
+const NATIVE_UNSUPPORTED_SUBTITLE_CODECS = ['ssa', 'ass', 'pgssub', 'dvdsub', 'vobsub'];
+const ASS_SUBTITLE_CODECS = ['ssa', 'ass'];
+const VOBSUB_SUBTITLE_CODECS = ['dvdsub', 'vobsub'];
+const BITMAP_SUBTITLE_ASPECT_MODES = ['stretch', 'contain', 'cover'];
 
 /**
  * Returns resolved URL.
@@ -106,22 +113,12 @@ function enableNativeTrackSupport(mediaSource, track) {
 
     if (track) {
         const format = (track.Codec || '').toLowerCase();
-        if (format === 'ssa' || format === 'ass' || format === 'pgssub') {
+        if (NATIVE_UNSUPPORTED_SUBTITLE_CODECS.includes(format)) {
             return false;
         }
     }
 
     return true;
-}
-
-function requireHlsPlayer(callback) {
-    import('hls.js/dist/hls.js').then(({ default: hls }) => {
-        hls.DefaultConfig.lowLatencyMode = false;
-        hls.DefaultConfig.backBufferLength = Infinity;
-        hls.DefaultConfig.liveBackBufferLength = 90;
-        window.Hls = hls;
-        callback();
-    });
 }
 
 function getMediaStreamVideoTracks(mediaSource) {
@@ -175,11 +172,54 @@ function getTextTrackUrl(track, item, format) {
     return url;
 }
 
+function getSubtitleFileNameHint(track) {
+    const candidates = [track?.Path];
+    for (const candidate of candidates) {
+        if (!candidate) {
+            continue;
+        }
+
+        const sanitized = candidate.split(/[?#]/)[0];
+        const fileName = sanitized.split(/[\\/]/).pop();
+        if (fileName) {
+            return fileName;
+        }
+    }
+
+    const codec = (track?.Codec || '').toLowerCase();
+    if (VOBSUB_SUBTITLE_CODECS.includes(codec)) {
+        return 'subtitle.mks';
+    }
+
+    return undefined;
+}
+
+function getBitmapSubtitleDisplaySettings() {
+    const aspectMode = userSettings.getSubtitleAppearanceSettings()?.aspectMode;
+    const normalizedAspectMode = typeof aspectMode === 'string' ? aspectMode.toLowerCase() : 'stretch';
+
+    if (BITMAP_SUBTITLE_ASPECT_MODES.includes(normalizedAspectMode)) {
+        return {
+            aspectMode: normalizedAspectMode
+        };
+    }
+
+    return {
+        aspectMode: 'contain'
+    };
+}
+
+function getSubtitleTimeOffset(playOptions, subtitleOffset = 0) {
+    return ((playOptions?.transcodingOffsetTicks || 0) / 10000000) + subtitleOffset;
+}
+
 function getDefaultProfile() {
     return profileBuilder({});
 }
 
 const PRIMARY_TEXT_TRACK_INDEX = 0;
+const VOBSUB_DEBAND_THRESHOLD = 64;
+const VOBSUB_DEBAND_RANGE = 15;
 const SECONDARY_TEXT_TRACK_INDEX = 1;
 
 export class HtmlVideoPlayer {
@@ -228,7 +268,7 @@ export class HtmlVideoPlayer {
     /**
      * @type {any | null | undefined}
      */
-    #currentPgsRenderer;
+    #currentBitmapSubRenderer;
     /**
      * @type {number | undefined}
      */
@@ -277,6 +317,10 @@ export class HtmlVideoPlayer {
      * @type {number}
      */
     #fetchQueue = 0;
+    /**
+     * @type {Map<number, { token: symbol, active: boolean }>}
+     */
+    #pendingSubtitleLoads = new Map();
     /**
      * @type {string | undefined}
      */
@@ -359,6 +403,60 @@ export class HtmlVideoPlayer {
     /**
      * @private
      */
+    beginPendingSubtitleLoad(targetTextTrackIndex, loadToken) {
+        const pendingLoad = this.#pendingSubtitleLoads.get(targetTextTrackIndex);
+        if (!pendingLoad || pendingLoad.token !== loadToken || pendingLoad.active) {
+            return;
+        }
+
+        pendingLoad.active = true;
+        this.incrementFetchQueue();
+    }
+
+    /**
+     * @private
+     */
+    endPendingSubtitleLoad(targetTextTrackIndex, loadToken) {
+        const pendingLoad = this.#pendingSubtitleLoads.get(targetTextTrackIndex);
+        if (!pendingLoad || (loadToken && pendingLoad.token !== loadToken)) {
+            return;
+        }
+
+        this.#pendingSubtitleLoads.delete(targetTextTrackIndex);
+        if (pendingLoad.active) {
+            this.decrementFetchQueue();
+        }
+    }
+
+    /**
+     * @private
+     */
+    createBitmapSubtitleRendererOptions(videoElement, track, item, targetTextTrackIndex) {
+        const loadToken = Symbol(String(targetTextTrackIndex));
+        const displaySettings = getBitmapSubtitleDisplaySettings();
+        this.endPendingSubtitleLoad(targetTextTrackIndex);
+        this.#pendingSubtitleLoads.set(targetTextTrackIndex, {
+            token: loadToken,
+            active: false
+        });
+
+        return {
+            video: videoElement,
+            subUrl: getTextTrackUrl(track, item),
+            timeOffset: getSubtitleTimeOffset(this._currentPlayOptions, this.#currentTrackOffset),
+            streamingLoad: true,
+            rangeRequests: true,
+            prefetchWindow: { before: 1, after: 2 },
+            ...(displaySettings ? { displaySettings } : {}),
+            onLoading: () => this.beginPendingSubtitleLoad(targetTextTrackIndex, loadToken),
+            onLoaded: () => this.endPendingSubtitleLoad(targetTextTrackIndex, loadToken),
+            onError: () => this.endPendingSubtitleLoad(targetTextTrackIndex, loadToken)
+        };
+    }
+
+    /**
+     * @private
+     */
     updateVideoUrl(streamInfo) {
         const mediaSource = streamInfo.mediaSource;
         const item = streamInfo.item;
@@ -373,21 +471,15 @@ export class HtmlVideoPlayer {
 
             console.debug(`prefetching hls playlist: ${hlsPlaylistUrl}`);
 
-            return ServerConnections.getApiClient(item.ServerId).ajax({
-
-                type: 'GET',
-                url: hlsPlaylistUrl
-
-            }).then(function () {
-                console.debug(`completed prefetching hls playlist: ${hlsPlaylistUrl}`);
-
-                loading.hide();
-                streamInfo.url = hlsPlaylistUrl;
-            }, function () {
-                console.error(`error prefetching hls playlist: ${hlsPlaylistUrl}`);
-
-                loading.hide();
-            });
+            return ServerConnections.getApi(item.ServerId).axiosInstance.get(hlsPlaylistUrl)
+                .then(() => {
+                    console.debug(`completed prefetching hls playlist: ${hlsPlaylistUrl}`);
+                    streamInfo.url = hlsPlaylistUrl;
+                })
+                .catch(() => {
+                    console.error(`error prefetching hls playlist: ${hlsPlaylistUrl}`);
+                })
+                .finally(loading.hide);
         } else {
             return Promise.resolve();
         }
@@ -400,6 +492,12 @@ export class HtmlVideoPlayer {
         this.#currentTime = null;
 
         if (options.resetSubtitleOffset !== false) this.resetSubtitleOffset();
+
+        if (appSettings.get('subtitlerenderpgs') === 'true') {
+            void import('libbitsub')
+                .then(({ warmup }) => warmup())
+                .catch((error) => console.warn('[libbitsub] worker prewarm failed; renderer fallback will be used', error));
+        }
 
         const elem = await this.createMediaElement(options);
         this.#applyAspectRatio(options.aspectRatio || this.getAspectRatio());
@@ -437,41 +535,40 @@ export class HtmlVideoPlayer {
     /**
      * @private
      */
-    setSrcWithHlsJs(elem, options, url) {
+    async setSrcWithHlsJs(elem, options, url) {
+        const Hls = await requireHlsPlayer();
+        const includeCorsCredentials = await getIncludeCorsCredentials();
+
         return new Promise((resolve, reject) => {
-            requireHlsPlayer(async () => {
-                let maxBufferLength = 30;
+            let maxBufferLength = 30;
 
-                // Some browsers cannot handle huge fragments in high bitrate.
-                // This issue usually happens when using HWA encoders with a high bitrate setting.
-                // Limit the BufferLength to 6s, it works fine when playing 4k 120Mbps over HLS on chrome.
-                // https://github.com/video-dev/hls.js/issues/876
-                if ((browser.chrome || browser.edgeChromium || browser.firefox) && playbackManager.getMaxStreamingBitrate(this) >= 25000000) {
-                    maxBufferLength = 6;
+            // Some browsers cannot handle huge fragments in high bitrate.
+            // This issue usually happens when using HWA encoders with a high bitrate setting.
+            // Limit the BufferLength to 6s, it works fine when playing 4k 120Mbps over HLS on chrome.
+            // https://github.com/video-dev/hls.js/issues/876
+            if ((browser.chrome || browser.edgeChromium || browser.firefox) && playbackManager.getMaxStreamingBitrate(this) >= 25000000) {
+                maxBufferLength = 6;
+            }
+
+            const hls = new Hls({
+                startPosition: options.playerStartPositionTicks / 10000000,
+                manifestLoadingTimeOut: 20000,
+                maxBufferLength,
+                maxMaxBufferLength: maxBufferLength,
+                videoPreference: { preferHDR: true },
+                xhrSetup(xhr) {
+                    xhr.withCredentials = includeCorsCredentials;
                 }
-
-                const includeCorsCredentials = await getIncludeCorsCredentials();
-
-                const hls = new Hls({
-                    startPosition: options.playerStartPositionTicks / 10000000,
-                    manifestLoadingTimeOut: 20000,
-                    maxBufferLength: maxBufferLength,
-                    maxMaxBufferLength: maxBufferLength,
-                    videoPreference: { preferHDR: true },
-                    xhrSetup(xhr) {
-                        xhr.withCredentials = includeCorsCredentials;
-                    }
-                });
-                hls.loadSource(url);
-                hls.attachMedia(elem);
-
-                bindEventsToHlsPlayer(this, hls, elem, this.onError, resolve, reject);
-
-                this._hlsPlayer = hls;
-
-                // This is needed in setCurrentTrackElement
-                this.#currentSrc = url;
             });
+            hls.loadSource(url);
+            hls.attachMedia(elem);
+
+            bindEventsToHlsPlayer(this, hls, elem, this.onError, resolve, reject);
+
+            this._hlsPlayer = hls;
+
+            // This is needed in setCurrentTrackElement
+            this.#currentSrc = url;
         });
     }
 
@@ -545,11 +642,9 @@ export class HtmlVideoPlayer {
                 elem.crossOrigin = 'use-credentials';
             }
 
-            return applySrc(elem, val, options).then(() => {
-                this.#currentSrc = val;
-
-                return playWithPromise(elem, this.onError);
-            });
+            elem.src = val;
+            this.#currentSrc = val;
+            return playWithPromise(elem, this.onError);
         }
     }
 
@@ -606,10 +701,10 @@ export class HtmlVideoPlayer {
         // if .ass currently rendering
         if (this.#currentAssRenderer) {
             this.updateCurrentTrackOffset(offsetValue);
-            this.#currentAssRenderer.timeOffset = (this._currentPlayOptions.transcodingOffsetTicks || 0) / 10000000 + offsetValue;
-        } else if (this.#currentPgsRenderer) {
+            this.#currentAssRenderer.timeOffset = getSubtitleTimeOffset(this._currentPlayOptions, offsetValue);
+        } else if (this.#currentBitmapSubRenderer) {
             this.updateCurrentTrackOffset(offsetValue);
-            this.#currentPgsRenderer.timeOffset = (this._currentPlayOptions.transcodingOffsetTicks || 0) / 10000000 + offsetValue;
+            this.#currentBitmapSubRenderer.timeOffset = getSubtitleTimeOffset(this._currentPlayOptions, offsetValue);
         } else {
             const trackElements = this.getTextTracks();
             // if .vtt currently rendering
@@ -621,6 +716,7 @@ export class HtmlVideoPlayer {
                 this.#currentTrackEvents && this.setTrackEventsSubtitleOffset(this.#currentTrackEvents, offsetValue, PRIMARY_TEXT_TRACK_INDEX);
                 this.#currentSecondaryTrackEvents && this.setTrackEventsSubtitleOffset(this.#currentSecondaryTrackEvents, offsetValue, SECONDARY_TEXT_TRACK_INDEX);
             } else {
+                this.updateCurrentTrackOffset(offsetValue);
                 console.debug('No available track, cannot apply offset: ', offsetValue);
             }
         }
@@ -871,6 +967,7 @@ export class HtmlVideoPlayer {
             videoElement.removeEventListener('click', this.onClick);
             videoElement.removeEventListener('dblclick', this.onDblClick);
             videoElement.removeEventListener('waiting', this.onWaiting);
+            videoElement.removeEventListener('canplay', this.onCanPlay);
             videoElement.removeEventListener('error', this.onError); // bound in htmlMediaHelper
 
             resetSrc(videoElement);
@@ -999,9 +1096,14 @@ export class HtmlVideoPlayer {
 
             seekOnPlaybackStart(this, e.target, this._currentPlayOptions.playerStartPositionTicks, () => {
                 if (this.#currentAssRenderer) {
-                    this.#currentAssRenderer.timeOffset = (this._currentPlayOptions.transcodingOffsetTicks || 0) / 10000000 + this.#currentTrackOffset;
+                    this.#currentAssRenderer.timeOffset = getSubtitleTimeOffset(this._currentPlayOptions, this.#currentTrackOffset);
                     this.#currentAssRenderer.resize();
                     this.#currentAssRenderer.resetRenderAheadCache(false);
+                }
+
+                if (this.#currentBitmapSubRenderer) {
+                    this.#currentBitmapSubRenderer.timeOffset = getSubtitleTimeOffset(this._currentPlayOptions, this.#currentTrackOffset);
+                    this.#currentBitmapSubRenderer.updateCanvasSize?.();
                 }
             });
 
@@ -1066,6 +1168,10 @@ export class HtmlVideoPlayer {
 
     onWaiting = () => {
         Events.trigger(this, 'waiting');
+    };
+
+    onCanPlay = () => {
+        Events.trigger(this, 'canplay');
     };
 
     /**
@@ -1181,6 +1287,13 @@ export class HtmlVideoPlayer {
      * @private
      */
     destroyCustomTrack(videoElement, targetTrackIndex) {
+        if (targetTrackIndex === undefined) {
+            this.endPendingSubtitleLoad(PRIMARY_TEXT_TRACK_INDEX);
+            this.endPendingSubtitleLoad(SECONDARY_TEXT_TRACK_INDEX);
+        } else {
+            this.endPendingSubtitleLoad(targetTrackIndex);
+        }
+
         this.destroyCustomRenderedTrackElements(targetTrackIndex);
         this.destroyNativeTracks(videoElement, targetTrackIndex);
         this.destroyStoredTrackInfo(targetTrackIndex);
@@ -1191,32 +1304,17 @@ export class HtmlVideoPlayer {
         }
         this.#currentAssRenderer = null;
 
-        const pgsRenderer = this.#currentPgsRenderer;
-        if (pgsRenderer) {
-            pgsRenderer.dispose();
+        const pgsOrVobSubRenderer = this.#currentBitmapSubRenderer;
+        if (pgsOrVobSubRenderer) {
+            pgsOrVobSubRenderer.dispose();
         }
-        this.#currentPgsRenderer = null;
-    }
-
-    /**
-     * @private
-     */
-    fetchSubtitlesUwp(track) {
-        return Windows.Storage.StorageFile.getFileFromPathAsync(track.Path).then(function (storageFile) {
-            return Windows.Storage.FileIO.readTextAsync(storageFile);
-        }).then(function (text) {
-            return JSON.parse(text);
-        });
+        this.#currentBitmapSubRenderer = null;
     }
 
     /**
      * @private
      */
     async fetchSubtitles(track, item) {
-        if (window.Windows && itemHelper.isLocalItem(item)) {
-            return this.fetchSubtitlesUwp(track, item);
-        }
-
         this.incrementFetchQueue();
         try {
             const response = await fetch(getTextTrackUrl(track, item, '.js'));
@@ -1271,16 +1369,13 @@ export class HtmlVideoPlayer {
         const supportedFonts = ['application/vnd.ms-opentype', 'application/x-truetype-font', 'font/otf', 'font/ttf', 'font/woff', 'font/woff2'];
         const availableFonts = [];
         const attachments = this._currentPlayOptions.mediaSource.MediaAttachments || [];
-        const apiClient = ServerConnections.getApiClient(item);
+        const api = ServerConnections.getApi(item.ServerId);
         attachments.forEach(i => {
             // we only require font files and ignore embedded media attachments like covers as there are cases where ffmpeg fails to extract those
             if (supportedFonts.includes(i.MimeType)) {
                 // embedded font url
-                availableFonts.push(apiClient.getUrl(i.DeliveryUrl));
+                availableFonts.push(api.getUri(i.DeliveryUrl));
             }
-        });
-        const fallbackFontList = apiClient.getUrl('/FallbackFont/Fonts', {
-            ApiKey: apiClient.accessToken()
         });
         const htmlVideoPlayer = this;
         import('@jellyfin/libass-wasm').then(({ default: SubtitlesOctopus }) => {
@@ -1318,7 +1413,7 @@ export class HtmlVideoPlayer {
             };
 
             Promise.all([
-                apiClient.getNamedConfiguration('encoding'),
+                getSystemApi(api).getNamedConfiguration({ key: 'encoding' }).then(({ data }) => data),
                 // Worker in Tizen 5 doesn't resolve relative path with async request
                 resolveUrl(options.workerUrl),
                 resolveUrl(options.legacyWorkerUrl)
@@ -1327,12 +1422,12 @@ export class HtmlVideoPlayer {
                 options.legacyWorkerUrl = legacyWorkerUrl;
 
                 if (config.EnableFallbackFont) {
-                    apiClient.getJSON(fallbackFontList).then((fontFiles = []) => {
+                    getSubtitleApi(api).getFallbackFontList().then(({ data: fontFiles = [] }) => {
                         fontFiles.forEach(font => {
-                            const fontUrl = apiClient.getUrl(`/FallbackFont/Fonts/${encodeURIComponent(font.Name)}`, {
-                                ApiKey: apiClient.accessToken()
-                            });
-                            availableFonts.push(fontUrl);
+                            availableFonts.push(api.getUri(
+                                `/FallbackFont/Fonts/${encodeURIComponent(font.Name)}`,
+                                { ApiKey: api.accessToken }
+                            ));
                         });
                         this.#currentAssRenderer = new SubtitlesOctopus(options);
                     });
@@ -1346,17 +1441,78 @@ export class HtmlVideoPlayer {
     /**
      * @private
      */
-    renderPgs(videoElement, track, item) {
-        import('libpgs').then((libpgs) => {
-            const aspectRatio = this.getAspectRatio() === 'auto' ? 'contain' : this.getAspectRatio();
-            const options = {
-                video: videoElement,
-                subUrl: getTextTrackUrl(track, item),
-                workerUrl: `${appRouter.baseUrl()}/libraries/libpgs.worker.js`,
-                timeOffset: (this._currentPlayOptions.transcodingOffsetTicks || 0) / 10000000,
-                aspectRatio
-            };
-            this.#currentPgsRenderer = new libpgs.PgsRenderer(options);
+    renderPgs(videoElement, track, item, targetTextTrackIndex = PRIMARY_TEXT_TRACK_INDEX) {
+        const options = this.createBitmapSubtitleRendererOptions(videoElement, track, item, targetTextTrackIndex);
+        const onLoaded = options.onLoaded;
+        const onError = options.onError;
+        options.onLoaded = () => {
+            if (this.#currentBitmapSubRenderer) {
+                this.#currentBitmapSubRenderer.timeOffset = getSubtitleTimeOffset(this._currentPlayOptions, this.#currentTrackOffset);
+                this.#currentBitmapSubRenderer.updateCanvasSize?.();
+            }
+            onLoaded?.();
+        };
+        options.onError = (error) => {
+            console.error('[libbitsub] pgs error', error);
+            onError?.(error);
+        };
+        options.onEvent = (event) => {
+            if (event?.type === 'error' || event?.type === 'loaded' || event?.type === 'cue-change' || event?.type === 'renderer-change' || event?.type === 'worker-state') {
+                console.debug('[libbitsub] pgs', event);
+            }
+        };
+        import('libbitsub').then((libbitsub) => {
+            this.#currentBitmapSubRenderer = new libbitsub.PgsRenderer(options);
+            requestAnimationFrame(() => {
+                if (this.#currentBitmapSubRenderer) {
+                    this.#currentBitmapSubRenderer.updateCanvasSize?.();
+                }
+            });
+        }).catch((error) => {
+            this.endPendingSubtitleLoad(targetTextTrackIndex);
+            console.error(error);
+        });
+    }
+
+    /**
+     * @private
+     */
+    renderVobSub(videoElement, track, item, targetTextTrackIndex = PRIMARY_TEXT_TRACK_INDEX) {
+        const options = {
+            ...this.createBitmapSubtitleRendererOptions(videoElement, track, item, targetTextTrackIndex),
+            fileName: getSubtitleFileNameHint(track)
+        };
+        const onLoaded = options.onLoaded;
+        const onError = options.onError;
+        options.onLoaded = () => {
+            if (this.#currentBitmapSubRenderer) {
+                this.#currentBitmapSubRenderer.timeOffset = getSubtitleTimeOffset(this._currentPlayOptions, this.#currentTrackOffset);
+                this.#currentBitmapSubRenderer.setDebandEnabled?.(true);
+                this.#currentBitmapSubRenderer.setDebandThreshold?.(VOBSUB_DEBAND_THRESHOLD);
+                this.#currentBitmapSubRenderer.setDebandRange?.(VOBSUB_DEBAND_RANGE);
+                this.#currentBitmapSubRenderer.updateCanvasSize?.();
+            }
+            onLoaded?.();
+        };
+        options.onError = (error) => {
+            console.error('[libbitsub] vobsub error', error);
+            onError?.(error);
+        };
+        options.onEvent = (event) => {
+            if (event?.type === 'error' || event?.type === 'loaded' || event?.type === 'cue-change' || event?.type === 'renderer-change' || event?.type === 'worker-state') {
+                console.debug('[libbitsub] vobsub', event);
+            }
+        };
+        import('libbitsub').then((libbitsub) => {
+            this.#currentBitmapSubRenderer = new libbitsub.VobSubRenderer(options);
+            requestAnimationFrame(() => {
+                if (this.#currentBitmapSubRenderer) {
+                    this.#currentBitmapSubRenderer.updateCanvasSize?.();
+                }
+            });
+        }).catch((error) => {
+            this.endPendingSubtitleLoad(targetTextTrackIndex);
+            console.error(error);
         });
     }
 
@@ -1443,12 +1599,16 @@ export class HtmlVideoPlayer {
     async renderTracksEvents(videoElement, track, item, targetTextTrackIndex = PRIMARY_TEXT_TRACK_INDEX) {
         if (!itemHelper.isLocalItem(item) || track.IsExternal) {
             const format = (track.Codec || '').toLowerCase();
-            if (format === 'ssa' || format === 'ass') {
+            if (ASS_SUBTITLE_CODECS.includes(format)) {
                 this.renderSsaAss(videoElement, track, item);
                 return;
             }
             if (format === 'pgssub') {
-                this.renderPgs(videoElement, track, item);
+                this.renderPgs(videoElement, track, item, targetTextTrackIndex);
+                return;
+            }
+            if (VOBSUB_SUBTITLE_CODECS.includes(format)) {
+                this.renderVobSub(videoElement, track, item, targetTextTrackIndex);
                 return;
             }
 
@@ -1656,6 +1816,7 @@ export class HtmlVideoPlayer {
                 videoElement.addEventListener('click', this.onClick);
                 videoElement.addEventListener('dblclick', this.onDblClick);
                 videoElement.addEventListener('waiting', this.onWaiting);
+                videoElement.addEventListener('canplay', this.onCanPlay);
                 if (options.backdropUrl) {
                     videoElement.poster = options.backdropUrl;
                 }
@@ -1760,10 +1921,6 @@ export class HtmlVideoPlayer {
         if (
             // Check non-standard Safari PiP support
             typeof video.webkitSupportsPresentationMode === 'function' && video.webkitSupportsPresentationMode('picture-in-picture') && typeof video.webkitSetPresentationMode === 'function'
-            // Check non-standard Windows PiP support
-            || (window.Windows
-                && Windows.UI.ViewManagement.ApplicationView.getForCurrentView()
-                    .isViewModeSupported(Windows.UI.ViewManagement.ApplicationViewMode.compactOverlay))
             // Check standard PiP support
             || document.pictureInPictureEnabled
         ) {
@@ -1846,13 +2003,6 @@ export class HtmlVideoPlayer {
                 } else {
                     document.exitPictureInPicture().catch(HtmlVideoPlayer.onPictureInPictureError);
                 }
-            }
-        } else if (window.Windows) {
-            this.isPip = isEnabled;
-            if (isEnabled) {
-                Windows.UI.ViewManagement.ApplicationView.getForCurrentView().tryEnterViewModeAsync(Windows.UI.ViewManagement.ApplicationViewMode.compactOverlay);
-            } else {
-                Windows.UI.ViewManagement.ApplicationView.getForCurrentView().tryEnterViewModeAsync(Windows.UI.ViewManagement.ApplicationViewMode.default);
             }
         } else if (video?.webkitSupportsPresentationMode && typeof video.webkitSetPresentationMode === 'function') {
             video.webkitSetPresentationMode(isEnabled ? 'picture-in-picture' : 'inline');
@@ -2077,8 +2227,8 @@ export class HtmlVideoPlayer {
             }
         }
 
-        if (this.#currentPgsRenderer) {
-            this.#currentPgsRenderer.aspectRatio = val === 'auto' ? 'contain' : val;
+        if (this.#currentBitmapSubRenderer) {
+            this.#currentBitmapSubRenderer.updateCanvasSize?.();
         }
     }
 
@@ -2192,17 +2342,9 @@ export class HtmlVideoPlayer {
         }
 
         if (mediaElement.getVideoPlaybackQuality) {
-            const playbackQuality = mediaElement.getVideoPlaybackQuality();
-            const droppedVideoFrames = playbackQuality.droppedVideoFrames || 0;
-            const corruptedVideoFrames = playbackQuality.corruptedVideoFrames || 0;
-
-            const qualityInfos = [];
-            qualityInfos.push(droppedVideoFrames);
-            qualityInfos.push(corruptedVideoFrames);
-
             videoCategory.stats.push({
                 label: globalize.translate('LabelPlaybackQuality'),
-                value: qualityInfos.join(' / ')
+                value: mediaElement.getVideoPlaybackQuality().droppedVideoFrames
             });
         }
 
