@@ -172,8 +172,8 @@ function setCurrentSrc(instance, elem, options) {
             iframe.style.border = '0';
             iframe.src = url.href;
 
-            if (elem) {
-                elem.replaceWith(iframe);
+            if (elem && elem.parentNode) {
+                elem.parentNode.replaceChild(iframe, elem);
             } else {
                 instance.videoDialog.appendChild(iframe);
             }
