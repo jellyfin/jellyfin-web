@@ -756,16 +756,25 @@ function refresh(item) {
     });
 }
 
+let isMenuOpen = false;
+
 export async function show(options) {
     const commands = await getCommands(options);
     if (!commands.length) {
         throw new Error('No item commands present');
     }
 
+    if (isMenuOpen) {
+        throw new Error('Item context menu is already open');
+    }
+
+    isMenuOpen = true;
     const id = await actionsheet.show({
         items: commands,
         positionTo: options.positionTo,
         resolveOnClick: ['share']
+    }).finally(() => {
+        isMenuOpen = false;
     });
 
     return executeCommand(options.item, id, options);
