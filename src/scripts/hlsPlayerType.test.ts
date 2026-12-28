@@ -63,8 +63,9 @@ describe('hlsPlayerType', () => {
         expect(canSelectHlsJs()).toBe(false);
         expect(getHlsPlayerType()).toBe(HlsPlayerType.Auto);
 
+        // Nothing to choose from without hls.js
         savedType = HlsPlayerType.Native;
-        expect(getHlsPlayerType()).toBe(HlsPlayerType.Native);
+        expect(getHlsPlayerType()).toBe(HlsPlayerType.Auto);
     });
 
     it('should not allow hls.js without Media Source Extensions', () => {

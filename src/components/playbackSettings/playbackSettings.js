@@ -13,7 +13,7 @@ import { ID as STILL_WATCHING_ID, StillWatchingConfiguration, StillWatchingOptio
 import appSettings from '../../scripts/settings/appSettings';
 import { appHost } from '../apphost';
 import browser from '../../scripts/browser';
-import { canSelectHlsJs, canSelectHlsPlayerType, getHlsPlayerType, isHlsJsPlayerType } from '../../scripts/hlsPlayerType';
+import { canSelectHlsJs, getHlsPlayerType } from '../../scripts/hlsPlayerType';
 import focusManager from '../focusManager';
 import qualityoptions from '../qualityOptions';
 import globalize from '../../lib/globalize';
@@ -206,24 +206,14 @@ function showHideQualityFields(context, user, apiClient) {
 
 /**
  * Shows the HLS player selection for webOS only, as native HLS and hls.js behave differently depending on the TV model.
+ * There is nothing to choose from if hls.js isn't usable (it needs Media Source Extensions and webOS 4 or newer).
  */
 function loadHlsPlayerType(context) {
-    if (!canSelectHlsPlayerType()) {
+    if (!canSelectHlsJs()) {
         return;
     }
 
-    const selectHlsPlayerType = context.querySelector('#selectHlsPlayerType');
-
-    if (!canSelectHlsJs()) {
-        // hls.js needs Media Source Extensions and webOS 4 or newer
-        Array.from(selectHlsPlayerType.querySelectorAll('option'))
-            .filter(option => isHlsJsPlayerType(option.value))
-            .forEach(option => {
-                option.remove();
-            });
-    }
-
-    selectHlsPlayerType.value = getHlsPlayerType();
+    context.querySelector('#selectHlsPlayerType').value = getHlsPlayerType();
     context.querySelector('.fldHlsPlayerType').classList.remove('hide');
 }
 
@@ -337,7 +327,7 @@ function saveUser(context, user, userSettingsInstance, apiClient) {
     appSettings.preferredTranscodeVideoCodec(context.querySelector('#selectPreferredTranscodeVideoCodec').value);
     appSettings.preferredTranscodeVideoAudioCodec(context.querySelector('#selectPreferredTranscodeVideoAudioCodec').value);
 
-    if (canSelectHlsPlayerType()) {
+    if (canSelectHlsJs()) {
         appSettings.hlsPlayerType(context.querySelector('#selectHlsPlayerType').value);
     }
 

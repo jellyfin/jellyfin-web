@@ -49,22 +49,16 @@ export function isHlsJsPlayerType(type) {
 
 /**
  * Gets the effective HLS player type for this device.
- * Unknown or unsupported values fall back to 'auto'.
+ * Falls back to 'auto' for unknown values and when hls.js isn't usable, as there is nothing to choose from then.
  * @returns {string} The effective HLS player type.
  */
 export function getHlsPlayerType() {
-    if (!canSelectHlsPlayerType()) {
-        return HlsPlayerType.Auto;
-    }
+    if (canSelectHlsJs()) {
+        const type = appSettings.hlsPlayerType();
 
-    const type = appSettings.hlsPlayerType();
-
-    if (type === HlsPlayerType.Native) {
-        return type;
-    }
-
-    if (isHlsJsPlayerType(type) && canSelectHlsJs()) {
-        return type;
+        if (type === HlsPlayerType.Native || isHlsJsPlayerType(type)) {
+            return type;
+        }
     }
 
     return HlsPlayerType.Auto;
