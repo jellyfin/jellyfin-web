@@ -1,18 +1,25 @@
-import Worker from './blurhash.worker.ts'; // eslint-disable-line import/default
-import * as lazyLoader from '../lazyLoader/lazyLoaderIntersectionObserver';
-import * as userSettings from '../../scripts/settings/userSettings';
-import './style.scss';
+import Worker from '@/components/images/blurhash.worker.ts'; // eslint-disable-line import/default
+import * as lazyLoader from '@/components/lazyLoader/lazyLoaderIntersectionObserver';
+import * as userSettings from '@/scripts/settings/userSettings';
+import '@/components/images/style.scss';
 
 const MAX_CONCURRENT_PRELOADS = 4;
 const MAX_LOAD_RETRIES = 3;
 const RETRY_BASE_DELAY_MS = 1000;
 const UNLOAD_DELAY_MS = 5000;
-// A preload holding a slot this long stops blocking the queue (it keeps loading and still applies)
-const PRELOAD_SLOT_TIMEOUT_MS = 15000;
+// A preload holding a slot this long gives up its slot (it keeps loading, still applies and still counts as in flight)
+const PRELOAD_SLOT_TIMEOUT_MS = 4000;
+// Card preloads only start while fewer than this many requests are in flight, stalled ones included, so a slow
+// server does not get a growing pile of requests. Kept below the HTTP/1.1 per-host connection limit (6) so
+// one-off images and API requests still get a connection when card requests hang.
+const MAX_IN_FLIGHT_PRELOADS = 5;
+// A request in flight this long stops counting toward the in-flight cap (it keeps loading and still applies)
+const PRELOAD_IN_FLIGHT_TIMEOUT_MS = 30000;
 
-// Jobs { elem, state } waiting for a preload slot: FIFO, priority jobs are put at the head
+// Card jobs { elem, state } waiting for a preload slot, FIFO
 const pendingQueue = [];
 let activeCount = 0;
+let inFlightCount = 0;
 
 const worker = new Worker();
 const targetDic = {};
@@ -34,7 +41,7 @@ export function lazyImage(elem, source = elem.getAttribute('data-src')) {
         return;
     }
 
-    // One-off images (backdrop, logo, artwork) jump ahead of queued card images
+    // One-off images (backdrop, logo, artwork) start right away, ahead of queued card images
     fillImageElement(elem, source, true);
 }
 
@@ -187,6 +194,8 @@ function fillImageElement(elem, url, priority = false) {
         detach: null,
         retryTimer: null,
         slotTimer: null,
+        inFlight: false,
+        inFlightTimer: null,
         queued: false,
         slotHeld: false,
         priority: !!priority
@@ -200,18 +209,20 @@ function fillImageElement(elem, url, priority = false) {
 }
 
 function enqueueJob(elem, state) {
-    state.queued = true;
-    const job = { elem, state };
     if (state.priority) {
-        pendingQueue.unshift(job);
-    } else {
-        pendingQueue.push(job);
+        // One-off images start right away, skipping both caps, so queued card preloads cannot hold them back.
+        // They still take a slot and count as in flight, so card preloads back off meanwhile.
+        startJob(elem, state);
+        return;
     }
+
+    state.queued = true;
+    pendingQueue.push({ elem, state });
     pumpQueue();
 }
 
 function pumpQueue() {
-    while (activeCount < MAX_CONCURRENT_PRELOADS && pendingQueue.length) {
+    while (activeCount < MAX_CONCURRENT_PRELOADS && inFlightCount < MAX_IN_FLIGHT_PRELOADS && pendingQueue.length) {
         const job = pendingQueue.shift();
         job.state.queued = false;
 
@@ -220,12 +231,30 @@ function pumpQueue() {
             continue;
         }
 
-        activeCount++;
-        job.state.slotHeld = true;
-        startPreload(job.elem, job.state);
+        startJob(job.elem, job.state);
     }
 }
 
+function startJob(elem, state) {
+    activeCount++;
+    state.slotHeld = true;
+    startPreload(elem, state);
+}
+
+function releaseInFlight(state) {
+    if (state.inFlightTimer) {
+        clearTimeout(state.inFlightTimer);
+        state.inFlightTimer = null;
+    }
+    if (state.inFlight) {
+        state.inFlight = false;
+        inFlightCount--;
+        // A stalled request finishing may unblock a queue held back only by the in-flight cap
+        pumpQueue();
+    }
+}
+
+// Load and error release the in-flight count (through detach) and then the slot; each pumps, which is harmless
 function releaseSlot(state) {
     if (state.slotHeld) {
         state.slotHeld = false;
@@ -239,11 +268,13 @@ function startPreload(elem, state) {
     const preloaderImg = new Image();
     state.preloader = preloaderImg;
 
+    // Runs at most once per request (on load, error or cancel). A request that never settles is released by its timers.
     const detach = () => {
         preloaderImg.removeEventListener('load', onLoad);
         preloaderImg.removeEventListener('error', onError);
         state.preloader = null;
         state.detach = null;
+        releaseInFlight(state);
     };
     state.detach = detach;
 
@@ -313,6 +344,13 @@ function startPreload(elem, state) {
         state.slotTimer = null;
         releaseSlot(state);
     }, PRELOAD_SLOT_TIMEOUT_MS);
+    // Likewise stop counting a hung request toward the in-flight cap, or a few could block cards for good
+    inFlightCount++;
+    state.inFlight = true;
+    state.inFlightTimer = setTimeout(() => {
+        state.inFlightTimer = null;
+        releaseInFlight(state);
+    }, PRELOAD_IN_FLIGHT_TIMEOUT_MS);
 
     preloaderImg.src = url;
 }

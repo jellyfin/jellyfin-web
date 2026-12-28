@@ -1,91 +1,128 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('./blurhash.worker.ts', () => ({
+vi.mock('@/components/images/blurhash.worker.ts', () => ({
     default: class {
         addEventListener = vi.fn();
         postMessage = vi.fn();
     }
 }));
 
-vi.mock('../../scripts/settings/userSettings', () => ({
+vi.mock('@/scripts/settings/userSettings', () => ({
     enableFastFadein: () => false,
     enableBlurhash: () => false
 }));
 
+type ImageEventType = 'load' | 'error';
+type ImageListener = (event: { type: ImageEventType, target: FakeImage }) => void;
+type FrameCallback = (time: number) => void;
+type ImageLoaderModule = typeof import('@/components/images/imageLoader');
+type FillImageEntry = Pick<IntersectionObserverEntry, 'target' | 'isIntersecting' | 'boundingClientRect'>;
+
+// Mirrors of the loader's private limits
+const MAX_SLOTS = 4;
+const MAX_IN_FLIGHT = 5;
+const SLOT_TIMEOUT = 4000;
+const IN_FLIGHT_TIMEOUT = 30000;
+
 class FakeImage {
-    static instances = [];
+    static readonly instances: FakeImage[] = [];
+
+    readonly listeners: Record<ImageEventType, Set<ImageListener>> = { load: new Set(), error: new Set() };
+    readonly srcAssignments: string[] = [];
+    private srcValue = '';
 
     constructor() {
-        this.listeners = { load: new Set(), error: new Set() };
-        this._src = '';
-        this.srcAssignments = [];
         FakeImage.instances.push(this);
     }
 
     get src() {
-        return this._src;
+        return this.srcValue;
     }
 
-    set src(value) {
-        this._src = value;
+    set src(value: string) {
+        this.srcValue = value;
         this.srcAssignments.push(value);
     }
 
-    addEventListener(type, listener) {
-        this.listeners[type]?.add(listener);
+    addEventListener(type: ImageEventType, listener: ImageListener) {
+        this.listeners[type].add(listener);
     }
 
-    removeEventListener(type, listener) {
-        this.listeners[type]?.delete(listener);
+    removeEventListener(type: ImageEventType, listener: ImageListener) {
+        this.listeners[type].delete(listener);
     }
 
     listenerCount() {
         return this.listeners.load.size + this.listeners.error.size;
     }
 
-    fire(type) {
+    fire(type: ImageEventType) {
         for (const listener of [ ...this.listeners[type] ]) {
             listener({ type, target: this });
         }
     }
 }
 
-const VISIBLE = { width: 100, height: 100 };
-const HIDDEN = { width: 0, height: 0 };
+const VISIBLE = { width: 100, height: 100 } as DOMRectReadOnly;
+const HIDDEN = { width: 0, height: 0 } as DOMRectReadOnly;
 
 describe('imageLoader', () => {
-    let imageLoader;
-    let frames;
+    let imageLoader: ImageLoaderModule;
+    let frames: FrameCallback[];
 
     const images = () => FakeImage.instances;
     const flushFrames = () => {
         while (frames.length) {
-            frames.shift()(0);
+            frames.shift()?.(0);
         }
     };
-    const createCard = (url, tag = 'div') => {
+    const createCard = (url: string, tag = 'div') => {
         const elem = document.createElement(tag);
         elem.classList.add('lazy');
         elem.setAttribute('data-src', url);
         document.body.appendChild(elem);
         return elem;
     };
-    const enter = elem => imageLoader.fillImage({ target: elem, isIntersecting: true, boundingClientRect: VISIBLE });
-    const leave = (elem, rect = VISIBLE) => imageLoader.fillImage({ target: elem, isIntersecting: false, boundingClientRect: rect });
-    const loadCard = elem => {
+    const enter = (elem: Element) => {
+        const entry: FillImageEntry = { target: elem, isIntersecting: true, boundingClientRect: VISIBLE };
+        imageLoader.fillImage(entry);
+    };
+    const leave = (elem: Element, rect = VISIBLE) => {
+        const entry: FillImageEntry = { target: elem, isIntersecting: false, boundingClientRect: rect };
+        imageLoader.fillImage(entry);
+    };
+    const createBackdrop = () => {
+        const elem = document.createElement('div');
+        document.body.appendChild(elem);
+        return elem;
+    };
+    // The counters are private: from an idle loader, exactly MAX_SLOTS new cards start, then
+    // MAX_IN_FLIGHT once their slots time out. A leaked or double-released count changes either number.
+    // It leaves its probes in flight, so call it once, at the end of a test.
+    let probeId = 0;
+    const expectCountersAtRest = () => {
+        const before = images().length;
+        for (let i = 0; i <= MAX_IN_FLIGHT; i++) {
+            enter(createCard(`http://localhost/probe-${probeId++}.jpg`));
+        }
+        expect(images().length - before).toBe(MAX_SLOTS);
+        vi.advanceTimersByTime(SLOT_TIMEOUT);
+        expect(images().length - before).toBe(MAX_IN_FLIGHT);
+    };
+    const loadCard = (elem: Element) => {
         enter(elem);
-        images().at(-1).fire('load');
+        images().at(-1)?.fire('load');
         flushFrames();
     };
 
     beforeEach(async () => {
-        FakeImage.instances = [];
+        FakeImage.instances.length = 0;
         frames = [];
         vi.useFakeTimers();
         vi.stubGlobal('Image', FakeImage);
-        vi.stubGlobal('requestAnimationFrame', cb => frames.push(cb));
+        vi.stubGlobal('requestAnimationFrame', (cb: FrameCallback) => frames.push(cb));
         vi.resetModules();
-        imageLoader = await import('./imageLoader');
+        imageLoader = await import('@/components/images/imageLoader');
     });
 
     afterEach(() => {
@@ -145,6 +182,7 @@ describe('imageLoader', () => {
         vi.advanceTimersByTime(1);
         expect(images()).toHaveLength(4);
         images()[3].fire('error');
+        expect(vi.getTimerCount()).toBe(0);
 
         vi.advanceTimersByTime(600000);
 
@@ -173,12 +211,40 @@ describe('imageLoader', () => {
 
         expect(preloader.src).toBe('');
         expect(preloader.listenerCount()).toBe(0);
+        expect(vi.getTimerCount()).toBe(0);
 
         preloader.fire('load');
         flushFrames();
 
         expect(elem.style.backgroundImage).toBe('');
         expect(elem.getAttribute('data-src')).toBe('http://localhost/a.jpg');
+    });
+
+    it('leaves no timers or held counts behind after a load', () => {
+        loadCard(createCard('http://localhost/a.jpg'));
+
+        expect(vi.getTimerCount()).toBe(0);
+        vi.advanceTimersByTime(IN_FLIGHT_TIMEOUT);
+        expectCountersAtRest();
+    });
+
+    it('restarts a pending retry right away, with a fresh backoff, when the card re-enters view', () => {
+        const elem = createCard('http://localhost/a.jpg');
+        enter(elem);
+        images()[0].fire('error');
+        vi.advanceTimersByTime(1000);
+        images()[1].fire('error');
+
+        // Waiting 2000 ms for the second retry: re-entering starts it now
+        enter(elem);
+        expect(images()).toHaveLength(3);
+
+        // The backoff starts over at 1000 ms
+        images()[2].fire('error');
+        vi.advanceTimersByTime(999);
+        expect(images()).toHaveLength(3);
+        vi.advanceTimersByTime(1);
+        expect(images()).toHaveLength(4);
     });
 
     it('does not apply the image when the frame callback runs after the card left view', () => {
@@ -240,11 +306,11 @@ describe('imageLoader', () => {
             return cards;
         };
 
-        it('releases the slot after 15000 ms without cancelling the preload', () => {
+        it('releases the slot after the slot timeout without cancelling the preload', () => {
             startFiveCards();
             expect(images()).toHaveLength(4);
 
-            vi.advanceTimersByTime(14999);
+            vi.advanceTimersByTime(SLOT_TIMEOUT - 1);
             expect(images()).toHaveLength(4);
 
             vi.advanceTimersByTime(1);
@@ -256,7 +322,7 @@ describe('imageLoader', () => {
 
         it('still applies the image when a timed-out preload loads late, without releasing twice', () => {
             const cards = startFiveCards();
-            vi.advanceTimersByTime(15000);
+            vi.advanceTimersByTime(SLOT_TIMEOUT);
             expect(images()).toHaveLength(5);
 
             // Late loads of all four timed-out preloads must not release their slots a second time
@@ -274,16 +340,177 @@ describe('imageLoader', () => {
             }
             expect(images()).toHaveLength(8);
         });
+
+        // Five hung preloads: cards 0-3 at 0 ms, card 4 once the slots free at 4000 ms.
+        // Returns at 8000 ms: every slot is free again, but the in-flight cap is full.
+        const FILLED_AT = 2 * SLOT_TIMEOUT;
+        const fillInFlightCap = () => {
+            const cards = startFiveCards();
+            vi.advanceTimersByTime(SLOT_TIMEOUT);
+            expect(images()).toHaveLength(MAX_IN_FLIGHT);
+            vi.advanceTimersByTime(SLOT_TIMEOUT);
+            return cards;
+        };
+
+        it('does not start more card preloads while the in-flight cap is full', () => {
+            fillInFlightCap();
+
+            enter(createCard('http://localhost/5.jpg'));
+
+            expect(images()).toHaveLength(5);
+        });
+
+        it('starts the next card when a stalled request loads after its slot was freed', () => {
+            fillInFlightCap();
+            enter(createCard('http://localhost/5.jpg'));
+
+            images()[0].fire('load');
+
+            expect(images()).toHaveLength(6);
+            expect(images()[5].src).toBe('http://localhost/5.jpg');
+        });
+
+        it('starts the next card when a stalled card leaves view', () => {
+            const cards = fillInFlightCap();
+            enter(createCard('http://localhost/5.jpg'));
+
+            leave(cards[0]);
+
+            expect(images()[0].src).toBe('');
+            expect(images()).toHaveLength(6);
+            expect(images()[5].src).toBe('http://localhost/5.jpg');
+        });
+
+        it('starts the next card when a stalled card gets a new URL, and queues the new URL', () => {
+            const cards = fillInFlightCap();
+            enter(createCard('http://localhost/5.jpg'));
+
+            cards[0].setAttribute('data-src', 'http://localhost/0b.jpg');
+            enter(cards[0]);
+
+            expect(images()[0].src).toBe('');
+            expect(images()).toHaveLength(6);
+            expect(images()[5].src).toBe('http://localhost/5.jpg');
+
+            images()[1].fire('load');
+            expect(images()).toHaveLength(7);
+            expect(images()[6].src).toBe('http://localhost/0b.jpg');
+        });
+
+        it('starts the next card when a stalled request errors, and queues its retry behind the cap', () => {
+            fillInFlightCap();
+            enter(createCard('http://localhost/5.jpg'));
+
+            images()[0].fire('error');
+            expect(images()).toHaveLength(6);
+            expect(images()[5].src).toBe('http://localhost/5.jpg');
+
+            vi.advanceTimersByTime(1000);
+            expect(images()).toHaveLength(6);
+
+            images()[1].fire('load');
+            expect(images()).toHaveLength(7);
+            expect(images()[6].src).toBe('http://localhost/0.jpg');
+        });
+
+        it('drops a retry waiting for the cap when its card leaves view', () => {
+            const cards = fillInFlightCap();
+            enter(createCard('http://localhost/5.jpg'));
+            images()[0].fire('error');
+            vi.advanceTimersByTime(1000);
+
+            leave(cards[0]);
+            images()[1].fire('load');
+            expect(images()).toHaveLength(6);
+
+            enter(createCard('http://localhost/6.jpg'));
+            expect(images()).toHaveLength(7);
+            expect(images()[6].src).toBe('http://localhost/6.jpg');
+        });
+
+        it('releases both counts once when a card is cancelled after its slot timed out', () => {
+            const elem = createCard('http://localhost/a.jpg');
+            enter(elem);
+            vi.advanceTimersByTime(SLOT_TIMEOUT + 1000);
+
+            leave(elem);
+
+            expect(vi.getTimerCount()).toBe(0);
+            expectCountersAtRest();
+        });
+
+        it('stops counting a hung request toward the cap after the in-flight timeout without cancelling it', () => {
+            const cards = fillInFlightCap();
+            enter(createCard('http://localhost/5.jpg'));
+
+            vi.advanceTimersByTime(IN_FLIGHT_TIMEOUT - FILLED_AT - 1);
+            expect(images()).toHaveLength(5);
+            vi.advanceTimersByTime(1);
+
+            expect(images()).toHaveLength(6);
+            expect(images()[0].src).toBe('http://localhost/0.jpg');
+            images()[0].fire('load');
+            flushFrames();
+            expect(cards[0].style.backgroundImage).toContain('http://localhost/0.jpg');
+        });
+
+        it('does not free the in-flight count twice when a request loads after its in-flight timeout', () => {
+            // 0 ms: cards 0-3 start
+            for (const i of [ 0, 1, 2, 3 ]) {
+                enter(createCard(`http://localhost/${i}.jpg`));
+            }
+            // 5000 ms: card 4 starts (in-flight timeout at 35000 ms), cards 5-9 wait for the cap
+            vi.advanceTimersByTime(5000);
+            for (const i of [ 4, 5, 6, 7, 8, 9 ]) {
+                enter(createCard(`http://localhost/${i}.jpg`));
+            }
+            expect(images()).toHaveLength(5);
+
+            // 30000 ms: cards 0-3 stop counting, cards 5-8 take the 4 slots and fill the cap again
+            vi.advanceTimersByTime(25000);
+            expect(images()).toHaveLength(9);
+
+            // Late loads of cards 0-1 were already uncounted, so they must not make room
+            images()[0].fire('load');
+            images()[1].fire('load');
+            // 34000 ms: slots of cards 5-8 free, but 5 requests are still in flight
+            vi.advanceTimersByTime(4000);
+            expect(images()).toHaveLength(9);
+
+            // 35000 ms: card 4 stops counting, so card 9 starts
+            vi.advanceTimersByTime(1000);
+            expect(images()).toHaveLength(10);
+            expect(images()[9].src).toBe('http://localhost/9.jpg');
+        });
+
+        it('starts a lazyImage call right away while the in-flight cap is full', () => {
+            fillInFlightCap();
+
+            imageLoader.lazyImage(createBackdrop(), 'http://localhost/backdrop.jpg');
+
+            expect(images()).toHaveLength(6);
+            expect(images()[5].src).toBe('http://localhost/backdrop.jpg');
+        });
+
+        it('retries a failed lazyImage right away while the in-flight cap is full', () => {
+            fillInFlightCap();
+            imageLoader.lazyImage(createBackdrop(), 'http://localhost/backdrop.jpg');
+            images()[5].fire('error');
+
+            vi.advanceTimersByTime(1000);
+
+            expect(images()).toHaveLength(7);
+            expect(images()[6].src).toBe('http://localhost/backdrop.jpg');
+        });
     });
 
     describe('unloading', () => {
         const url = 'http://localhost/a.jpg';
-        let elem;
+        let elem: HTMLElement;
 
         beforeEach(() => {
-            vi.spyOn(Element.prototype, 'getClientRects').mockReturnValue([ {} ]);
+            vi.spyOn(Element.prototype, 'getClientRects').mockReturnValue([ {} as DOMRect ] as unknown as DOMRectList);
             elem = createCard(url);
-            document.body.appendChild(elem);
             loadCard(elem);
         });
 
@@ -351,19 +578,59 @@ describe('imageLoader', () => {
         expect(elem.classList.contains('lazy-hidden')).toBe(false);
     });
 
-    it('starts a lazyImage call before queued card images when a slot frees', () => {
+    it('starts a lazyImage call right away while card images wait for a slot', () => {
         const cards = [ 0, 1, 2, 3, 4, 5 ].map(i => createCard(`http://localhost/${i}.jpg`));
         cards.forEach(enter);
         expect(images()).toHaveLength(4);
 
         const elem = document.createElement('div');
         imageLoader.lazyImage(elem, 'http://localhost/backdrop.jpg');
-        expect(images()).toHaveLength(4);
-
-        images()[0].fire('load');
 
         expect(images()).toHaveLength(5);
         expect(images()[4].src).toBe('http://localhost/backdrop.jpg');
+
+        // The backdrop holds a slot too, so a card only starts once two slots free up
+        images()[0].fire('load');
+        expect(images()).toHaveLength(5);
+        images()[1].fire('load');
+        expect(images()).toHaveLength(6);
+        expect(images()[5].src).toBe('http://localhost/4.jpg');
+    });
+
+    it('returns the counters to rest after lazyImage calls push them over the caps', () => {
+        const elems = [ 0, 1, 2, 3, 4, 5, 6 ].map(createBackdrop);
+        for (const [ i, elem ] of elems.entries()) {
+            imageLoader.lazyImage(elem, `http://localhost/art-${i}.jpg`);
+        }
+        expect(images()).toHaveLength(7);
+
+        // Loaded, failed for good after its retry was cancelled, and cancelled while stalled
+        for (const img of images().slice(0, 4)) {
+            img.fire('load');
+        }
+        images()[4].fire('error');
+        imageLoader.cancelLazyImage(elems[4]);
+        vi.advanceTimersByTime(SLOT_TIMEOUT + 1000);
+        imageLoader.cancelLazyImage(elems[5]);
+        imageLoader.cancelLazyImage(elems[6]);
+        flushFrames();
+
+        expect(vi.getTimerCount()).toBe(0);
+        expectCountersAtRest();
+    });
+
+    it('does not apply a loaded image whose frame runs after the element got a new URL', () => {
+        const elem = createBackdrop();
+        imageLoader.lazyImage(elem, 'http://localhost/a.jpg');
+        images()[0].fire('load');
+
+        imageLoader.lazyImage(elem, 'http://localhost/b.jpg');
+        flushFrames();
+        expect(elem.style.backgroundImage).toBe('');
+
+        images()[1].fire('load');
+        flushFrames();
+        expect(elem.style.backgroundImage).toContain('b.jpg');
     });
 
     it('retries a failed lazyImage preload that has no data-src', () => {
