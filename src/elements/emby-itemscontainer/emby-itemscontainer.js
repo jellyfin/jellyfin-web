@@ -1,17 +1,19 @@
+import { getPlaylistApi } from '@jellyfin/sdk/lib/utils/api/playlist-api';
+import { OutboundWebSocketMessageType } from '@jellyfin/sdk/lib/websocket';
 import 'webcomponents.js/webcomponents-lite';
 import Sortable from 'sortablejs';
 
-import itemShortcuts from '../../components/shortcuts';
-import inputManager from '../../scripts/inputManager';
-import { playbackManager } from '../../components/playback/playbackmanager';
-import imageLoader from '../../components/images/imageLoader';
-import layoutManager from '../../components/layoutManager';
-import browser from '../../scripts/browser';
-import dom from '../../utils/dom';
-import loading from '../../components/loading/loading';
-import focusManager from '../../components/focusManager';
+import focusManager from 'components/focusManager';
+import imageLoader from 'components/images/imageLoader';
+import layoutManager from 'components/layoutManager';
+import loading from 'components/loading/loading';
+import { playbackManager } from 'components/playback/playbackmanager';
+import itemShortcuts from 'components/shortcuts';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
-import { OutboundWebSocketMessageType } from '@jellyfin/sdk/lib/websocket';
+import browser from 'scripts/browser';
+import inputManager from 'scripts/inputManager';
+import dom from 'utils/dom';
+import Events from 'utils/events';
 
 const ItemsContainerPrototype = Object.create(HTMLDivElement.prototype);
 
@@ -100,19 +102,20 @@ function onDrop(evt, itemsContainer) {
     }
 
     const serverId = el.getAttribute('data-serverid');
-    const apiClient = ServerConnections.getApiClient(serverId);
+    const api = ServerConnections.getApi(serverId);
 
     loading.show();
 
-    apiClient.ajax({
-        url: apiClient.getUrl('Playlists/' + playlistId + '/Items/' + itemId + '/Move/' + newIndex),
-        type: 'POST'
-    }).then(function () {
-        loading.hide();
-    }, function () {
-        loading.hide();
-        itemsContainer.refreshItems();
-    });
+    getPlaylistApi(api).moveItem({
+        playlistId,
+        itemId,
+        newIndex
+    })
+        .catch(function () {
+            // NOTE: This must be called within a normal function so refreshItems has the correct `this` context
+            itemsContainer.refreshItems();
+        })
+        .finally(loading.hide);
 }
 
 ItemsContainerPrototype.enableDragReordering = function (enabled) {
