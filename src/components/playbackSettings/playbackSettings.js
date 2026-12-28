@@ -204,6 +204,29 @@ function showHideQualityFields(context, user, apiClient) {
     });
 }
 
+/**
+ * Shows the HLS player selection for webOS only, as native HLS and hls.js behave differently depending on the TV model.
+ */
+function loadHlsPlayerType(context) {
+    if (!canSelectHlsPlayerType()) {
+        return;
+    }
+
+    const selectHlsPlayerType = context.querySelector('#selectHlsPlayerType');
+
+    if (!canSelectHlsJs()) {
+        // hls.js needs Media Source Extensions and webOS 4 or newer
+        Array.from(selectHlsPlayerType.querySelectorAll('option'))
+            .filter(option => isHlsJsPlayerType(option.value))
+            .forEach(option => {
+                option.remove();
+            });
+    }
+
+    selectHlsPlayerType.value = getHlsPlayerType();
+    context.querySelector('.fldHlsPlayerType').classList.remove('hide');
+}
+
 function loadForm(context, user, userSettings, systemInfo, apiClient) {
     const loggedInUserId = apiClient.getCurrentUserId();
     const userId = user.Id;
@@ -219,22 +242,7 @@ function loadForm(context, user, userSettings, systemInfo, apiClient) {
         context.querySelector('.fldLimitSegmentLength').classList.remove('hide');
     }
 
-    // Show the HLS player selection for webOS only, as native HLS and hls.js behave differently depending on the TV model.
-    if (canSelectHlsPlayerType()) {
-        const selectHlsPlayerType = context.querySelector('#selectHlsPlayerType');
-
-        if (!canSelectHlsJs()) {
-            // hls.js needs Media Source Extensions and webOS 4 or newer
-            Array.prototype.forEach.call(selectHlsPlayerType.querySelectorAll('option'), option => {
-                if (isHlsJsPlayerType(option.value)) {
-                    option.remove();
-                }
-            });
-        }
-
-        selectHlsPlayerType.value = getHlsPlayerType();
-        context.querySelector('.fldHlsPlayerType').classList.remove('hide');
-    }
+    loadHlsPlayerType(context);
 
     context.querySelector('#selectAllowedAudioChannels').value = userSettings.allowedAudioChannels();
 
