@@ -1,7 +1,28 @@
-import appSettings from '../scripts/settings/appSettings' ;
+import { Events as HlsEvents, ErrorTypes as HlsErrorTypes } from 'hls.js/dist/hls.js';
+
+import appSettings from '../scripts/settings/appSettings';
 import browser from '../scripts/browser';
 import Events from '../utils/events.ts';
 import { MediaError } from 'types/mediaError';
+
+/**
+ * Lazy-loads hls.js and applies the shared default configuration.
+ *
+ * The worker is loaded from the standalone `hls.worker.js` build, emitted as an asset by webpack.
+ * Without `workerPath`, hls.js builds an inline worker by stringifying its own UMD wrapper, which
+ * breaks once webpack has wrapped and rewritten that code.
+ */
+export function requireHlsPlayer() {
+    return import('hls.js/dist/hls.js').then(({ default: hls }) => {
+        hls.DefaultConfig.workerPath = new URL('hls.js/dist/hls.worker.js', import.meta.url).toString();
+        hls.DefaultConfig.lowLatencyMode = false;
+        hls.DefaultConfig.backBufferLength = Infinity;
+        // deprecated with no viable replacement
+        // eslint-disable-next-line @typescript-eslint/no-deprecated
+        hls.DefaultConfig.liveBackBufferLength = 90;
+        return hls;
+    });
+}
 
 export function getSavedVolume() {
     return appSettings.get('volume') || 1;
@@ -167,24 +188,6 @@ export function seekOnPlaybackStart(instance, element, ticks, onMediaReady) {
     }
 }
 
-export function applySrc(elem, src, options) {
-    if (window.Windows && options.mediaSource?.IsLocal) {
-        return Windows.Storage.StorageFile.getFileFromPathAsync(options.url).then(function (file) {
-            const playlist = new Windows.Media.Playback.MediaPlaybackList();
-
-            const source1 = Windows.Media.Core.MediaSource.createFromStorageFile(file);
-            const startTime = (options.playerStartPositionTicks || 0) / 10000;
-            playlist.items.append(new Windows.Media.Playback.MediaPlaybackItem(source1, startTime));
-            elem.src = URL.createObjectURL(playlist, { oneTimeOnly: true });
-            return Promise.resolve();
-        });
-    } else {
-        elem.src = src;
-    }
-
-    return Promise.resolve();
-}
-
 export function resetSrc(elem) {
     elem.src = '';
     elem.innerHTML = '';
@@ -260,7 +263,7 @@ export function destroyFlvPlayer(instance) {
 }
 
 export function bindEventsToHlsPlayer(instance, hls, elem, onErrorFn, resolve, reject) {
-    hls.on(Hls.Events.MANIFEST_PARSED, function () {
+    hls.on(HlsEvents.MANIFEST_PARSED, function () {
         playWithPromise(elem, onErrorFn).then(resolve, function () {
             if (reject) {
                 reject();
@@ -269,11 +272,11 @@ export function bindEventsToHlsPlayer(instance, hls, elem, onErrorFn, resolve, r
         });
     });
 
-    hls.on(Hls.Events.ERROR, function (event, data) {
+    hls.on(HlsEvents.ERROR, function (event, data) {
         console.error('HLS Error: Type: ' + data.type + ' Details: ' + (data.details || '') + ' Fatal: ' + (data.fatal || false));
 
         // try to recover network error
-        if (data.type === Hls.ErrorTypes.NETWORK_ERROR
+        if (data.type === HlsErrorTypes.NETWORK_ERROR
                 && data.response?.code && data.response.code >= 400
         ) {
             console.debug('hls.js response error code: ' + data.response.code);
@@ -293,7 +296,7 @@ export function bindEventsToHlsPlayer(instance, hls, elem, onErrorFn, resolve, r
 
         if (data.fatal) {
             switch (data.type) {
-                case Hls.ErrorTypes.NETWORK_ERROR:
+                case HlsErrorTypes.NETWORK_ERROR:
 
                     if (data.response && data.response.code === 0) {
                         // This could be a CORS error related to access control response headers
@@ -315,7 +318,7 @@ export function bindEventsToHlsPlayer(instance, hls, elem, onErrorFn, resolve, r
                     }
 
                     break;
-                case Hls.ErrorTypes.MEDIA_ERROR:
+                case HlsErrorTypes.MEDIA_ERROR:
                     console.debug('fatal media error encountered, try to recover');
                     handleHlsJsMediaError(instance, reject);
                     reject = null;

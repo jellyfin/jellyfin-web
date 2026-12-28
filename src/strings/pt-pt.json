@@ -1375,7 +1375,7 @@
     "AllowVppTonemappingHelp": "Mapeamento de tons totalmente baseado no controlador Intel. Atualmente, só funciona com vídeos HDR10 em determinado hardware. Tem prioridade sobre a outra implementação OpenCL.",
     "EnableVppTonemapping": "Ativar o mapeamento de tons VPP",
     "EnableEnhancedNvdecDecoder": "Ativar o descodificador NVDEC melhorado",
-    "UseEpisodeImagesInNextUpHelp": "As secções «A seguir» e «Continuar a ver» vão utilizar imagens dos episódios como miniatura em vez da imagem primária da série.",
+    "UseEpisodeImagesInNextUpHelp": "As secções «A seguir» e «Continuar a ver» vão utilizar imagens dos episódios como miniatura em vez da imagem principal da série.",
     "UseEpisodeImagesInNextUp": "Utilizar imagens do episódio nas secções «A seguir» e «Continuar a ver»",
     "Typewriter": "Máquina de escrever",
     "TypeOptionPluralVideo": "Vídeos",
@@ -1944,5 +1944,6 @@
     "LabelHlsAudioSeekStrategy": "Estratégia de posicionamento no áudio.",
     "LabelUsernameAllowedCharactersHelp": "Os nomes de utilizador podem conter letras, números, espaços e os seguintes carateres: - _ ' . @ +. Não podem começar nem terminar com um espaço.",
     "AudioLanguages": "Idiomas de áudio",
-    "SubtitleLanguages": "Idiomas das legendas"
+    "SubtitleLanguages": "Idiomas das legendas",
+    "MessageItemMetadataLocked": "Os metadados deste item estão bloqueados. Desbloqueie-os antes de utilizar a funcionalidade de identificação."
 }
