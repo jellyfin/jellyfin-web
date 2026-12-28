@@ -202,6 +202,16 @@
             <div class="fieldDescription checkboxFieldDescription">${LimitSegmentLengthHelp}</div>
         </div>
 
+        <div class="selectContainer fldHlsPlayerType hide">
+            <select is="emby-select" id="selectHlsPlayerType" label="${LabelHlsPlayerType}">
+                <option value="auto">${HlsPlayerTypeAuto}</option>
+                <option value="native">${HlsPlayerTypeNative}</option>
+                <option value="hlsjs">${HlsPlayerTypeHlsJs}</option>
+                <option value="hlsjs-passthrough">${HlsPlayerTypeHlsJsPassthrough}</option>
+            </select>
+            <div class="fieldDescription">${LabelHlsPlayerTypeHelp}</div>
+        </div>
+
         <div class="selectContainer">
             <select is="emby-select" id="selectPreferredTranscodeVideoCodec" label="${LabelSelectPreferredTranscodeVideoCodec}">
                 <option value="">${Auto}</option>

@@ -13,6 +13,7 @@ import { ID as STILL_WATCHING_ID, StillWatchingConfiguration, StillWatchingOptio
 import appSettings from '../../scripts/settings/appSettings';
 import { appHost } from '../apphost';
 import browser from '../../scripts/browser';
+import { canSelectHlsJs, canSelectHlsPlayerType, getHlsPlayerType, isHlsJsPlayerType } from '../../scripts/hlsPlayerType';
 import focusManager from '../focusManager';
 import qualityoptions from '../qualityOptions';
 import globalize from '../../lib/globalize';
@@ -218,6 +219,23 @@ function loadForm(context, user, userSettings, systemInfo, apiClient) {
         context.querySelector('.fldLimitSegmentLength').classList.remove('hide');
     }
 
+    // Show the HLS player selection for webOS only, as native HLS and hls.js behave differently depending on the TV model.
+    if (canSelectHlsPlayerType()) {
+        const selectHlsPlayerType = context.querySelector('#selectHlsPlayerType');
+
+        if (!canSelectHlsJs()) {
+            // hls.js needs Media Source Extensions and webOS 4 or newer
+            Array.prototype.forEach.call(selectHlsPlayerType.querySelectorAll('option'), option => {
+                if (isHlsJsPlayerType(option.value)) {
+                    option.remove();
+                }
+            });
+        }
+
+        selectHlsPlayerType.value = getHlsPlayerType();
+        context.querySelector('.fldHlsPlayerType').classList.remove('hide');
+    }
+
     context.querySelector('#selectAllowedAudioChannels').value = userSettings.allowedAudioChannels();
 
     apiClient.getCultures().then(allCultures => {
@@ -310,6 +328,10 @@ function saveUser(context, user, userSettingsInstance, apiClient) {
     appSettings.limitSupportedVideoResolution(context.querySelector('.chkLimitSupportedVideoResolution').checked);
     appSettings.preferredTranscodeVideoCodec(context.querySelector('#selectPreferredTranscodeVideoCodec').value);
     appSettings.preferredTranscodeVideoAudioCodec(context.querySelector('#selectPreferredTranscodeVideoAudioCodec').value);
+
+    if (canSelectHlsPlayerType()) {
+        appSettings.hlsPlayerType(context.querySelector('#selectHlsPlayerType').value);
+    }
 
     appSettings.enableDts(context.querySelector('.chkEnableDts').checked);
     appSettings.enableTrueHd(context.querySelector('.chkEnableTrueHd').checked);

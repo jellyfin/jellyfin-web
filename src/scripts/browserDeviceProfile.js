@@ -1,4 +1,5 @@
 import browser from './browser';
+import { getHlsPlayerType, HlsPlayerType } from './hlsPlayerType';
 import appSettings from './settings/appSettings';
 import * as userSettings from './settings/userSettings';
 
@@ -142,6 +143,13 @@ function supportsEac3(videoTestElement) {
 }
 
 function supportsAc3InHls(videoTestElement) {
+    // hls.js uses the Media Source Extensions (MSE) API. On webOS, MSE supports AC-3 and E-AC-3 only in
+    // audio-only mp4 but not in muxed audio+video mp4. Since the server doesn't generate separate audio and video
+    // renditions, don't offer them when the user selected hls.js - unless passthrough was explicitly requested.
+    if (browser.web0s && getHlsPlayerType() === HlsPlayerType.HlsJs) {
+        return false;
+    }
+
     if (browser.tizen || browser.web0s) {
         return true;
     }

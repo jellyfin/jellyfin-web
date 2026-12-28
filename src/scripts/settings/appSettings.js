@@ -248,6 +248,19 @@ class AppSettings {
     }
 
     /**
+     * Get or set the HLS player implementation to use on devices where it is selectable (LG webOS).
+     * @param {string|undefined} val - The HLS player type ('auto', 'native', 'hlsjs', 'hlsjs-passthrough') or undefined.
+     * @returns {string} The saved HLS player type.
+     */
+    hlsPlayerType(val) {
+        if (val !== undefined) {
+            return this.set('hlsPlayerType', val);
+        }
+
+        return this.get('hlsPlayerType') || 'auto';
+    }
+
+    /**
      * Get or set the preferred video aspect ratio.
      * @param {string|undefined} val - The aspect ratio or undefined.
      * @returns {string} The saved aspect ratio state.
