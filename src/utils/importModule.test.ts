@@ -1,8 +1,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { importModule } from './importModule';
+import { importModule } from '@/utils/importModule';
 
-const getLoaderScript = () => document.head.querySelector<HTMLScriptElement>('script[type="module"]');
+const TEST_URL = 'https://example.com/web/controller.js';
+
+const globals = window as unknown as Record<string, unknown>;
+
+const getLoaderScripts = () => Array.from(document.head.querySelectorAll<HTMLScriptElement>('script[type="module"]'));
 
 const getLoaderSource = (blob: Blob) => new Promise<string>((resolve) => {
     const reader = new FileReader();
@@ -10,7 +14,28 @@ const getLoaderSource = (blob: Blob) => new Promise<string>((resolve) => {
     reader.readAsText(blob);
 });
 
-const getVector = (source: string) => /window\.(\$importModule\$\w+) = m;/.exec(source)?.[1];
+/** Gets the url the loader imports, by parsing the string literal in its source. */
+const getImportedUrl = (source: string) => {
+    const literal = /^import \* as m from (".*"); window\./.exec(source)?.[1];
+    expect(literal).toBeDefined();
+    return JSON.parse(literal as string) as string;
+};
+
+const getVector = (source: string) => {
+    const vector = /window\.(\$importModule\$\w+)\(m\);$/.exec(source)?.[1];
+    expect(vector).toBeDefined();
+    return vector as string;
+};
+
+/** Simulates the loader module evaluating and calling back with the module. */
+const callBack = (vector: string, module: unknown) => {
+    (globals[vector] as (m: unknown) => void)(module);
+};
+
+const dispatch = (script: HTMLScriptElement | undefined, type: 'load' | 'error') => {
+    expect(script).toBeDefined();
+    script?.dispatchEvent(new Event(type));
+};
 
 describe('importModule', () => {
     let blobs: Blob[];
@@ -18,60 +43,123 @@ describe('importModule', () => {
     beforeEach(() => {
         blobs = [];
         Object.defineProperty(HTMLScriptElement.prototype, 'noModule', { configurable: true, value: false });
-        URL.createObjectURL = vi.fn((blob: Blob) => {
-            blobs.push(blob);
-            return 'blob:test';
+        vi.spyOn(URL, 'createObjectURL').mockImplementation((blob: Blob | MediaSource) => {
+            blobs.push(blob as Blob);
+            return `blob:test-${blobs.length}`;
         });
-        URL.revokeObjectURL = vi.fn();
+        vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => undefined);
     });
 
     afterEach(() => {
+        vi.restoreAllMocks();
         delete (HTMLScriptElement.prototype as Partial<HTMLScriptElement>).noModule;
         document.head.innerHTML = '';
     });
 
-    it('should resolve with the module exported by the loader', async () => {
-        const promise = importModule('https://example.com/web/controller.js');
+    /** Fails the pending import, so the test does not leave it unsettled. */
+    const failImport = async (promise: Promise<unknown>) => {
+        dispatch(getLoaderScripts()[0], 'error');
+        await expect(promise).rejects.toThrow();
+    };
+
+    it('should resolve with the module passed back by the loader', async () => {
+        const promise = importModule(TEST_URL);
         const vector = getVector(await getLoaderSource(blobs[0]));
         const module = { default: () => null };
+        const [script] = getLoaderScripts();
 
-        expect(vector).toBeDefined();
-        (window as unknown as Record<string, unknown>)[vector as string] = module;
-        getLoaderScript()?.dispatchEvent(new Event('load'));
+        callBack(vector, module);
+        dispatch(script, 'load');
 
         await expect(promise).resolves.toBe(module);
-        expect(getLoaderScript()).toBeNull();
-        expect(vector as string in window).toBe(false);
-        expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test');
+        expect(getLoaderScripts()).toHaveLength(0);
+        expect(vector in globals).toBe(false);
+        expect(script.onload).toBeNull();
+        expect(script.onerror).toBeNull();
+        expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test-1');
     });
 
-    it('should reject when the module fails to evaluate', async () => {
-        const promise = importModule('https://example.com/web/controller.js');
-        getLoaderScript()?.dispatchEvent(new Event('load'));
+    it('should reject and clean up when the loader does not call back before load', async () => {
+        const promise = importModule(TEST_URL);
+        const vector = getVector(await getLoaderSource(blobs[0]));
+        dispatch(getLoaderScripts()[0], 'load');
 
-        await expect(promise).rejects.toThrow('module failed to evaluate');
-        expect(getLoaderScript()).toBeNull();
+        await expect(promise).rejects.toThrow('module failed to parse or evaluate');
+        expect(getLoaderScripts()).toHaveLength(0);
+        expect(vector in globals).toBe(false);
+        expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test-1');
     });
 
-    it('should reject when the module fails to load', async () => {
-        const promise = importModule('https://example.com/web/controller.js');
-        getLoaderScript()?.dispatchEvent(new Event('error'));
+    it('should stay rejected when a module using top-level await calls back after load', async () => {
+        const promise = importModule(TEST_URL);
+        const vector = getVector(await getLoaderSource(blobs[0]));
+        dispatch(getLoaderScripts()[0], 'load');
+        await expect(promise).rejects.toThrow('module failed to parse or evaluate');
 
-        await expect(promise).rejects.toThrow('Failed to import: https://example.com/web/controller.js');
-        expect(getLoaderScript()).toBeNull();
+        // The loader calls a callback that no longer exists, which only throws in the loader
+        expect(() => callBack(vector, {})).toThrow(TypeError);
+        await expect(promise).rejects.toThrow('module failed to parse or evaluate');
+        expect(vector in globals).toBe(false);
     });
 
-    it('should reject when module scripts are not supported', async () => {
+    it('should reject and clean up when the module fails to load', async () => {
+        const promise = importModule(TEST_URL);
+        const vector = getVector(await getLoaderSource(blobs[0]));
+        dispatch(getLoaderScripts()[0], 'error');
+
+        await expect(promise).rejects.toThrow(`Failed to import: ${TEST_URL}`);
+        expect(getLoaderScripts()).toHaveLength(0);
+        expect(vector in globals).toBe(false);
+        expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:test-1');
+    });
+
+    it('should reject without loading anything when module scripts are not supported', async () => {
         delete (HTMLScriptElement.prototype as Partial<HTMLScriptElement>).noModule;
 
-        await expect(importModule('https://example.com/web/controller.js')).rejects.toThrow('not supported');
-        expect(getLoaderScript()).toBeNull();
+        await expect(importModule(TEST_URL)).rejects.toThrow(`Failed to import: ${TEST_URL} (module scripts are not supported)`);
+        expect(getLoaderScripts()).toHaveLength(0);
+        expect(URL.createObjectURL).not.toHaveBeenCalled();
     });
 
-    it('should escape the url in the loader source', async () => {
-        void importModule('https://example.com/web/configurationpage?name=a\\b"c');
-        const source = await getLoaderSource(blobs[0]);
+    it('should settle concurrent imports independently', async () => {
+        const first = importModule(TEST_URL);
+        const second = importModule(TEST_URL);
+        const firstVector = getVector(await getLoaderSource(blobs[0]));
+        const secondVector = getVector(await getLoaderSource(blobs[1]));
+        const module = {};
 
-        expect(source).toMatch(/^import \* as m from "https:\/\/example\.com\/web\/configurationpage\?name=a\\\\b%22c";/);
+        expect(firstVector).not.toBe(secondVector);
+
+        const [firstScript, secondScript] = getLoaderScripts();
+        callBack(firstVector, module);
+        dispatch(firstScript, 'load');
+        dispatch(secondScript, 'error');
+
+        await expect(first).resolves.toBe(module);
+        await expect(second).rejects.toThrow('Failed to import');
+        expect(getLoaderScripts()).toHaveLength(0);
+    });
+
+    it('should resolve relative urls against the document base url', async () => {
+        const base = document.createElement('base');
+        base.href = 'https://example.com/web/';
+        document.head.appendChild(base);
+
+        const promise = importModule('controllers/foo.js');
+
+        expect(getImportedUrl(await getLoaderSource(blobs[0]))).toBe('https://example.com/web/controllers/foo.js');
+        await failImport(promise);
+    });
+
+    it.each([
+        ['a backslash', 'https://example.com/web/configurationpage?name=a\\b'],
+        ['a quote', 'https://example.com/web/configurationpage?name=a"b'],
+        ['a newline', 'https://example.com/web/configuration\npage?name=a'],
+        ['a script end tag', 'https://example.com/web/configurationpage?name=</script>']
+    ])('should import the url unchanged when it contains %s', async (_, url) => {
+        const promise = importModule(url);
+
+        expect(getImportedUrl(await getLoaderSource(blobs[0]))).toBe(new URL(url).href);
+        await failImport(promise);
     });
 });

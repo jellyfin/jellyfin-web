@@ -26,7 +26,7 @@
 // https://github.com/uupaa/dynamic-import-polyfill
 
 /**
- * Resolves a url relative to the current document.
+ * Resolves a url against the document base url.
  * @param url The url to resolve.
  * @returns The absolute url.
  */
@@ -37,19 +37,24 @@ const toAbsoluteUrl = (url: string) => {
 };
 
 /**
- * Checks if the browser supports module scripts.
+ * Uses `noModule` support as a proxy for module script support.
  * Browsers without module support silently ignore `<script type="module">`
- * and fire neither `load` nor `error`.
+ * and fire neither `load` nor `error`, so they must be rejected up front.
+ * This also excludes Safari 10.1-10.3, which support module scripts but not `noModule`.
  * @returns True if module scripts are supported.
  */
 const supportsModuleScripts = () => 'noModule' in HTMLScriptElement.prototype;
 
 /**
  * Imports an ES module at runtime without using the native `import()` syntax.
- * The bundle targets ES5, where `import()` is a syntax error, so the import happens
- * in a generated module script instead.
- * @param url The url of the module, relative to the current document.
- * @returns A promise resolving with the module namespace object.
+ * The bundle must parse on engines without dynamic `import()`, and the bundler would
+ * rewrite it anyway, so the import happens in a generated module script instead.
+ * The loader uses a static import, so it also works on browsers with module scripts
+ * but without dynamic `import()`.
+ * Modules using top-level await (directly or through a dependency) are not supported:
+ * the loader fires `load` before they finish evaluating, so the import is rejected.
+ * @param url The url of the module, absolute or relative to the document base url.
+ * @returns A promise resolving with the module namespace object. Its shape is not validated against `T`.
  */
 export const importModule = <T = unknown>(url: string): Promise<T> => {
     return new Promise((resolve, reject) => {
@@ -62,6 +67,7 @@ export const importModule = <T = unknown>(url: string): Promise<T> => {
         const vector = '$importModule$' + Math.random().toString(32).slice(2);
         const script = document.createElement('script');
         const globals = window as unknown as Record<string, unknown>;
+        let module: { value: T } | undefined;
 
         const destructor = () => {
             delete globals[vector];
@@ -77,21 +83,26 @@ export const importModule = <T = unknown>(url: string): Promise<T> => {
             destructor();
         };
         script.onload = () => {
-            // Errors while parsing or evaluating the module are reported to window.onerror,
-            // but the loader script still fires load without exporting anything
-            if (vector in globals) {
-                resolve(globals[vector] as T);
+            if (module) {
+                resolve(module.value);
             } else {
-                reject(new Error(`Failed to import: ${url} (module failed to evaluate)`));
+                // Parse, link and evaluation errors are reported to window.onerror, but the loader
+                // still fires load without calling back. A module using top-level await calls back
+                // after load, once the callback is gone, which only logs a TypeError.
+                reject(new Error(`Failed to import: ${url} (module failed to parse or evaluate, see console)`));
             }
             destructor();
         };
 
         // JSON.stringify escapes the url so it is always a valid string literal
-        const loader = `import * as m from ${JSON.stringify(toAbsoluteUrl(url))}; window.${vector} = m;`;
+        const loader = `import * as m from ${JSON.stringify(toAbsoluteUrl(url))}; window.${vector}(m);`;
         const blob = new Blob([loader], { type: 'text/javascript' });
         script.src = URL.createObjectURL(blob);
 
+        // The loader hands the module back through this callback once it has evaluated
+        globals[vector] = (m: T) => {
+            module = { value: m };
+        };
         document.head.appendChild(script);
     });
 };
