@@ -1,11 +1,13 @@
 import $ from 'jquery';
 
-import { ServerConnections } from 'lib/jellyfin-apiclient';
-import { importModule } from 'utils/importModule';
-import { getPluginUrl } from 'utils/plugin';
+import toast from '@/components/toast/toast';
+import globalize from '@/lib/globalize';
+import { ServerConnections } from '@/lib/jellyfin-apiclient';
+import { importModule } from '@/utils/importModule';
+import { getPluginUrl } from '@/utils/plugin';
 
 import type { Nullable } from '@/types/nullable';
-import type { BeforeChangeHandler, LoadViewOptions, ViewOptions } from 'types/viewManager';
+import type { BeforeChangeHandler, LoadViewOptions, ViewControllerFactory, ViewElement, ViewOptions } from '@/types/viewManager';
 
 import './viewManager/viewContainer.scss';
 
@@ -13,12 +15,16 @@ const getMainAnimatedPages = () => {
     return document.querySelector('.mainAnimatedPages');
 };
 
-function setControllerClass(view: HTMLElement, options: ViewOptions) {
+/**
+ * Loads the view's plugin controller into options.controllerFactory, if it has one.
+ * @returns A promise resolving with false if the controller failed to load.
+ */
+function setControllerClass(view: HTMLElement, options: ViewOptions): Promise<boolean> {
     if (options.controllerFactory) {
-        return Promise.resolve();
+        return Promise.resolve(true);
     }
 
-    let controllerUrl = view.getAttribute('data-controller');
+    let controllerUrl = view.dataset.controller;
 
     if (controllerUrl) {
         if (controllerUrl.startsWith('__plugin/')) {
@@ -32,17 +38,21 @@ function setControllerClass(view: HTMLElement, options: ViewOptions) {
 
         controllerUrl = getPluginUrl(controllerUrl);
         const apiUrl = api.getUri(`/web/${controllerUrl}`);
-        return importModule(apiUrl)
+        return importModule<ViewControllerFactory>(apiUrl)
             .then((ControllerFactory) => {
                 options.controllerFactory = ControllerFactory;
+                return true;
             })
             .catch((err) => {
-                // Still show the view without its controller, as a broken controller previously did
+                // Show the view without its controller rather than failing the navigation,
+                // and tell the user the page will not work
                 console.error('[viewContainer] failed to load the view controller', err);
+                toast(globalize.translate('PluginControllerLoadError'));
+                return false;
             });
     }
 
-    return Promise.resolve();
+    return Promise.resolve(true);
 }
 
 function createViewElement(newView: Nullable<HTMLElement | string>) {
@@ -67,7 +77,7 @@ function insertView(mainAnimatedPages: Element, view: HTMLElement, currentPage: 
     // Views with scripts are inserted with jQuery so their scripts are executed
     if (hasScript) {
         if (currentPage) {
-            mainAnimatedPages.removeChild(currentPage);
+            currentPage.remove();
         }
         return $(view).appendTo(mainAnimatedPages)[0];
     }
@@ -82,11 +92,11 @@ function insertView(mainAnimatedPages: Element, view: HTMLElement, currentPage: 
 
 function setViewAttributes(view: HTMLElement, options: LoadViewOptions) {
     if (options.type) {
-        view.setAttribute('data-type', options.type);
+        view.dataset.type = options.type;
     }
 
     if (options.fullscreen) {
-        view.setAttribute('data-properties', 'fullscreen');
+        view.dataset.properties = 'fullscreen';
     }
 }
 
@@ -102,12 +112,8 @@ export function loadView(options: LoadViewOptions) {
     const isPluginpage = options.url.includes('configurationpage');
     const newViewInfo = normalizeNewView(options, isPluginpage);
 
-    const currentPage = allPages[pageIndex];
-
-    if (currentPage) {
-        triggerDestroy(currentPage);
-    }
-
+    // Build the new view before destroying the cached page it replaces,
+    // so a failure here leaves the cache intact
     const newView = createViewElement(newViewInfo.elem);
 
     const mainAnimatedPages = getMainAnimatedPages();
@@ -117,20 +123,29 @@ export function loadView(options: LoadViewOptions) {
         return;
     }
 
+    const currentPage = allPages[pageIndex];
+
+    if (currentPage) {
+        triggerDestroy(currentPage);
+    }
+
     const view = insertView(mainAnimatedPages, newView, currentPage, newViewInfo.hasScript);
     setViewAttributes(view, options);
 
     allPages[pageIndex] = view;
+    // Not restorable until the view has fully loaded
+    currentUrls[pageIndex] = '';
 
     return setControllerClass(view, options)
     // Timeout for polyfilled CustomElements (webOS 1.2)
-        .then(() => new Promise((resolve) => setTimeout(resolve, 0)))
-        .then(() => {
+        .then((controllerLoaded) => new Promise<boolean>((resolve) => setTimeout(() => resolve(controllerLoaded), 0)))
+        .then((controllerLoaded) => {
             onBeforeChange?.(view, false, options);
 
             beforeAnimate(allPages, pageIndex, selected);
             selectedPageIndex = pageIndex;
-            currentUrls[pageIndex] = options.url;
+            // A view without its controller is not cached, so the next visit loads it again
+            currentUrls[pageIndex] = controllerLoaded ? options.url : '';
 
             if (!options.cancel && previousAnimatable) {
                 afterAnimate(allPages, pageIndex);
@@ -227,7 +242,9 @@ export function tryRestoreView(options: ViewOptions) {
 
             const selected = selectedPageIndex;
             const previousAnimatable = selected === -1 ? null : allPages[selected];
-            return setControllerClass(view, options).then(() => {
+            // The controller of an initialised view is never constructed again, so don't import it
+            const controllerReady = (view as ViewElement).initComplete ? Promise.resolve(true) : setControllerClass(view, options);
+            return controllerReady.then(() => {
                 if (onBeforeChange) {
                     onBeforeChange(view, true, options);
                 }
@@ -245,7 +262,7 @@ export function tryRestoreView(options: ViewOptions) {
         }
     }
 
-    return Promise.reject();
+    return Promise.reject(new Error('[viewContainer] no cached view to restore'));
 }
 
 function triggerDestroy(view: HTMLElement) {

@@ -3,7 +3,7 @@ import { FunctionComponent, useEffect } from 'react';
 import { useLocation, useNavigationType } from 'react-router-dom';
 
 import globalize from 'lib/globalize';
-import type { RestoreViewFailResponse } from 'types/viewManager';
+import type { RestoreViewFailResponse, ViewOptions } from 'types/viewManager';
 
 import viewManager from './viewManager';
 import { AppType } from 'constants/appType';
@@ -17,20 +17,6 @@ export interface ViewManagerPageProps {
     isNowPlayingBarEnabled?: boolean
     isThemeMediaSupported?: boolean
     transition?: string
-}
-
-interface ViewOptions {
-    url: string
-    type?: string
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    state: any
-    autoFocus: boolean
-    fullscreen?: boolean
-    transition?: string
-    options: {
-        supportsThemeMedia?: boolean
-        enableMediaControl?: boolean
-    }
 }
 
 const importController = (
@@ -122,7 +108,8 @@ const ViewManagerPage: FunctionComponent<ViewManagerPageProps> = ({
                 });
         };
 
-        loadPage();
+        loadPage()
+            .catch(err => console.error('[ViewManagerPage] failed to load view [%s]', view, err));
     },
     // location.state and navigationType are NOT included as dependencies here since dialogs will update state while the current view stays the same
     // eslint-disable-next-line react-hooks/exhaustive-deps
