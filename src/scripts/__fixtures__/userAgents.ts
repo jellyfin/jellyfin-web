@@ -2014,13 +2014,13 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
-    // orsay. Source: synthetic (not a captured string): Tizen 2.3 UA with a SmartHub marker appended
+    // orsay Tizen Maple2012 (Tizen 2.3 TV with Orsay compatibility tokens). Source: https://whatmyuseragent.com/platforms/orsay/unknown
     {
-        name: 'orsay',
-        ua: 'Mozilla/5.0 (SMART-TV; Linux; Tizen 2.3) AppleWebKit/538.1 (KHTML, like Gecko) Version/2.3 TV Safari/538.1 SmartHub',
+        name: 'orsayTizenMaple2012',
+        ua: 'Mozilla/5.0 (Linux; Tizen 2.3; SmartHub; SMART-TV; SmartTV; U; Maple2012) AppleWebKit/538.1+ (KHTML, like Gecko) TV Safari/538.1+',
         expected: {
-            version: '2.3',
-            versionMajor: 2,
+            version: '538.1',
+            versionMajor: 538,
             edgeChromium: undefined,
             osx: false,
             ps4: false,
@@ -2034,20 +2034,47 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             tv: true,
             operaTv: false,
             edgeUwp: undefined,
-            tizenVersion: 2.3,
-            slow: true,
             keyboard: true,
-            iOS: undefined
+            iOS: undefined,
+            tizenVersion: 2.3,
+            slow: true
         }
     },
-    // orsay Maple. Source: Samsung Orsay/Maple 2012 browser
+    // orsay Tizen Maple2012 (waipu.tv app). Source: https://whatmyuseragent.com/platforms/orsay/unknown
     {
-        name: 'orsayMaple',
-        ua: 'Mozilla/5.0 (X11; FreeBSD; U; Linux i686; en-US) AppleWebKit/535.20+ (KHTML, like Gecko) Version/5.0 Safari/535.20+ Maple 2012 SmartHub/1.0',
+        name: 'orsayTizenWaipu',
+        ua: 'Mozilla/5.0 (Linux; Tizen 2.3; SmartHub; SMART-TV; SmartTV; U; Maple2012) waipu/2023.6.11-2494 (TV; Samsung; 17_KANTM_UHD; waipu; Tizen 3.0)',
+        expected: {
+            mozilla: true,
+            version: '0',
+            versionMajor: 0,
+            edgeChromium: undefined,
+            osx: false,
+            ps4: false,
+            xboxOne: false,
+            animate: false,
+            hisense: false,
+            tizen: true,
+            vega: false,
+            vidaa: false,
+            web0s: false,
+            tv: true,
+            operaTv: false,
+            edgeUwp: undefined,
+            keyboard: true,
+            iOS: undefined,
+            tizenVersion: 2.3,
+            slow: true
+        }
+    },
+    // orsay SmartTV+2014. Source: https://whatmyuseragent.com/platforms/orsay/unknown
+    {
+        name: 'orsaySmartTv2014',
+        ua: 'Mozilla/5.0 (SmartHub; SMART-TV; U; Linux/SmartTV+2014; Maple2012) AppleWebKit/537.42+ (KHTML, like Gecko) SmartTV Safari/537.42+',
         expected: {
             safari: true,
-            version: '5.0',
-            versionMajor: 5,
+            version: '537.42',
+            versionMajor: 537,
             edgeChromium: undefined,
             osx: false,
             ps4: false,
@@ -2058,17 +2085,18 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             vega: false,
             vidaa: false,
             web0s: false,
-            tv: false,
+            tv: true,
             operaTv: false,
             edgeUwp: undefined,
+            keyboard: true,
+            iOS: undefined,
             orsay: true,
-            keyboard: false,
-            iOS: undefined
+            slow: true
         }
     },
-    // orsay Maple 2011. Source: Samsung Orsay SmartHub UA
+    // orsay Maple2012 (2012). Source: https://developer.samsung.com/smarttv/develop/guides/fundamentals/retrieving-platform-information.html
     {
-        name: 'orsayMaple2011',
+        name: 'orsayMaple2012',
         ua: 'Mozilla/5.0 (SmartHub; SMART-TV; U; Linux/SmartTV; Maple2012) AppleWebKit/534.7 (KHTML, like Gecko) SmartTV Safari/534.7',
         expected: {
             safari: true,
@@ -2087,10 +2115,37 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             tv: true,
             operaTv: false,
             edgeUwp: undefined,
-            orsay: true,
-            slow: true,
             keyboard: true,
-            iOS: undefined
+            iOS: undefined,
+            orsay: true,
+            slow: true
+        }
+    },
+    // orsay SmartTV+2013 (Samsung UN40H6400). Source: https://whatmyuseragent.com/platforms/orsay/unknown
+    {
+        name: 'orsaySmartTv2013',
+        ua: 'Mozilla/5.0 (SmartHub; SMART-TV; U; Linux/SmartTV+2013; Maple2012) AppleWebKit/535.20+ (KHTML, like Gecko) SmartTV Safari/535.20+ SamsungTV/T-MST14AKUC-0407.0 (Samsung, UN40H6400, Wired)',
+        expected: {
+            safari: true,
+            version: '535.20',
+            versionMajor: 535,
+            edgeChromium: undefined,
+            osx: false,
+            ps4: false,
+            xboxOne: false,
+            animate: false,
+            hisense: false,
+            tizen: false,
+            vega: false,
+            vidaa: false,
+            web0s: false,
+            tv: true,
+            operaTv: false,
+            edgeUwp: undefined,
+            keyboard: true,
+            iOS: undefined,
+            orsay: true,
+            slow: true
         }
     },
     // vidaa 4 (Toshiba 43C351I, Odin 74). Source: https://whatmyuseragent.com/platforms/vidaa/4
