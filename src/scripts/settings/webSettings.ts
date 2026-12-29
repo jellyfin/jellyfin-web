@@ -1,27 +1,6 @@
-import DefaultConfig from '../../config.json';
-import fetchLocal from '../../utils/fetchLocal';
-
-export interface WebTheme {
-    name: string
-    id: string
-    color?: string
-    default?: boolean
-}
-
-export interface WebMenuLink {
-    name: string
-    url: string
-    icon?: string
-}
-
-export interface WebConfig {
-    includeCorsCredentials?: boolean
-    multiserver?: boolean
-    themes?: WebTheme[]
-    menuLinks?: WebMenuLink[]
-    servers?: string[]
-    plugins?: string[]
-}
+import DefaultConfig from '@/config.json';
+import type { MenuLink, Theme, WebConfig } from '@/types/webConfig';
+import fetchLocal from '@/utils/fetchLocal';
 
 const DEFAULT_CONFIG: WebConfig & Required<Pick<WebConfig, 'themes' | 'plugins'>> = DefaultConfig;
 
@@ -80,15 +59,15 @@ export function getServers(): Promise<string[]> {
     });
 }
 
-const baseDefaultTheme: WebTheme = {
+const baseDefaultTheme: Theme = {
     'name': 'Dark',
     'id': 'dark',
     'default': true
 };
 
-let internalDefaultTheme: WebTheme = baseDefaultTheme;
+let internalDefaultTheme: Theme = baseDefaultTheme;
 
-const checkDefaultTheme = (themes?: WebTheme[]): void => {
+const checkDefaultTheme = (themes?: Theme[]): void => {
     if (themes) {
         const defaultTheme = themes.find((theme) => theme.default);
 
@@ -101,7 +80,7 @@ const checkDefaultTheme = (themes?: WebTheme[]): void => {
     internalDefaultTheme = baseDefaultTheme;
 };
 
-export function getThemes(): Promise<WebTheme[]> {
+export function getThemes(): Promise<Theme[]> {
     return getConfig().then(config => {
         if (!Array.isArray(config.themes)) {
             console.error('web config is invalid, missing themes:', config);
@@ -116,9 +95,9 @@ export function getThemes(): Promise<WebTheme[]> {
     });
 }
 
-export const getDefaultTheme = (): WebTheme => internalDefaultTheme;
+export const getDefaultTheme = (): Theme => internalDefaultTheme;
 
-export function getMenuLinks(): Promise<WebMenuLink[]> {
+export function getMenuLinks(): Promise<MenuLink[]> {
     return getConfig().then(config => {
         if (!config.menuLinks) {
             console.error('web config is invalid, missing menuLinks:', config);
