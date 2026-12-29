@@ -669,5 +669,10 @@
     "HeaderSortBy": "ڕیزکردن بەپێی",
     "HeaderSortOrder": "ڕیزبەندیی ڕیزکردن",
     "HeaderSpecialEpisodeInfo": "زانیاریی ئەڵقەی تایبەت",
-    "HeaderSplitMedia": "جیاکردنەوەی مێدیا"
+    "HeaderSplitMedia": "جیاکردنەوەی مێدیا",
+    "HeaderStartNow": "ئێستا دەستپێبکە",
+    "HeaderStatus": "دۆخ",
+    "HeaderStopRecording": "تۆمارکردن بوەستێنە",
+    "HeaderSubtitleAppearance": "دەرکەوتنی ژێرنووس",
+    "HeaderSubtitleDownloads": "داگرتنی ژێرنووس"
 }
