@@ -1948,5 +1948,5 @@
     "MessageItemMetadataLocked": "Les metadades d'aquest element estan blocades. Desbloqueu-les abans de fer servir la funció d'identificació.",
     "ManageServer": "Administrar Servidor",
     "ManageMetadata": "Administració de metadades",
-    "MessageSubtitleFileTypeAllowed": "El fitxer «{0}» no és un tipus de subtítol admès. Els tipus admesos són: {1}"
+    "MessageSubtitleFileTypeAllowed": "l'Arxiu «{0}» no és un tipus de subtítol admès. Els tipus admesos són: {1}"
 }
