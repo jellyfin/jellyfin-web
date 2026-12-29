@@ -183,10 +183,10 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
-    // chrome IOS. Source: https://developer.chrome.com/docs/multidevice/user-agent
+    // chrome IOS. Source: https://whatmyuseragent.com/browser/browser-chrome-mobile-ios
     {
         name: 'chromeIOS',
-        ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/119.0.6045.169 Mobile/15E148 Safari/604.1',
+        ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_4_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/125.0.6422.69 Mobile/15E148 Safari/604.1',
         expected: {
             safari: true,
             version: '604.1',
@@ -194,7 +194,6 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iphone: true,
             edgeChromium: undefined,
             osx: true,
-            mobile: true,
             ps4: false,
             xboxOne: false,
             animate: false,
@@ -206,10 +205,41 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             tv: false,
             operaTv: false,
             edgeUwp: undefined,
-            orsay: false,
-            slow: true,
             keyboard: false,
             iOS: true,
+            mobile: true,
+            orsay: false,
+            slow: true,
+            iOSVersion: []
+        }
+    },
+    // chrome IOS 26 (Chrome reports the real OS version). Source: https://whatmyuseragent.com/browser/browser-chrome-mobile-ios
+    {
+        name: 'chromeIOS26',
+        ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 26_3_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/154.0.8037.49 Mobile/15E148 Safari/604.1',
+        expected: {
+            safari: true,
+            version: '604.1',
+            versionMajor: 604,
+            iphone: true,
+            edgeChromium: undefined,
+            osx: true,
+            ps4: false,
+            xboxOne: false,
+            animate: false,
+            hisense: false,
+            tizen: false,
+            vega: false,
+            vidaa: false,
+            web0s: false,
+            tv: false,
+            operaTv: false,
+            edgeUwp: undefined,
+            keyboard: false,
+            iOS: true,
+            mobile: true,
+            orsay: false,
+            slow: true,
             iOSVersion: []
         }
     },
@@ -992,18 +1022,17 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
-    // kindle Fire Silk (tablet UA, no Build/ token). Source: https://docs.aws.amazon.com/silk/latest/developerguide/user-agent.html
+    // kindle Fire Silk (tablet). Source: https://whatmyuseragent.com/browser/browser-mobile-silk/120
     {
         name: 'kindleFireSilk',
-        ua: 'Mozilla/5.0 (Linux; Android 9; KFMAWI) AppleWebKit/537.36 (KHTML, like Gecko) Silk/120.4.1 like Chrome/120.0.6099.144 Safari/537.36',
+        ua: 'Mozilla/5.0 (Linux; Android 9; KFTRWI) AppleWebKit/537.36 (KHTML, like Gecko) Silk/120.4.5 like Chrome/120.0.6099.279 Safari/537.36',
         expected: {
             chrome: true,
-            version: '120.0.6099.144',
+            version: '120.0.6099.279',
             versionMajor: 120,
             android: true,
             edgeChromium: undefined,
             osx: false,
-            mobile: true,
             ps4: false,
             xboxOne: false,
             animate: false,
@@ -1015,16 +1044,45 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             tv: false,
             operaTv: false,
             edgeUwp: undefined,
-            orsay: false,
-            slow: true,
             keyboard: false,
-            iOS: undefined
+            iOS: undefined,
+            mobile: true,
+            orsay: false,
+            slow: true
         }
     },
-    // kindle Fire Silk Mobile. Source: https://docs.aws.amazon.com/silk/latest/developerguide/user-agent.html
+    // kindle Fire Silk (desktop mode). Source: https://whatmyuseragent.com/browser/browser-mobile-silk/120
     {
-        name: 'kindleFireSilkMobile',
-        ua: 'Mozilla/5.0 (Linux; Android 5.1.1; KFFOWI Build/LVY48F) AppleWebKit/537.36 (KHTML, like Gecko) Silk/68.2.1 like Chrome/68.0.3440.85 Mobile Safari/537.36',
+        name: 'kindleFireSilkDesktop',
+        ua: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Silk/120.6.1 like Chrome/120.0.6099.295 Safari/537.36',
+        expected: {
+            chrome: true,
+            version: '120.0.6099.295',
+            versionMajor: 120,
+            edgeChromium: undefined,
+            osx: false,
+            ps4: false,
+            xboxOne: false,
+            animate: false,
+            hisense: false,
+            tizen: false,
+            vega: false,
+            vidaa: false,
+            web0s: false,
+            tv: false,
+            operaTv: false,
+            edgeUwp: undefined,
+            keyboard: false,
+            iOS: undefined,
+            mobile: true,
+            orsay: false,
+            slow: true
+        }
+    },
+    // kindle Fire Silk 68 (tablet). Source: https://whatmyuseragent.com/browser/browser-mobile-silk/68
+    {
+        name: 'kindleFireSilk68',
+        ua: 'Mozilla/5.0 (Linux; Android 5.1.1; KFGIWI Build/LVY48F) AppleWebKit/537.36 (KHTML, like Gecko) Silk/68.2.6 like Chrome/68.0.3440.85 Safari/537.36',
         expected: {
             chrome: true,
             version: '68.0.3440.85',
@@ -1032,7 +1090,6 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             android: true,
             edgeChromium: undefined,
             osx: false,
-            mobile: true,
             ps4: false,
             xboxOne: false,
             animate: false,
@@ -1044,24 +1101,24 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             tv: false,
             operaTv: false,
             edgeUwp: undefined,
-            orsay: false,
-            slow: true,
             keyboard: false,
-            iOS: undefined
+            iOS: undefined,
+            mobile: true,
+            orsay: false,
+            slow: true
         }
     },
-    // kindle Fire Old Silk. Source: Kindle Fire 2012 Silk 3
+    // fire Phone Silk (the only Silk device that sends Mobile). Source: https://whatmyuseragent.com/browser/browser-mobile-silk/3
     {
-        name: 'kindleFireOldSilk',
-        ua: 'Mozilla/5.0 (Linux; U; Android 4.0.3; en-us; KFTT Build/IML74K) AppleWebKit/535.19 (KHTML, like Gecko) Silk/3.2 Safari/535.19 Silk-Accelerated=true',
+        name: 'firePhoneSilk',
+        ua: 'Mozilla/5.0 (Linux; U; Android 4.4.4; en-us; SD4930UR Build/KTU84P) AppleWebKit/537.36 (KHTML, like Gecko) Silk/3.56 like Chrome/37.0.2026.117 Mobile Safari/537.36',
         expected: {
-            safari: true,
-            version: '535.19',
-            versionMajor: 535,
+            chrome: true,
+            version: '37.0.2026.117',
+            versionMajor: 37,
             android: true,
             edgeChromium: undefined,
             osx: false,
-            mobile: true,
             ps4: false,
             xboxOne: false,
             animate: false,
@@ -1073,10 +1130,40 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             tv: false,
             operaTv: false,
             edgeUwp: undefined,
-            orsay: false,
-            slow: true,
             keyboard: false,
-            iOS: undefined
+            iOS: undefined,
+            mobile: true,
+            orsay: false,
+            slow: true
+        }
+    },
+    // kindle Fire Old Silk. Source: https://whatmyuseragent.com/browser/browser-mobile-silk/3
+    {
+        name: 'kindleFireOldSilk',
+        ua: 'Mozilla/5.0 (Linux; U; Android 4.0.3; en-us; KFTT Build/IML74K) AppleWebKit/535.19 (KHTML, like Gecko) Silk/3.68 like Chrome/39.0.2171.93 Safari/535.19 Silk-Accelerated=true',
+        expected: {
+            chrome: true,
+            version: '39.0.2171.93',
+            versionMajor: 39,
+            android: true,
+            edgeChromium: undefined,
+            osx: false,
+            ps4: false,
+            xboxOne: false,
+            animate: false,
+            hisense: false,
+            tizen: false,
+            vega: false,
+            vidaa: false,
+            web0s: false,
+            tv: false,
+            operaTv: false,
+            edgeUwp: undefined,
+            keyboard: false,
+            iOS: undefined,
+            mobile: true,
+            orsay: false,
+            slow: true
         }
     },
     // kindle Fire Legacy. Source: Kindle Fire gen 1 stock browser
