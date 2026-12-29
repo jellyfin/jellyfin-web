@@ -1,7 +1,7 @@
 /* eslint-disable sonarjs/no-hardcoded-ip -- Chrome version numbers such as 120.0.0.0 look like IPv4 addresses */
 /**
  * Corpus of user agent strings with the exact detection result of `detectBrowser(ua)` recorded under the
- * deterministic baseline environment of `browser.fixtures.ts` (no touch support, `navigator.platform` and
+ * deterministic baseline environment of `browserEnvironment.ts` (no touch support, `navigator.platform` and
  * `navigator.appVersion` empty, `maxTouchPoints` 0, no `window.tizen`, no `animate`).
  *
  * `expected` lists every own key of the result except `supportsCssAnimation` (a function). Keys whose value is
@@ -1850,7 +1850,7 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
-    // orsay. Source: synthetic: Tizen with SmartHub marker
+    // orsay. Source: synthetic (not a captured string): Tizen 2.3 UA with a SmartHub marker appended
     {
         name: 'orsay',
         ua: 'Mozilla/5.0 (SMART-TV; Linux; Tizen 2.3) AppleWebKit/538.1 (KHTML, like Gecko) Version/2.3 TV Safari/538.1 SmartHub',

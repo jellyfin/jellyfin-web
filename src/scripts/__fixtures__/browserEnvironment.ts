@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, vi } from 'vitest';
 
-/** Shape of the module namespace of `./browser` (named + default export). */
-export type BrowserModule = typeof import('./browser');
+/** Shape of the module namespace of `@/scripts/browser` (named + default export). */
+export type BrowserModule = typeof import('@/scripts/browser');
 
 type NavigatorKey = 'userAgent' | 'platform' | 'appVersion' | 'maxTouchPoints';
 
@@ -113,7 +113,7 @@ export function installEnvironment() {
 /** Fresh module instance: re-evaluates the default export and resets the supportsCssAnimation caches. */
 export async function loadFreshBrowser(): Promise<BrowserModule> {
     vi.resetModules();
-    return import('./browser');
+    return import('@/scripts/browser');
 }
 
 /** Silenced console spies. */

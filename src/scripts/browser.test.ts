@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 
-import { type Browser, detectBrowser } from './browser';
+import { type Browser, detectBrowser } from '@/scripts/browser';
 import {
     applyBaselineEnvironment,
     BASELINE_USER_AGENT,
@@ -14,13 +14,13 @@ import {
     stubDivStyle,
     stubNavigator,
     stubNoDocument
-} from './browser.fixtures';
-import { USER_AGENT_CORPUS } from './__fixtures__/userAgents';
+} from '@/scripts/__fixtures__/browserEnvironment';
+import { USER_AGENT_CORPUS } from '@/scripts/__fixtures__/userAgents';
 
 /**
- * Characterization suite for src/scripts/browser.js.
+ * Characterization suite for src/scripts/browser.ts.
  *
- * Every test runs in a deterministic environment (see applyBaselineEnvironment in browser.fixtures.ts): no
+ * Every test runs in a deterministic environment (see applyBaselineEnvironment in __fixtures__/browserEnvironment.ts): no
  * `ontouchstart`, no `window.tizen`, no `animate`, `maxTouchPoints` 0, empty `platform` and `appVersion` and a
  * fixed `navigator.userAgent`. jsdom would otherwise report `'ontouchstart' in window` as true, which hides the
  * non-touch paths. Results are read as records so that tests can also probe keys that are not (or should not be) part of the Browser type.
@@ -1210,7 +1210,7 @@ describe('Browser', () => {
 
         it('should be a cached singleton per module instance', async () => {
             const first = await loadFreshBrowser();
-            const again = await import('./browser');
+            const again = await import('@/scripts/browser');
             expect(again.default).toBe(first.default);
             const second = await loadFreshBrowser();
             expect(second.default).not.toBe(first.default);

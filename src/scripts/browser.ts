@@ -99,7 +99,7 @@ function isMobile(userAgent: string) {
     return false;
 }
 
-function hasKeyboard(browser: Browser) {
+function hasKeyboard(browser: Pick<Browser, 'xboxOne' | 'ps4' | 'edgeUwp' | 'tv'> & { touch: boolean }) {
     if (browser.touch) {
         return true;
     }
@@ -152,9 +152,9 @@ function iOSversion(): [number, number, number] | [] {
 function web0sVersion(browser: Browser): number | undefined {
     // Detect webOS version by web engine version
 
-    // TODO: versionMajor is absent when no browser pattern matched, so it can be undefined here. Every comparison below
-    // is then false and the function logs an error; that behavior is intentionally preserved.
-    const versionMajor = browser.versionMajor as number;
+    // versionMajor is absent when no browser pattern matched. Every threshold below is at least 26, so falling back to 0
+    // keeps every comparison false and the function logs an error, as before.
+    const versionMajor = browser.versionMajor ?? 0;
 
     if (browser.chrome) {
         const userAgent = navigator.userAgent.toLowerCase();
@@ -304,58 +304,72 @@ const uaMatch = function (ua: string) {
     };
 };
 
-// TODO: Split into smaller steps; kept as a single function so the TypeScript conversion stays a pure typing change.
+// TODO: Split into smaller steps.
 // eslint-disable-next-line sonarjs/cognitive-complexity
 export const detectBrowser = (userAgent = navigator.userAgent): Browser => {
     const normalizedUA = userAgent.toLowerCase();
 
     const matched = uaMatch(normalizedUA);
-    // The result is populated incrementally below; every non-optional property is assigned before it is returned
-    const browser = {} as Browser;
+    const detected: Pick<Browser, BrowserName | PlatformName | 'version' | 'versionMajor'> = {};
 
     if (matched.browser) {
-        browser[matched.browser] = true;
-        browser.version = matched.version;
-        browser.versionMajor = matched.versionMajor;
+        detected[matched.browser] = true;
+        detected.version = matched.version;
+        detected.versionMajor = matched.versionMajor;
     }
 
     if (matched.platform) {
-        browser[matched.platform] = true;
+        detected[matched.platform] = true;
     }
 
-    browser.edgeChromium = browser.edg || browser.edga || browser.edgios;
+    const edgeChromium = detected.edg || detected.edga || detected.edgios;
 
-    if (!browser.chrome && !browser.edgeChromium && !browser.edge && !browser.opera && normalizedUA.includes('webkit')) {
-        browser.safari = true;
+    if (!detected.chrome && !edgeChromium && !detected.edge && !detected.opera && normalizedUA.includes('webkit')) {
+        detected.safari = true;
     }
 
-    browser.osx = normalizedUA.includes('mac os x');
+    const osx = normalizedUA.includes('mac os x');
 
     // This is a workaround to detect iPads on iOS 13+ that report as desktop Safari
     // This may break in the future if Apple releases a touchscreen Mac
     // https://forums.developer.apple.com/thread/119186
-    if (browser.osx && !browser.iphone && !browser.ipod && !browser.ipad && navigator.maxTouchPoints > 1) {
-        browser.ipad = true;
+    if (osx && !detected.iphone && !detected.ipad && navigator.maxTouchPoints > 1) {
+        detected.ipad = true;
     }
+
+    const ps4 = normalizedUA.includes('playstation 4');
+    const xboxOne = normalizedUA.includes('xbox');
+    const vega = normalizedUA.includes('kepler');
+    const tv = ps4 || vega || xboxOne || isTv(normalizedUA);
+    const edgeUwp = (detected.edge || edgeChromium) && (normalizedUA.includes('msapphost') || normalizedUA.includes('webview'));
+    let touch = false;
+    if (typeof document !== 'undefined' && ('ontouchstart' in window) || (navigator.maxTouchPoints > 0)) {
+        touch = true;
+    }
+
+    const browser: Browser = {
+        ...detected,
+        edgeChromium,
+        osx,
+        ps4,
+        xboxOne,
+        animate: typeof document !== 'undefined' && document.documentElement.animate != null,
+        hisense: normalizedUA.includes('hisense'),
+        tizen: normalizedUA.includes('tizen') || window.tizen != null,
+        vega,
+        vidaa: normalizedUA.includes('vidaa'),
+        web0s: isWeb0s(normalizedUA),
+        tv,
+        operaTv: tv && normalizedUA.includes('opr/'),
+        edgeUwp,
+        keyboard: hasKeyboard({ touch, xboxOne, ps4, edgeUwp, tv }),
+        supportsCssAnimation,
+        iOS: detected.ipad || detected.iphone
+    };
 
     if (isMobile(normalizedUA)) {
         browser.mobile = true;
     }
-
-    browser.ps4 = normalizedUA.includes('playstation 4');
-    browser.xboxOne = normalizedUA.includes('xbox');
-
-    browser.animate = typeof document !== 'undefined' && document.documentElement.animate != null;
-    browser.hisense = normalizedUA.includes('hisense');
-    browser.tizen = normalizedUA.includes('tizen') || window.tizen != null;
-    browser.vega = normalizedUA.includes('kepler');
-    browser.vidaa = normalizedUA.includes('vidaa');
-    browser.web0s = isWeb0s(normalizedUA);
-
-    browser.tv = browser.ps4 || browser.vega || browser.xboxOne || isTv(normalizedUA);
-    browser.operaTv = browser.tv && normalizedUA.includes('opr/');
-
-    browser.edgeUwp = (browser.edge || browser.edgeChromium) && (normalizedUA.includes('msapphost') || normalizedUA.includes('webview'));
 
     if (browser.web0s) {
         browser.web0sVersion = web0sVersion(browser);
@@ -390,14 +404,9 @@ export const detectBrowser = (userAgent = navigator.userAgent): Browser => {
         browser.slow = true;
     }
 
-    if (typeof document !== 'undefined' && ('ontouchstart' in window) || (navigator.maxTouchPoints > 0)) {
+    if (touch) {
         browser.touch = true;
     }
-
-    browser.keyboard = hasKeyboard(browser);
-    browser.supportsCssAnimation = supportsCssAnimation;
-
-    browser.iOS = browser.ipad || browser.iphone || browser.ipod;
 
     if (browser.iOS) {
         // iOSversion() returns either an empty array or [major, minor, patch]
