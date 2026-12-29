@@ -1524,7 +1524,7 @@
     "LabelSyncPlayNoGroups": "Inga grupper tillgängliga",
     "SecondarySubtitles": "Sekundära undertexter",
     "HeaderEpisodesStatus": "Avsnittstatus",
-    "LabelEnableLUFSScanHelp": "Aktivera LUFS-skanning för musik (detta tar längre tid och kräver mer resurser).",
+    "LabelEnableLUFSScanHelp": "Klienter kan normalisera ljuduppspelningen så att alla spår får samma ljudstyrka. Detta gör att biblioteksgenomsökningar tar längre tid och kräver mer resurser.",
     "LabelParallelImageEncodingLimitHelp": "Maximalt antal bildkodningar som tillåts att köras parallellt. Om du lämnar detta tomt väljs en gräns baserad på antalet kärnor i ditt system.",
     "LabelDate": "Datum",
     "LabelLevel": "Nivå",
@@ -1738,7 +1738,7 @@
     "LabelAlwaysRemuxMp3AudioFiles": "Remux:a alltid MP3-ljudfiler",
     "LabelAlwaysRemuxFlacAudioFiles": "Remux:a alltid FLAC-ljudfiler",
     "AllowFmp4TranscodingContainerHelp": "Tillåt fMP4-omkodande container för denna tuner för att stödja HEVC- och HDR-kodat innehåll. Inte alla tuners är kompatibla med denna sortens container. Avaktivera detta valet ifall du upplever problem med uppspelning.",
-    "AllowStreamSharingHelp": "Tillåt Jellyfin att duplicera MPEG-transportströmmen från tunern, och att dela den duplicerade strömmen till sina klienter. Detta är användbart när tunern har en maxgräns för antalet strömmar, men kan samtidigt orsaka problem med uppspelning.",
+    "AllowStreamSharingHelp": "Tillåt Jellyfin att duplicera MPEG-transportströmmen från TV-mottagaren, och att dela den duplicerade strömmen till sina klienter. Detta är användbart när mottagaren har en maxgräns för antalet strömmar, men kan samtidigt orsaka problem med uppspelning.",
     "LabelScreensaverTimeHelp": "Antal sekunder av inaktivitet som krävs för att starta skärmsläckaren.",
     "MediaSegmentAction.None": "Ingen",
     "MediaSegmentType.Commercial": "Reklam",
@@ -1947,5 +1947,6 @@
     "MessageForgotPasswordRedirect": "Du har omdirigerats till en extern leverantör för lösenordsåterställning.",
     "MessageItemMetadataLocked": "Objektets metadata är låsta. Lås upp dem innan du använder funktionen Identifiera.",
     "ManageMetadata": "Hantera Metadata",
-    "ManageServer": "Hantera Server"
+    "ManageServer": "Hantera Server",
+    "MessageSubtitleFileTypeAllowed": "Undertextfilen \"{0}\" innehåller inte ett kompatibelt format. Kompatibla format är: {1}"
 }
