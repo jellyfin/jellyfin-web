@@ -513,7 +513,7 @@
     "LabelNewsCategories": "Categorias de notícias",
     "LabelNumber": "Número",
     "LabelNumberOfGuideDays": "Número de dias de dados do guia para baixar",
-    "LabelNumberOfGuideDaysHelp": "Baixar mais dias do guia da TV permite agendar com maior antecedência e visualizar mais listas, mas também levará mais tempo para baixar. Se selecionar Automático, será escolhido o período baseado no número de canais.",
+    "LabelNumberOfGuideDaysHelp": "Baixar dados da programação para mais dias permite agendar gravações com maior antecedência e consultar mais programas, mas também aumenta o tempo de download. A opção Automático ajustará esse período de acordo com o número de canais.",
     "LabelOriginalAspectRatio": "Proporção original da tela",
     "LabelOriginalTitle": "Título original",
     "LabelOverview": "Sinopse",
@@ -1530,7 +1530,7 @@
     "LabelParallelImageEncodingLimit": "Limite de codificação em paralelo de imagens",
     "HeaderDummyChapter": "Imagem dos capítulos",
     "LabelEnableLUFSScan": "Habilitar procura LUFS",
-    "LabelEnableLUFSScanHelp": "Tocadores podem normalizar a reprodução de áudio (LUFS) para obter igual volume em todas as faixas. Isto fará com que o escaneamento das bibliotecas demore mais e utilize mais recursos.",
+    "LabelEnableLUFSScanHelp": "Os clientes podem normalizar o áudio durante a reprodução para manter o mesmo volume entre as faixas. Isso fará com que a verificação das bibliotecas demore mais e consuma mais recursos.",
     "LabelParallelImageEncodingLimitHelp": "Número máximo de codificação de imagens que são permitido executar em paralelo. Deixar isso vazio irá escolher um limite baseado na quantidade de núcleos.",
     "PreferEmbeddedExtrasTitlesOverFileNames": "Prefere os títulos inclusos ao nome dos arquivos para os extras",
     "PreferEmbeddedExtrasTitlesOverFileNamesHelp": "Os extras geralmente têm o mesmo nome incorporado do título principal, verifique isso para usar títulos incorporados para eles de qualquer maneira.",
@@ -1945,5 +1945,8 @@
     "BitmapSubtitleAspectModeContain": "Conter",
     "ViewDoublePage": "Visualização em página dupla",
     "ViewSinglePage": "Visualização em página única",
-    "Novel": "Romance"
+    "Novel": "Romance",
+    "ManageMetadata": "Gerenciar metadados",
+    "ManageServer": "Gerenciar servidor",
+    "MessageSubtitleFileTypeAllowed": "O arquivo \"{0}\" não é de um tipo de legenda compatível. Os tipos compatíveis são: {1}"
 }
