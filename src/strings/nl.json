@@ -1947,5 +1947,6 @@
     "MessageForgotPasswordRedirect": "Je bent doorgestuurd naar een externe aanbieder voor het wachtwoordherstel.",
     "MessageItemMetadataLocked": "De metadata van dit item zijn vergrendeld. Ontgrendel ze alvorens de identificeerfunctie te gebruiken.",
     "ManageServer": "Server beheren",
-    "ManageMetadata": "Metadata beheren"
+    "ManageMetadata": "Metadata beheren",
+    "MessageSubtitleFileTypeAllowed": "Het bestand \"{0}\" is geen ondersteund ondertiteltype. Ondersteunde types zijn: {1}"
 }
