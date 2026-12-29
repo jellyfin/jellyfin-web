@@ -2093,6 +2093,276 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
+    // vidaa 4 (Toshiba 43C351I, Odin 74). Source: https://whatmyuseragent.com/platforms/vidaa/4
+    {
+        name: 'vidaa4Odin74',
+        ua: 'Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/74.0.3729.108 Odin/74.3729.2.10 Safari/537.36 Model/Hisense-MSD6886 VIDAA/4.0(TOSHIBA;SmartTV;43C351I;mstar6886/V0000.01.00U.P0218;UHD)',
+        expected: {
+            chrome: true,
+            version: '74.0.3729.108',
+            versionMajor: 74,
+            edgeChromium: undefined,
+            osx: false,
+            ps4: false,
+            xboxOne: false,
+            animate: false,
+            hisense: true,
+            tizen: false,
+            vega: false,
+            vidaa: true,
+            web0s: false,
+            tv: true,
+            operaTv: false,
+            edgeUwp: undefined,
+            keyboard: true,
+            iOS: undefined,
+            orsay: false,
+            slow: true
+        }
+    },
+    // vidaa 4 (Hisense HE55A6803FUWTS, Opera Devices). Source: https://whatmyuseragent.com/platforms/vidaa/4
+    {
+        name: 'vidaa4Opera',
+        ua: 'Mozilla/5.0 (Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/77.0.3865.120 Safari/537.36 OPR/46.0.2207.0 OMI/4.20.3.54.Catcher2.205 Model/Hisense-MSD6886 VIDAA/4.0(Hisense;SmartTV;HE55A6803FUWTS;mstar6886/V0000.01.00K.M0518;UHD)',
+        expected: {
+            opera: true,
+            version: '46.0.2207.0',
+            versionMajor: 46,
+            edgeChromium: undefined,
+            osx: false,
+            ps4: false,
+            xboxOne: false,
+            animate: false,
+            hisense: true,
+            tizen: false,
+            vega: false,
+            vidaa: true,
+            web0s: false,
+            tv: true,
+            operaTv: true,
+            edgeUwp: undefined,
+            keyboard: true,
+            iOS: undefined,
+            orsay: false,
+            slow: true
+        }
+    },
+    // vidaa 5 (Hisense 55A53FUV, Odin 88). Source: https://whatmyuseragent.com/platforms/vidaa/5
+    {
+        name: 'vidaa5Odin88',
+        ua: 'Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.182 Odin/88.4324.2.10 Safari/537.36 Model/Hisense-MT9602 VIDAA/5.0(Hisense;SmartTV;55A53FUV;MTK9602/V0000.01.00U.M0930;UHD;HU55A6100F;)',
+        expected: {
+            chrome: true,
+            version: '88.0.4324.182',
+            versionMajor: 88,
+            edgeChromium: undefined,
+            osx: false,
+            ps4: false,
+            xboxOne: false,
+            animate: false,
+            hisense: true,
+            tizen: false,
+            vega: false,
+            vidaa: true,
+            web0s: false,
+            tv: true,
+            operaTv: false,
+            edgeUwp: undefined,
+            keyboard: true,
+            iOS: undefined,
+            orsay: false,
+            slow: true
+        }
+    },
+    // vidaa 5 (Sencor VS1040FC1, Opera Devices). Source: https://whatmyuseragent.com/platforms/vidaa/5
+    {
+        name: 'vidaa5Opera',
+        ua: 'Mozilla/5.0 (Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/84.0.4147.140 Safari/537.36 OPR/46.0.2207.0 OMI/4.21.4.112.Catcher4.69 Model/Hisense-MT9602 VIDAA/5.0(SENCOR;SmartTV;VS1040FC1;MTK9602/V0000.01.00L.M1013;FHD)',
+        expected: {
+            opera: true,
+            version: '46.0.2207.0',
+            versionMajor: 46,
+            edgeChromium: undefined,
+            osx: false,
+            ps4: false,
+            xboxOne: false,
+            animate: false,
+            hisense: true,
+            tizen: false,
+            vega: false,
+            vidaa: true,
+            web0s: false,
+            tv: true,
+            operaTv: true,
+            edgeUwp: undefined,
+            keyboard: true,
+            iOS: undefined,
+            orsay: false,
+            slow: true
+        }
+    },
+    // vidaa 6 (Hisense 55E83GAVT, Odin 88, aarch64). Source: https://whatmyuseragent.com/platforms/vidaa/6
+    {
+        name: 'vidaa6Odin88',
+        ua: 'Mozilla/5.0 (X11; Linux aarch64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/88.0.4324.182 Odin/88.4324.2.10 Safari/537.36 Model/Hisense-MTK9900 VIDAA/6.0(Hisense;SmartTV;55E83GAVT;MTK9900/V0000.06.29X.P0813;UHD;55U8H;)',
+        expected: {
+            chrome: true,
+            version: '88.0.4324.182',
+            versionMajor: 88,
+            edgeChromium: undefined,
+            osx: false,
+            ps4: false,
+            xboxOne: false,
+            animate: false,
+            hisense: true,
+            tizen: false,
+            vega: false,
+            vidaa: true,
+            web0s: false,
+            tv: true,
+            operaTv: false,
+            edgeUwp: undefined,
+            keyboard: true,
+            iOS: undefined,
+            orsay: false,
+            slow: true
+        }
+    },
+    // vidaa 6 (Hisense 65A56FEVS, Opera Devices). Source: https://whatmyuseragent.com/platforms/vidaa/6
+    {
+        name: 'vidaa6Opera',
+        ua: 'Mozilla/5.0 (Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/84.0.4147.140 Safari/537.36 OPR/46.0.2207.0 OMI/4.21.2.50.Honey.220 Model/Hisense-NT72671D VIDAA/6.0(Hisense;SmartTV;65A56FEVS;NT72671/V0000.06.12K.N1213;UHD;65A5FE;)',
+        expected: {
+            opera: true,
+            version: '46.0.2207.0',
+            versionMajor: 46,
+            edgeChromium: undefined,
+            osx: false,
+            ps4: false,
+            xboxOne: false,
+            animate: false,
+            hisense: true,
+            tizen: false,
+            vega: false,
+            vidaa: true,
+            web0s: false,
+            tv: true,
+            operaTv: true,
+            edgeUwp: undefined,
+            keyboard: true,
+            iOS: undefined,
+            orsay: false,
+            slow: true
+        }
+    },
+    // vidaa 7 (Hisense 32A33EXVT, Odin 100). Source: https://whatmyuseragent.com/platforms/vidaa/7
+    {
+        name: 'vidaa7Odin100',
+        ua: 'Mozilla/5.0 (X11; Linux aarch64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/100.0.4896.127 Odin/100.4896.4.10 Safari/537.36 Model/VIDAA-NT72690 VIDAA/7.0(Hisense;SmartTV;32A33EXVT;NT72690/V0000.07.00T.O0614;HD;32A3EX;)',
+        expected: {
+            chrome: true,
+            version: '100.0.4896.127',
+            versionMajor: 100,
+            edgeChromium: undefined,
+            osx: false,
+            ps4: false,
+            xboxOne: false,
+            animate: false,
+            hisense: true,
+            tizen: false,
+            vega: false,
+            vidaa: true,
+            web0s: false,
+            tv: true,
+            operaTv: false,
+            edgeUwp: undefined,
+            keyboard: true,
+            iOS: undefined,
+            orsay: false,
+            slow: true
+        }
+    },
+    // vidaa 7 (Hisense 100U7Q PRO, Odin 120). Source: https://whatmyuseragent.com/platforms/vidaa/7
+    {
+        name: 'vidaa7Odin120',
+        ua: 'Mozilla/5.0 (X11; Linux aarch64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.230 Odin/120.6099.4.10 Safari/537.36 Model/Hisense-MT9618 VIDAA/7.0(Hisense;SmartTV;100U7Q_PRO;MTK9618/V0000.07.00R.O0115;UHD;100U7Q_PRO;)',
+        expected: {
+            chrome: true,
+            version: '120.0.6099.230',
+            versionMajor: 120,
+            edgeChromium: undefined,
+            osx: false,
+            ps4: false,
+            xboxOne: false,
+            animate: false,
+            hisense: true,
+            tizen: false,
+            vega: false,
+            vidaa: true,
+            web0s: false,
+            tv: true,
+            operaTv: false,
+            edgeUwp: undefined,
+            keyboard: true,
+            iOS: undefined,
+            orsay: false,
+            slow: true
+        }
+    },
+    // vidaa 8.5 (Hisense 75Q60QAVT, Odin 111). Source: https://whatmyuseragent.com/platforms/vidaa/8
+    {
+        name: 'vidaa8Odin111',
+        ua: 'Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/111.0.5563.146 Odin/111.5563.5.1 Safari/537.36 Model/VIDAA-MTK9603 VIDAA/8.5(Hisense;SmartTV;75Q60QAVT;MTK9603/V0000.08.52V.P0114;UHD;75Q6Q;)',
+        expected: {
+            chrome: true,
+            version: '111.0.5563.146',
+            versionMajor: 111,
+            edgeChromium: undefined,
+            osx: false,
+            ps4: false,
+            xboxOne: false,
+            animate: false,
+            hisense: true,
+            tizen: false,
+            vega: false,
+            vidaa: true,
+            web0s: false,
+            tv: true,
+            operaTv: false,
+            edgeUwp: undefined,
+            keyboard: true,
+            iOS: undefined,
+            orsay: false,
+            slow: true
+        }
+    },
+    // vidaa 9 (Hisense 65A51HUV, Odin 111). Source: https://whatmyuseragent.com/platforms/vidaa/9
+    {
+        name: 'vidaa9Odin111',
+        ua: 'Mozilla/5.0 (X11; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/111.0.5563.146 Odin/111.5563.5.1 Safari/537.36 Model/VIDAA-MTK9603 VIDAA/9.0(Hisense;SmartTV;65A51HUV;MTK9603/V0000.09.01U.P0728;UHD;65A6NU;)',
+        expected: {
+            chrome: true,
+            version: '111.0.5563.146',
+            versionMajor: 111,
+            edgeChromium: undefined,
+            osx: false,
+            ps4: false,
+            xboxOne: false,
+            animate: false,
+            hisense: true,
+            tizen: false,
+            vega: false,
+            vidaa: true,
+            web0s: false,
+            tv: true,
+            operaTv: false,
+            edgeUwp: undefined,
+            keyboard: true,
+            iOS: undefined,
+            orsay: false,
+            slow: true
+        }
+    },
     // panasonic Viera. Source: Panasonic Viera 2013
     {
         name: 'panasonicViera',
