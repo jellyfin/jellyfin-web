@@ -939,7 +939,7 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
-    // ie 10. Source: https://learn.microsoft.com/previous-versions/windows/internet-explorer/ie-developer/compatibility/hh869301(v=vs.85)
+    // ie 10. Sources: IE10 UA; https://learn.microsoft.com/previous-versions/windows/internet-explorer/ie-developer/compatibility/hh869301(v=vs.85)
     {
         name: 'ie10',
         ua: 'Mozilla/5.0 (compatible; MSIE 10.0; Windows NT 6.2; Trident/6.0)',
@@ -1279,7 +1279,7 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             slow: true
         }
     },
-    // webos 1 App. Source: https://whatmyuseragent.com/platforms/webos/1
+    // webos 1 App. Sources: https://webostv.developer.lge.com/develop/specifications/web-api-and-web-engine; https://whatmyuseragent.com/platforms/webos/1
     {
         name: 'webos1App',
         ua: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.41 (KHTML, like Gecko) Large Screen WebAppManager Safari/537.41',
@@ -1305,7 +1305,7 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             slow: true
         }
     },
-    // webos 2 App. Source: https://whatmyuseragent.com/platforms/webos/2
+    // webos 2 App. Sources: webOS 2 app UA; webOS TV docs; https://whatmyuseragent.com/platforms/webos/2
     {
         name: 'webos2App',
         ua: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/538.2 (KHTML, like Gecko) Large Screen WebAppManager Safari/538.2',
@@ -1409,7 +1409,7 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
-    // webos 6 Chrome 79. Source: https://whatmyuseragent.com/platforms/webos/6
+    // webos 6 Chrome 79. Sources: https://webostv.developer.lge.com/develop/specifications/web-api-and-web-engine; https://whatmyuseragent.com/platforms/webos/6
     {
         name: 'webos6Chrome79',
         ua: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.79 Safari/537.36 WebAppManager',
@@ -1461,7 +1461,7 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
-    // webos 23 Chrome 94. Source: https://whatmyuseragent.com/platforms/webos/23
+    // webos 23 Chrome 94. Sources: https://webostv.developer.lge.com/develop/specifications/web-api-and-web-engine; https://whatmyuseragent.com/platforms/webos/23
     {
         name: 'webos23Chrome94',
         ua: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/94.0.4606.128 Safari/537.36 WebAppManager',
@@ -1487,7 +1487,7 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
-    // webos 24 Chrome 108. Source: https://whatmyuseragent.com/platforms/webos/24
+    // webos 24 Chrome 108. Sources: https://webostv.developer.lge.com/develop/specifications/web-api-and-web-engine; https://whatmyuseragent.com/platforms/webos/24
     {
         name: 'webos24Chrome108',
         ua: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.5359.215 Safari/537.36 WebAppManager',
@@ -1539,7 +1539,7 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             slow: true
         }
     },
-    // webos 26 Chrome 132. Source: https://whatmyuseragent.com/platforms/webos/1 (the site files it under webOS 1); engine per https://webostv.developer.lge.com/develop/specifications/web-api-and-web-engine
+    // webos 26 Chrome 132. Sources: https://webostv.developer.lge.com/develop/specifications/web-api-and-web-engine; https://whatmyuseragent.com/platforms/webos/1 (the site files it under webOS 1)
     {
         name: 'webos26Chrome132',
         ua: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.6834.207 Safari/537.36 WebAppManager',
@@ -2065,7 +2065,7 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
         ua: 'Mozilla/5.0 (SMART-TV; Linux; Tizen) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/69.0.3497.106 TV Safari/537.36',
         throws: 'TypeError'
     },
-    // tizen Phone (Samsung Z1, a Tizen phone). Source: unverified
+    // tizen Phone (Samsung Z1, a Tizen phone). Source: Samsung Z1 Tizen phone (unverified)
     {
         name: 'tizenPhone',
         ua: 'Mozilla/5.0 (Linux; Tizen 2.3; SAMSUNG SM-Z130H) AppleWebKit/537.3 (KHTML, like Gecko) Version/2.3 Mobile Safari/537.3',
@@ -2172,7 +2172,7 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             slow: true
         }
     },
-    // orsay Maple2012 (2012). Source: https://developer.samsung.com/smarttv/develop/guides/fundamentals/retrieving-platform-information.html
+    // orsay Maple2012 (2012). Sources: Samsung Orsay SmartHub UA; https://developer.samsung.com/smarttv/develop/guides/fundamentals/retrieving-platform-information.html
     {
         name: 'orsayMaple2012',
         ua: 'Mozilla/5.0 (SmartHub; SMART-TV; U; Linux/SmartTV; Maple2012) AppleWebKit/534.7 (KHTML, like Gecko) SmartTV Safari/534.7',
