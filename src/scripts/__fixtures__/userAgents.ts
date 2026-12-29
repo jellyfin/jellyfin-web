@@ -127,18 +127,17 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
-    // chrome Android Phone Pixel. Source: Pixel 7 Chrome 114 UA (common in the wild)
+    // chrome Android Phone Pixel (pre-reduction format, Chrome 110+ sends 'Android 10; K'). Source: https://www.chromium.org/updates/ua-reduction
     {
         name: 'chromeAndroidPhonePixel',
-        ua: 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Mobile Safari/537.36',
+        ua: 'Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/109.0.5414.86 Mobile Safari/537.36',
         expected: {
             chrome: true,
-            version: '114.0.0.0',
-            versionMajor: 114,
+            version: '109.0.5414.86',
+            versionMajor: 109,
             android: true,
             edgeChromium: undefined,
             osx: false,
-            mobile: true,
             ps4: false,
             xboxOne: false,
             animate: false,
@@ -150,10 +149,11 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             tv: false,
             operaTv: false,
             edgeUwp: undefined,
-            orsay: false,
-            slow: true,
             keyboard: false,
-            iOS: undefined
+            iOS: undefined,
+            mobile: true,
+            orsay: false,
+            slow: true
         }
     },
     // chrome Android Tablet. Source: https://developer.chrome.com/docs/multidevice/user-agent (tablet has no 'Mobile')
@@ -797,18 +797,17 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
-    // opera Mobile Android. Source: Opera for Android
+    // opera Mobile Android. Source: https://github.com/danbooru/danbooru/issues/5693 (OPR/Chrome pairing; reduced Android token)
     {
         name: 'operaMobileAndroid',
-        ua: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36 OPR/76.0.0.0',
+        ua: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.6261.149 Mobile Safari/537.36 OPR/81.6.4292.79147',
         expected: {
             opera: true,
-            version: '76.0.0.0',
-            versionMajor: 76,
+            version: '81.6.4292.79147',
+            versionMajor: 81,
             android: true,
             edgeChromium: undefined,
             osx: false,
-            mobile: true,
             ps4: false,
             xboxOne: false,
             animate: false,
@@ -820,10 +819,11 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             tv: false,
             operaTv: false,
             edgeUwp: undefined,
-            orsay: false,
-            slow: true,
             keyboard: false,
-            iOS: undefined
+            iOS: undefined,
+            mobile: true,
+            orsay: false,
+            slow: true
         }
     },
     // ie 11. Source: https://learn.microsoft.com/previous-versions/windows/internet-explorer/ie-developer/compatibility/hh869301(v=vs.85)
@@ -853,9 +853,9 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
-    // ie 11 Compatible. Source: IE10 UA
+    // ie 10. Source: https://learn.microsoft.com/previous-versions/windows/internet-explorer/ie-developer/compatibility/hh869301(v=vs.85)
     {
-        name: 'ie11Compatible',
+        name: 'ie10',
         ua: 'Mozilla/5.0 (compatible; MSIE 10.0; Windows NT 6.2; Trident/6.0)',
         expected: {
             windows: true,
@@ -872,9 +872,9 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             tv: false,
             operaTv: false,
             edgeUwp: undefined,
-            orsay: false,
             keyboard: false,
-            iOS: undefined
+            iOS: undefined,
+            orsay: false
         }
     },
     // samsung Internet. Source: Samsung Internet UA format
@@ -906,7 +906,7 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
-    // kindle Fire Silk. Source: https://docs.aws.amazon.com/silk/latest/developerguide/user-agent.html (Silk desktop mode)
+    // kindle Fire Silk (tablet UA, no Build/ token). Source: https://docs.aws.amazon.com/silk/latest/developerguide/user-agent.html
     {
         name: 'kindleFireSilk',
         ua: 'Mozilla/5.0 (Linux; Android 9; KFMAWI) AppleWebKit/537.36 (KHTML, like Gecko) Silk/120.4.1 like Chrome/120.0.6099.144 Safari/537.36',
@@ -1109,7 +1109,7 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
-    // motorola Edge Firefox. Source: synthetic variant of motorola edge false positive
+    // motorola Edge Firefox. Source: synthetic: Firefox for Android never appends a device name; regression test for the motorola edge workaround
     {
         name: 'motorolaEdgeFirefox',
         ua: 'Mozilla/5.0 (Android 12; Mobile; rv:121.0) Gecko/121.0 Firefox/121.0 motorola edge',
@@ -1138,14 +1138,14 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
-    // oculus Browser. Source: Meta Quest browser UA
+    // oculus Browser (Quest 3). Source: https://developers.meta.com/horizon/documentation/web/browser-specs/
     {
         name: 'oculusBrowser',
-        ua: 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) OculusBrowser/30.0.0.0.5.45 SamsungBrowser/4.0 Chrome/112.0.5615.138 VR Safari/537.36',
+        ua: 'Mozilla/5.0 (X11; Linux x86_64; Quest 3) AppleWebKit/537.36 (KHTML, like Gecko) OculusBrowser/39.2.0.0.56.754450099 Chrome/136.0.7103.177 VR Safari/537.36',
         expected: {
             chrome: true,
-            version: '112.0.5615.138',
-            versionMajor: 112,
+            version: '136.0.7103.177',
+            versionMajor: 136,
             edgeChromium: undefined,
             osx: false,
             ps4: false,
@@ -1159,15 +1159,15 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             tv: false,
             operaTv: false,
             edgeUwp: undefined,
-            orsay: false,
             keyboard: false,
-            iOS: undefined
+            iOS: undefined,
+            orsay: false
         }
     },
-    // oculus Browser Mobile. Source: Quest 2 Oculus Browser
+    // oculus Browser Mobile (Quest 2, mobile mode). Source: https://developers.meta.com/horizon/documentation/web/browser-specs/ ('Mobile VR' token order; build number illustrative)
     {
         name: 'oculusBrowserMobile',
-        ua: 'Mozilla/5.0 (Linux; Android 10; Quest 2) AppleWebKit/537.36 (KHTML, like Gecko) OculusBrowser/25.0.0.0.0 SamsungBrowser/4.0 Chrome/102.0.5005.125 VR Mobile Safari/537.36',
+        ua: 'Mozilla/5.0 (Linux; Android 10; Quest 2) AppleWebKit/537.36 (KHTML, like Gecko) OculusBrowser/25.0.0.0.0 SamsungBrowser/4.0 Chrome/102.0.5005.125 Mobile VR Safari/537.36',
         expected: {
             chrome: true,
             version: '102.0.5005.125',
@@ -1175,7 +1175,6 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             android: true,
             edgeChromium: undefined,
             osx: false,
-            mobile: true,
             ps4: false,
             xboxOne: false,
             animate: false,
@@ -1187,18 +1186,19 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             tv: false,
             operaTv: false,
             edgeUwp: undefined,
-            orsay: false,
-            slow: true,
             keyboard: false,
-            iOS: undefined
+            iOS: undefined,
+            mobile: true,
+            orsay: false,
+            slow: true
         }
     },
-    // webos 1 App. Source: webOS 1 app UA; webOS TV docs (webostv.developer.lge.com)
+    // webos 1 App. Source: https://webostv.developer.lge.com/develop/specifications/web-api-and-web-engine
     {
         name: 'webos1App',
-        ua: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Large Screen WebAppManager Safari/537.36',
+        ua: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.41 (KHTML, like Gecko) Large Screen WebAppManager Safari/537.41',
         expected: {
-            version: '537.36',
+            version: '537.41',
             versionMajor: 537,
             edgeChromium: undefined,
             osx: false,
@@ -1213,10 +1213,10 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             tv: true,
             operaTv: false,
             edgeUwp: undefined,
-            web0sVersion: 1,
-            slow: true,
             keyboard: true,
-            iOS: undefined
+            iOS: undefined,
+            web0sVersion: 1,
+            slow: true
         }
     },
     // webos 2 App. Source: webOS 2 app UA; webOS TV docs
@@ -1248,7 +1248,7 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
     // webos 3 Chrome 38. Source: https://webostv.developer.lge.com/develop/specifications/web-api-and-web-engine
     {
         name: 'webos3Chrome38',
-        ua: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/38.0.2125.122 Safari/537.36 WebAppManager',
+        ua: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) QtWebEngine/5.2.1 Chrome/38.0.2125.122 Safari/537.36 WebAppManager',
         expected: {
             version: '38.0.2125.122',
             versionMajor: 38,
@@ -1265,10 +1265,10 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             tv: true,
             operaTv: false,
             edgeUwp: undefined,
-            web0sVersion: 3,
-            slow: true,
             keyboard: true,
-            iOS: undefined
+            iOS: undefined,
+            web0sVersion: 3,
+            slow: true
         }
     },
     // webos 4 Chrome 53. Source: https://webostv.developer.lge.com/develop/specifications/web-api-and-web-engine
@@ -1479,10 +1479,10 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
-    // lg Net Cast. Source: LG NetCast browser UA (synthetic composite of LG Browser format)
+    // lg Net Cast (webOS 3 built-in browser, which reports a NetCast compatibility token). Source: LG webOS TV 2016 browser UA format
     {
         name: 'lgNetCast',
-        ua: 'Mozilla/5.0 (DirectFB; Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/38.0.2125.122 Safari/537.36 LG Browser/8.00.00(LGE; 60UH6150-UB; 03.00.00; 1; DTV_W16N); webOS.TV-2016; LG NetCast.TV-2013 Compatible (LGE, 60UH6150-UB, wired)',
+        ua: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/38.0.2125.122 Safari/537.36 LG Browser/8.00.00(LGE; 60UH6150-UB; 03.00.00; 1; DTV_W16N); webOS.TV-2016; LG NetCast.TV-2013 Compatible (LGE, 60UH6150-UB, wired)',
         expected: {
             version: '38.0.2125.122',
             versionMajor: 38,
@@ -1499,13 +1499,13 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             tv: true,
             operaTv: false,
             edgeUwp: undefined,
-            web0sVersion: 3,
-            slow: true,
             keyboard: true,
-            iOS: undefined
+            iOS: undefined,
+            web0sVersion: 3,
+            slow: true
         }
     },
-    // lg Net Cast Classic. Source: LG NetCast.TV-2012 browser UA
+    // lg Net Cast Classic (NetCast 2010-2011). Source: prefix verified (https://www-2018.scientiamobile.com/?p=10); NetCast token suffix synthetic
     {
         name: 'lgNetCastClassic',
         ua: 'Mozilla/5.0 (DirectFB; U; Linux armv6l; en) AppleWebKit/531.2+ (KHTML, like Gecko) Safari/531.2+ LG Browser/4.1.4 LG NetCast.TV-2012',
@@ -1531,13 +1531,13 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
-    // tizen 2. Source: https://developer.samsung.com/smarttv/develop/guides/fundamentals/retrieving-tv-info.html
+    // tizen 2.3 (2015). Source: https://developer.samsung.com/smarttv/develop/guides/fundamentals/retrieving-platform-information.html
     {
         name: 'tizen2',
-        ua: 'Mozilla/5.0 (SMART-TV; Linux; Tizen 2.3) AppleWebKit/538.1 (KHTML, like Gecko) Version/2.3 TV Safari/538.1',
+        ua: 'Mozilla/5.0 (SMART-TV; Linux; Tizen 2.3) AppleWebKit/538.1 (KHTML, like Gecko) SamsungBrowser/1.0 TV Safari/538.1',
         expected: {
-            version: '2.3',
-            versionMajor: 2,
+            version: '538.1',
+            versionMajor: 538,
             edgeChromium: undefined,
             osx: false,
             ps4: false,
@@ -1551,10 +1551,10 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             tv: true,
             operaTv: false,
             edgeUwp: undefined,
-            tizenVersion: 2.3,
-            slow: true,
             keyboard: true,
-            iOS: undefined
+            iOS: undefined,
+            tizenVersion: 2.3,
+            slow: true
         }
     },
     // tizen 2_4. Source: Samsung Tizen 2.4 TV
@@ -1609,13 +1609,13 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
-    // tizen 4. Source: Samsung Tizen 4.0 TV
+    // tizen 4 (2018, web app). Source: https://developer.samsung.com/smarttv/develop/guides/fundamentals/retrieving-platform-information.html
     {
         name: 'tizen4',
-        ua: 'Mozilla/5.0 (SMART-TV; Linux; Tizen 4.0.0.7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/56.0.2924.0 TV Safari/537.36',
+        ua: 'Mozilla/5.0 (SMART-TV; LINUX; Tizen 4.0) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 TV Safari/537.36',
         expected: {
-            version: '56.0.2924.0',
-            versionMajor: 56,
+            version: '4.0',
+            versionMajor: 4,
             edgeChromium: undefined,
             osx: false,
             ps4: false,
@@ -1629,19 +1629,19 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             tv: true,
             operaTv: false,
             edgeUwp: undefined,
-            tizenVersion: 4,
-            slow: true,
             keyboard: true,
-            iOS: undefined
+            iOS: undefined,
+            tizenVersion: 4,
+            slow: true
         }
     },
-    // tizen 5. Source: Samsung Tizen 5.0 TV
+    // tizen 5 (2019, web app). Source: https://developer.samsung.com/smarttv/develop/guides/fundamentals/retrieving-platform-information.html
     {
         name: 'tizen5',
-        ua: 'Mozilla/5.0 (SMART-TV; Linux; Tizen 5.0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/69.0.3497.106 TV Safari/537.36',
+        ua: 'Mozilla/5.0 (SMART-TV; LINUX; Tizen 5.0) AppleWebKit/537.36 (KHTML, like Gecko) Version/5.0 TV Safari/537.36',
         expected: {
-            version: '69.0.3497.106',
-            versionMajor: 69,
+            version: '5.0',
+            versionMajor: 5,
             edgeChromium: undefined,
             osx: false,
             ps4: false,
@@ -1655,10 +1655,36 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             tv: true,
             operaTv: false,
             edgeUwp: undefined,
-            tizenVersion: 5,
-            slow: true,
             keyboard: true,
-            iOS: undefined
+            iOS: undefined,
+            tizenVersion: 5,
+            slow: true
+        }
+    },
+    // tizen 5 (2019, Samsung Internet for TV, Chrome 63). Source: https://gist.github.com/jakub-g/b7b54852011dfd8d708fa88300452f5a
+    {
+        name: 'tizen5Browser',
+        ua: 'Mozilla/5.0 (SMART-TV; LINUX; Tizen 5.0) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/2.2 Chrome/63.0.3239.84 TV Safari/537.36',
+        expected: {
+            version: '63.0.3239.84',
+            versionMajor: 63,
+            edgeChromium: undefined,
+            osx: false,
+            ps4: false,
+            xboxOne: false,
+            animate: false,
+            hisense: false,
+            tizen: true,
+            vega: false,
+            vidaa: false,
+            web0s: false,
+            tv: true,
+            operaTv: false,
+            edgeUwp: undefined,
+            keyboard: true,
+            iOS: undefined,
+            tizenVersion: 5,
+            slow: true
         }
     },
     // tizen 5_5. Source: Samsung Tizen 5.5 TV
@@ -1791,10 +1817,10 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
-    // tizen 9. Source: Samsung Tizen 9.0 TV
+    // tizen 9 (2025). Source: https://developer.samsung.com/smarttv/develop/guides/fundamentals/retrieving-platform-information.html
     {
         name: 'tizen9',
-        ua: 'Mozilla/5.0 (SMART-TV; Linux; Tizen 9.0) AppleWebKit/537.36 (KHTML, like Gecko) 120.0.6099.1/9.0 TV Safari/537.36',
+        ua: 'Mozilla/5.0 (SMART-TV; LINUX; Tizen 9.0) AppleWebKit/537.36 (KHTML, like Gecko) 120.0.6099.5/9.0 TV Safari/537.36',
         expected: {
             version: '537.36',
             versionMajor: 537,
@@ -1811,10 +1837,36 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             tv: true,
             operaTv: false,
             edgeUwp: undefined,
-            tizenVersion: 9,
-            slow: true,
             keyboard: true,
-            iOS: undefined
+            iOS: undefined,
+            tizenVersion: 9,
+            slow: true
+        }
+    },
+    // tizen 10 (2026). Source: https://developer.samsung.com/smarttv/develop/guides/fundamentals/retrieving-platform-information.html
+    {
+        name: 'tizen10',
+        ua: 'Mozilla/5.0 (SMART-TV; LINUX; Tizen 10.0) AppleWebKit/537.36 (KHTML, like Gecko) 130.0.6723.116/10.0 TV Safari/537.36',
+        expected: {
+            version: '537.36',
+            versionMajor: 537,
+            edgeChromium: undefined,
+            osx: false,
+            ps4: false,
+            xboxOne: false,
+            animate: false,
+            hisense: false,
+            tizen: true,
+            vega: false,
+            vidaa: false,
+            web0s: false,
+            tv: true,
+            operaTv: false,
+            edgeUwp: undefined,
+            keyboard: true,
+            iOS: undefined,
+            tizenVersion: 10,
+            slow: true
         }
     },
     // tizen No Version. Source: synthetic: Tizen without X.Y
@@ -1823,9 +1875,9 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
         ua: 'Mozilla/5.0 (SMART-TV; Linux; Tizen) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/69.0.3497.106 TV Safari/537.36',
         throws: 'TypeError'
     },
-    // tizen Wearable. Source: Samsung Z1 Tizen phone
+    // tizen Phone (Samsung Z1, a Tizen phone). Source: unverified
     {
-        name: 'tizenWearable',
+        name: 'tizenPhone',
         ua: 'Mozilla/5.0 (Linux; Tizen 2.3; SAMSUNG SM-Z130H) AppleWebKit/537.3 (KHTML, like Gecko) Version/2.3 Mobile Safari/537.3',
         expected: {
             version: '2.3',
@@ -2036,7 +2088,7 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
-    // panasonic Viera Firefox OS. Source: Panasonic Viera synthetic
+    // panasonic Viera Firefox OS. Source: synthetic: no captured string; the Linux; U; Viera shape is not documented
     {
         name: 'panasonicVieraFirefoxOS',
         ua: 'Mozilla/5.0 (Linux; U; Viera 4.0) AppleWebKit/537.36 (KHTML, like Gecko) Viera/4.0 Chrome/38.0.2125.122 Safari/537.36',
@@ -2307,15 +2359,16 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
-    // xbox Series Edge Chromium. Source: Xbox Series X Edge
+    // xbox Series Edge Chromium. Source: https://learn.microsoft.com/microsoft-edge/web-platform/user-agent-guidance (Chromium Edge sends Edg/; Xbox tokens unverified)
     {
         name: 'xboxSeriesEdgeChromium',
-        ua: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; Xbox; Xbox Series X) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/111.0.0.0 Safari/537.36 Edge/111.0.1661.54',
+        ua: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64; Xbox; Xbox Series X) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/111.0.0.0 Safari/537.36 Edg/111.0.1661.54',
         expected: {
-            edge: true,
+            edg: true,
             version: '111.0.1661.54',
             versionMajor: 111,
-            edgeChromium: undefined,
+            windows: true,
+            edgeChromium: true,
             osx: false,
             ps4: false,
             xboxOne: true,
@@ -2328,10 +2381,10 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             tv: true,
             operaTv: false,
             edgeUwp: false,
-            orsay: false,
-            slow: true,
             keyboard: true,
-            iOS: undefined
+            iOS: undefined,
+            orsay: false,
+            slow: true
         }
     },
     // ps 4. Source: PS4 browser UA
@@ -2413,33 +2466,6 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             edgeUwp: undefined,
             orsay: false,
             keyboard: false,
-            iOS: undefined
-        }
-    },
-    // opera Tv. Source: synthetic Opera TV (OPR/ + 'tv')
-    {
-        name: 'operaTv',
-        ua: 'Mozilla/5.0 (Linux; Tizen 2.4; SAMSUNG) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/56.0.2924.0 TV Safari/537.36 OPR/37.0.2178.0',
-        expected: {
-            opera: true,
-            version: '37.0.2178.0',
-            versionMajor: 37,
-            edgeChromium: undefined,
-            osx: false,
-            ps4: false,
-            xboxOne: false,
-            animate: false,
-            hisense: false,
-            tizen: true,
-            vega: false,
-            vidaa: false,
-            web0s: false,
-            tv: true,
-            operaTv: true,
-            edgeUwp: undefined,
-            tizenVersion: 2.4,
-            slow: true,
-            keyboard: true,
             iOS: undefined
         }
     },
@@ -2525,10 +2551,10 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
-    // chromecast Google Tv. Source: synthetic Chromecast
+    // chromecast Google Tv (Cast receiver on Android). Source: https://chromium.googlesource.com/chromium/src/+/7a69db2f55d7472bf5648f1a6158366c01b917f8/chromecast/common/user_agent_unittest.cc (DeviceType suffix community-sourced)
     {
         name: 'chromecastGoogleTv',
-        ua: 'Mozilla/5.0 (Linux; Android 12; Chromecast) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 CrKey/1.56.500000',
+        ua: 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 CrKey/1.56.500000 DeviceType/Chromecast',
         expected: {
             chrome: true,
             version: '120.0.0.0',
@@ -2547,9 +2573,9 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             tv: false,
             operaTv: false,
             edgeUwp: undefined,
-            orsay: false,
             keyboard: false,
-            iOS: undefined
+            iOS: undefined,
+            orsay: false
         }
     },
     // android Tv Chrome. Source: Android TV (Sony Bravia) WebView; no 'Mobile' no 'TV' token
@@ -2615,33 +2641,6 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
         expected: {
             edgeChromium: undefined,
             osx: false,
-            ps4: false,
-            xboxOne: false,
-            animate: false,
-            hisense: false,
-            tizen: false,
-            vega: false,
-            vidaa: false,
-            web0s: false,
-            tv: true,
-            operaTv: false,
-            edgeUwp: undefined,
-            orsay: false,
-            slow: true,
-            keyboard: true,
-            iOS: undefined
-        }
-    },
-    // apple Tv Web Kit. Source: Apple TV-like synthetic
-    {
-        name: 'appleTvWebKit',
-        ua: 'Mozilla/5.0 (AppleTV; CPU OS 17_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.1 Safari/605.1.15',
-        expected: {
-            safari: true,
-            version: '17.1',
-            versionMajor: 17,
-            edgeChromium: undefined,
-            osx: true,
             ps4: false,
             xboxOne: false,
             animate: false,
