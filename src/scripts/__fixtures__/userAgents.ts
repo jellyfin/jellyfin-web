@@ -1279,7 +1279,7 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             slow: true
         }
     },
-    // webos 1 App. Source: https://webostv.developer.lge.com/develop/specifications/web-api-and-web-engine
+    // webos 1 App. Source: https://whatmyuseragent.com/platforms/webos/1
     {
         name: 'webos1App',
         ua: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.41 (KHTML, like Gecko) Large Screen WebAppManager Safari/537.41',
@@ -1305,7 +1305,7 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             slow: true
         }
     },
-    // webos 2 App. Source: webOS 2 app UA; webOS TV docs
+    // webos 2 App. Source: https://whatmyuseragent.com/platforms/webos/2
     {
         name: 'webos2App',
         ua: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/538.2 (KHTML, like Gecko) Large Screen WebAppManager Safari/538.2',
@@ -1409,7 +1409,7 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
-    // webos 6 Chrome 79. Source: https://webostv.developer.lge.com/develop/specifications/web-api-and-web-engine
+    // webos 6 Chrome 79. Source: https://whatmyuseragent.com/platforms/webos/6
     {
         name: 'webos6Chrome79',
         ua: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/79.0.3945.79 Safari/537.36 WebAppManager',
@@ -1461,7 +1461,7 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
-    // webos 23 Chrome 94. Source: https://webostv.developer.lge.com/develop/specifications/web-api-and-web-engine
+    // webos 23 Chrome 94. Source: https://whatmyuseragent.com/platforms/webos/23
     {
         name: 'webos23Chrome94',
         ua: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/94.0.4606.128 Safari/537.36 WebAppManager',
@@ -1487,7 +1487,7 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
-    // webos 24 Chrome 108. Source: https://webostv.developer.lge.com/develop/specifications/web-api-and-web-engine
+    // webos 24 Chrome 108. Source: https://whatmyuseragent.com/platforms/webos/24
     {
         name: 'webos24Chrome108',
         ua: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/108.0.5359.215 Safari/537.36 WebAppManager',
@@ -1513,12 +1513,12 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
-    // webos 25 Chrome 120. Source: https://webostv.developer.lge.com/develop/specifications/web-api-and-web-engine
+    // webos 25 Chrome 120. Source: https://whatmyuseragent.com/platforms/webos/25
     {
         name: 'webos25Chrome120',
-        ua: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.269 Safari/537.36 WebAppManager',
+        ua: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.6099.291 Safari/537.36 WebAppManager',
         expected: {
-            version: '120.0.6099.269',
+            version: '120.0.6099.291',
             versionMajor: 120,
             edgeChromium: undefined,
             osx: false,
@@ -1533,19 +1533,45 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             tv: true,
             operaTv: false,
             edgeUwp: undefined,
-            web0sVersion: 25,
-            slow: true,
             keyboard: true,
-            iOS: undefined
+            iOS: undefined,
+            web0sVersion: 25,
+            slow: true
         }
     },
-    // webos 26 Chrome 132. Source: https://webostv.developer.lge.com/develop/specifications/web-api-and-web-engine
+    // webos 26 Chrome 132. Source: https://whatmyuseragent.com/platforms/webos/1 (the site files it under webOS 1); engine per https://webostv.developer.lge.com/develop/specifications/web-api-and-web-engine
     {
         name: 'webos26Chrome132',
         ua: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.6834.207 Safari/537.36 WebAppManager',
         expected: {
             version: '132.0.6834.207',
             versionMajor: 132,
+            edgeChromium: undefined,
+            osx: false,
+            ps4: false,
+            xboxOne: false,
+            animate: false,
+            hisense: false,
+            tizen: false,
+            vega: false,
+            vidaa: false,
+            web0s: true,
+            tv: true,
+            operaTv: false,
+            edgeUwp: undefined,
+            keyboard: true,
+            iOS: undefined,
+            web0sVersion: 26,
+            slow: true
+        }
+    },
+    // webos app on an engine newer than webOS 26 (Chrome 144). Source: https://whatmyuseragent.com/platforms/webos/1 (the site files it under webOS 1)
+    {
+        name: 'webosChrome144',
+        ua: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/144.0.7559.238 Safari/537.36 WebAppManager',
+        expected: {
+            version: '144.0.7559.238',
+            versionMajor: 144,
             edgeChromium: undefined,
             osx: false,
             ps4: false,
@@ -1591,13 +1617,13 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
-    // lg Net Cast (webOS 3 built-in browser, which reports a NetCast compatibility token). Source: LG webOS TV 2016 browser UA format
+    // lg Browser on webOS 1 (reports a NetCast compatibility token). Source: https://whatmyuseragent.com/platforms/webos/1
     {
-        name: 'lgNetCast',
-        ua: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/38.0.2125.122 Safari/537.36 LG Browser/8.00.00(LGE; 60UH6150-UB; 03.00.00; 1; DTV_W16N); webOS.TV-2016; LG NetCast.TV-2013 Compatible (LGE, 60UH6150-UB, wired)',
+        name: 'lgBrowserWebos1',
+        ua: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.41 (KHTML, like Gecko) Large Screen Safari/537.41 LG Browser/7.00.00(LGE; WEBOS1; 05.06.10; 1); webOS.TV-2014; LG NetCast.TV-2013 Compatible (LGE, WEBOS1, wireless)',
         expected: {
-            version: '38.0.2125.122',
-            versionMajor: 38,
+            version: '537.41',
+            versionMajor: 537,
             edgeChromium: undefined,
             osx: false,
             ps4: false,
@@ -1613,7 +1639,59 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             edgeUwp: undefined,
             keyboard: true,
             iOS: undefined,
-            web0sVersion: 3,
+            web0sVersion: 1,
+            slow: true
+        }
+    },
+    // lg Browser on webOS 4 (2018; sends 'Chr0me' instead of 'Chrome'). Source: https://whatmyuseragent.com/platforms/webos/4
+    {
+        name: 'lgBrowserWebos4',
+        ua: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chr0me/53.0.2785.34 Safari/537.36 LG Browser/8.00.00(LGE; 49UK6300BUB; 05.50.70; 1; DTV_W18A); webOS.TV-2018; LG NetCast.TV-2013 Compatible (LGE, 49UK6300BUB, wireless)',
+        expected: {
+            version: '537.36',
+            versionMajor: 537,
+            edgeChromium: undefined,
+            osx: false,
+            ps4: false,
+            xboxOne: false,
+            animate: false,
+            hisense: false,
+            tizen: false,
+            vega: false,
+            vidaa: false,
+            web0s: true,
+            tv: true,
+            operaTv: false,
+            edgeUwp: undefined,
+            keyboard: true,
+            iOS: undefined,
+            web0sVersion: 1,
+            slow: true
+        }
+    },
+    // lg Browser on webOS 22. Source: https://whatmyuseragent.com/platforms/webos/10 (the site files it under webOS 10)
+    {
+        name: 'lgBrowserWebos22',
+        ua: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/94.0.4606.119 Safari/537.36 LG Browser/8.00.00(LGE; OLED55C1PTA; 03.21.30; WEBOS10); webOS TV 22.1.0',
+        expected: {
+            version: '94.0.4606.119',
+            versionMajor: 94,
+            edgeChromium: undefined,
+            osx: false,
+            ps4: false,
+            xboxOne: false,
+            animate: false,
+            hisense: false,
+            tizen: false,
+            vega: false,
+            vidaa: false,
+            web0s: true,
+            tv: true,
+            operaTv: false,
+            edgeUwp: undefined,
+            keyboard: true,
+            iOS: undefined,
+            web0sVersion: 23,
             slow: true
         }
     },
@@ -2472,14 +2550,14 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
-    // titanos Philips. Source: https://docs.titanos.tv/user-agents-specifications
+    // titanos 1 (Philips PUS7009). Source: https://whatmyuseragent.com/platforms/titan-os/1
     {
-        name: 'titanosPhilips',
-        ua: 'Mozilla/5.0 (Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.4147.62 Safari/537.36 OPR/46.0.2207.0 OMI/4.24, TV_NT72690_2025_4K /<SW version> (Philips, <CTN>, wired) CE-HTML/1.0 NETTV/4.6.0.8 SignOn/2.0 SmartTvA/5.0.0 TitanOS/3.0 en Ginga',
+        name: 'titanos1Philips',
+        ua: 'Mozilla/5.0 (Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/112.0.4147.62 Safari/537.36 OPR/46.0.2207.0 OMI/4.24.1.79, TV_NT72690_2024/246.010.000.121 (Philips, PUS7009, wireless) CE-HTML/1.0 NETTV/4.6.0.7 SignOn/2.0 SmartTvA/5.0.0 WhaleTV/2.0 TitanOS/1.0 en Ginga',
         expected: {
             titanos: true,
-            version: '3.0',
-            versionMajor: 3,
+            version: '1.0',
+            versionMajor: 1,
             edgeChromium: undefined,
             osx: false,
             ps4: false,
@@ -2492,15 +2570,15 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             web0s: false,
             tv: true,
             edgeUwp: undefined,
-            slow: true,
             keyboard: true,
-            iOS: undefined
+            iOS: undefined,
+            slow: true
         }
     },
-    // titanos Jvc. Source: https://docs.titanos.tv/user-agents-specifications
+    // titanos 3 (Philips PUS7000). Source: https://whatmyuseragent.com/platforms/titan-os/3
     {
-        name: 'titanosJvc',
-        ua: 'Mozilla/5.0 (Linux ) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.6261.128 Safari/537.36 OMI/4.24.3.93.MIKE.227 Model/Vestel-MB190 VSTVB MB100 FVC/9.0 (VESTEL; MB190; ) HbbTV/1.7.1 (+DRM; VESTEL; MB190; 0.9.0.0; ; _TV__2025;) TitanOS/3.0 (Vestel MB190 VESTEL) SmartTvA/3.0.0',
+        name: 'titanosPhilips',
+        ua: 'Mozilla/5.0 (Linux armv7l) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/112.0.4147.62 Safari/537.36 OPR/46.0.2207.0 OMI/4.24, TV_NT72690_2025_4K/056.010.026.001 (Philips, PUS7000, wireless) CE-HTML/1.0 NETTV/4.6.0.8 SignOn/2.0 SmartTvA/5.0.0 WhaleTV/2.0 TitanOS/3.0 en Ginga',
         expected: {
             titanos: true,
             version: '3.0',
@@ -2517,9 +2595,34 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             web0s: false,
             tv: true,
             edgeUwp: undefined,
-            slow: true,
             keyboard: true,
-            iOS: undefined
+            iOS: undefined,
+            slow: true
+        }
+    },
+    // titanos 3 (JVC, Vestel MB190). Source: https://whatmyuseragent.com/platforms/titan-os/3
+    {
+        name: 'titanosJvc',
+        ua: 'Mozilla/5.0 (Linux ) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.6261.128 Safari/537.36 OMI/4.24.3.93.MIKE.242 Model/Vestel-MB190 VSTVB MB100 TitanOS/3.0 (Vestel MB190 JVC) SmartTvA/3.0.0',
+        expected: {
+            titanos: true,
+            version: '3.0',
+            versionMajor: 3,
+            edgeChromium: undefined,
+            osx: false,
+            ps4: false,
+            xboxOne: false,
+            animate: false,
+            hisense: false,
+            tizen: false,
+            vega: false,
+            vidaa: false,
+            web0s: false,
+            tv: true,
+            edgeUwp: undefined,
+            keyboard: true,
+            iOS: undefined,
+            slow: true
         }
     },
     // vega. Source: https://developer.amazon.com/docs/vega/0.21/webview-development-best-practices-tv.html#avoid-relying-on-the-useragent
