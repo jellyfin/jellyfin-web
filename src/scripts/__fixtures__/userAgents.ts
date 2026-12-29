@@ -404,6 +404,32 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
+    // safari Mac 26 (also sent by desktop-mode iPads on iPadOS 26). Source: https://nielsleenheer.com/articles/2025/the-user-agent-string-of-safari-on-ios-26-and-macos-26/
+    {
+        name: 'safariMac26',
+        ua: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Safari/605.1.15',
+        expected: {
+            safari: true,
+            version: '26.0',
+            versionMajor: 26,
+            edgeChromium: undefined,
+            osx: true,
+            ps4: false,
+            xboxOne: false,
+            animate: false,
+            hisense: false,
+            tizen: false,
+            vega: false,
+            vidaa: false,
+            web0s: false,
+            tv: false,
+            operaTv: false,
+            edgeUwp: undefined,
+            keyboard: false,
+            iOS: undefined,
+            orsay: false
+        }
+    },
     // safari Mac Old. Source: Safari 7 on OS X 10.9
     {
         name: 'safariMacOld',
@@ -457,6 +483,36 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             slow: true,
             keyboard: false,
             iOS: true,
+            iOSVersion: []
+        }
+    },
+    // safari iPhone 26 (OS version frozen at 18_6). Source: https://nielsleenheer.com/articles/2025/the-user-agent-string-of-safari-on-ios-26-and-macos-26/
+    {
+        name: 'safariIPhone26',
+        ua: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1',
+        expected: {
+            safari: true,
+            version: '26.0',
+            versionMajor: 26,
+            iphone: true,
+            edgeChromium: undefined,
+            osx: true,
+            ps4: false,
+            xboxOne: false,
+            animate: false,
+            hisense: false,
+            tizen: false,
+            vega: false,
+            vidaa: false,
+            web0s: false,
+            tv: false,
+            operaTv: false,
+            edgeUwp: undefined,
+            keyboard: false,
+            iOS: true,
+            mobile: true,
+            orsay: false,
+            slow: true,
             iOSVersion: []
         }
     },
@@ -517,6 +573,36 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             slow: true,
             keyboard: false,
             iOS: true,
+            iOSVersion: []
+        }
+    },
+    // safari iPad 26 (OS version frozen at 18_6). Source: https://nielsleenheer.com/articles/2025/the-user-agent-string-of-safari-on-ios-26-and-macos-26/
+    {
+        name: 'safariIPad26',
+        ua: 'Mozilla/5.0 (iPad; CPU OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1',
+        expected: {
+            safari: true,
+            version: '26.0',
+            versionMajor: 26,
+            ipad: true,
+            edgeChromium: undefined,
+            osx: true,
+            ps4: false,
+            xboxOne: false,
+            animate: false,
+            hisense: false,
+            tizen: false,
+            vega: false,
+            vidaa: false,
+            web0s: false,
+            tv: false,
+            operaTv: false,
+            edgeUwp: undefined,
+            keyboard: false,
+            iOS: true,
+            mobile: true,
+            orsay: false,
+            slow: true,
             iOSVersion: []
         }
     },

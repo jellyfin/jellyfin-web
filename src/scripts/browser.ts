@@ -126,6 +126,14 @@ function iOSversion(): [number, number, number] | [] {
     // MacIntel: Apple iPad Pro 11 iOS 13.1
     // eslint-disable-next-line @typescript-eslint/no-deprecated
     if (/iP(hone|od|ad)|MacIntel/.test(navigator.platform)) {
+        // Safari 26+ freezes the OS version in the user agent at 18_6. Its Version/ token matches the real OS version,
+        // so it takes precedence from 26 on.
+        // eslint-disable-next-line @typescript-eslint/no-deprecated
+        const safariVersion = /Version\/(\d+)(?:\.(\d+))?/.exec(navigator.appVersion);
+        if (safariVersion && parseInt(safariVersion[1], 10) >= 26) {
+            return [parseInt(safariVersion[1], 10), parseInt(safariVersion[2] || '0', 10), 0];
+        }
+
         const tests = [
             // Original test for getting full iOS version number in iOS 2.0+
             /OS (\d+)_(\d+)_?(\d+)?/,

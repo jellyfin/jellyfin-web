@@ -1145,6 +1145,45 @@ describe('Browser', () => {
             expect(detect(IPHONE_UA).iOSVersion).toBe(15.2);
         });
 
+        describe('Safari 26+ (OS version frozen at 18_6)', () => {
+            const IOS26_SAFARI = '5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1';
+
+            it.each([
+                ['Version/26.0', IOS26_SAFARI, 26],
+                ['Version/26.1', IOS26_SAFARI.replace('Version/26.0', 'Version/26.1'), 26.1],
+                ['Version/27', IOS26_SAFARI.replace('Version/26.0', 'Version/27'), 27]
+            ])('should take the iPhone version from %s', (_name, appVersion, version) => {
+                stubNavigator('platform', 'iPhone');
+                stubNavigator('appVersion', appVersion);
+                expect(detect(IPHONE_UA).iOSVersion).toBe(version);
+            });
+
+            it('should take the iPad version from Version/ instead of the frozen CPU OS 18_6', () => {
+                stubNavigator('platform', 'iPad');
+                stubNavigator('appVersion', '5.0 (iPad; CPU OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.0 Mobile/15E148 Safari/604.1');
+                expect(detect(IPHONE_UA).iOSVersion).toBe(26);
+            });
+
+            it('should take the desktop-mode iPad version from Version/26.1 including the minor version', () => {
+                stubNavigator('platform', 'MacIntel');
+                stubNavigator('maxTouchPoints', 5);
+                stubNavigator('appVersion', '5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15');
+                expect(detect(MAC_SAFARI_UA).iOSVersion).toBe(26.1);
+            });
+
+            it('should keep the OS version for Safari 18 on iOS 18.6', () => {
+                stubNavigator('platform', 'iPhone');
+                stubNavigator('appVersion', IOS26_SAFARI.replace('Version/26.0', 'Version/18.6'));
+                expect(detect(IPHONE_UA).iOSVersion).toBe(18.6);
+            });
+
+            it('should keep the OS version when there is no Version/ token (Chrome on iOS)', () => {
+                stubNavigator('platform', 'iPhone');
+                stubNavigator('appVersion', '5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) CriOS/140.0.0.0 Mobile/15E148 Safari/604.1');
+                expect(detect(IPHONE_UA).iOSVersion).toBe(26);
+            });
+        });
+
         it.each([
             ['no pattern in appVersion', 'iPhone', 'nothing here'],
             ['undefined appVersion', 'iPhone', undefined],
