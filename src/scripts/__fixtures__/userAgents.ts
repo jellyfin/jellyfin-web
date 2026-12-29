@@ -1453,6 +1453,32 @@ export const USER_AGENT_CORPUS: readonly UserAgentFixture[] = [
             iOS: undefined
         }
     },
+    // webos 26 Chrome 132. Source: https://webostv.developer.lge.com/develop/specifications/web-api-and-web-engine
+    {
+        name: 'webos26Chrome132',
+        ua: 'Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.6834.207 Safari/537.36 WebAppManager',
+        expected: {
+            version: '132.0.6834.207',
+            versionMajor: 132,
+            edgeChromium: undefined,
+            osx: false,
+            ps4: false,
+            xboxOne: false,
+            animate: false,
+            hisense: false,
+            tizen: false,
+            vega: false,
+            vidaa: false,
+            web0s: true,
+            tv: true,
+            operaTv: false,
+            edgeUwp: undefined,
+            keyboard: true,
+            iOS: undefined,
+            web0sVersion: 26,
+            slow: true
+        }
+    },
     // webos Browser Webkit. Source: Palm webOS phone-era UA (not an LG TV; lowercase 'webos' does not match 'web0s')
     {
         name: 'webosBrowserWebkit',

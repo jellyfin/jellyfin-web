@@ -739,7 +739,9 @@ describe('Browser', () => {
     describe('webOS version', () => {
         describe('Chrome based engines', () => {
             it.each([
-                [999, 25],
+                [999, 26],
+                [132, 26],
+                [131, 25],
                 [120, 25],
                 [119, 24],
                 [108, 24],

@@ -170,7 +170,9 @@ function web0sVersion(browser: Browser): number | undefined {
 
         // The next is only valid for the app
 
-        if (versionMajor >= 120) {
+        if (versionMajor >= 132) {
+            return 26;
+        } else if (versionMajor >= 120) {
             return 25;
         } else if (versionMajor >= 108) {
             return 24;
