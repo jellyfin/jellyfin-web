@@ -170,7 +170,7 @@ function addToPlaylist(dlg: DialogElement, id: string, position: number | undefi
         .addItemToPlaylist({
             playlistId: id,
             ids: itemIds.split(','),
-            position: position,
+            position,
             userId: apiClient?.getCurrentUserId()
         })
         .then(() => {
@@ -321,10 +321,13 @@ function initEditor(content: DialogElement, options: PlaylistEditorOptions, item
         if (this.value) {
             content.querySelector('.newPlaylistInfo')?.classList.add('hide');
             content.querySelector('#txtNewPlaylistName')?.removeAttribute('required');
-            content.querySelector('.moveToTopContainer')?.classList.remove('hide');
         } else {
             content.querySelector('.newPlaylistInfo')?.classList.remove('hide');
             content.querySelector('#txtNewPlaylistName')?.setAttribute('required', 'required');
+        }
+        if (this.value && this.value != 'queue') {
+            content.querySelector('.moveToTopContainer')?.classList.remove('hide');
+        } else {
             content.querySelector('.moveToTopContainer')?.classList.add('hide');
         }
     });
