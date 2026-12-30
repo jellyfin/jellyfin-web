@@ -1,11 +1,11 @@
 import { TaskState } from '@jellyfin/sdk/lib/generated-client/models/task-state';
 import { OutboundWebSocketMessageType } from '@jellyfin/sdk/lib/websocket';
 import Box from '@mui/material/Box';
-import Grid from '@mui/material/Grid';
 import Stack from '@mui/material/Stack';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 
+import Grid from '@/components/common/Grid';
 import ConfirmDialog from 'components/ConfirmDialog';
 import Page from 'components/Page';
 import { useApi } from 'hooks/useApi';
