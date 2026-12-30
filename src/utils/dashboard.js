@@ -1,6 +1,4 @@
-import { appHost } from 'components/apphost';
 import viewContainer from 'components/viewContainer';
-import { AppFeature } from 'constants/appFeature';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 
 import toast from '../components/toast/toast';
@@ -108,11 +106,7 @@ export function logout() {
         // Reset cached views
         viewContainer.reset();
 
-        if (appHost.supports(AppFeature.MultiServer)) {
-            selectServer();
-        } else {
-            navigate('login');
-        }
+        navigate('login');
     });
 }
 
