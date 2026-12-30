@@ -266,12 +266,18 @@ async function searchForSubtitles(context, language) {
     loading.show();
 
     const api = ServerConnections.getApi(currentItem.ServerId);
-    const { data: results } = await getSubtitleApi(api).searchRemoteSubtitles({
-        itemId: currentItem.Id,
-        language
-    });
+    try {
+        const { data: results } = await getSubtitleApi(api).searchRemoteSubtitles({
+            itemId: currentItem.Id,
+            language
+        });
 
-    renderSearchResults(context, results);
+        renderSearchResults(context, results);
+    } catch (err) {
+        console.error('[subtitleeditor] failed to search remote subtitles', err);
+        loading.hide();
+        toast(globalize.translate('ErrorDefault'));
+    }
 }
 
 function reload(context, item) {
