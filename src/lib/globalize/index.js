@@ -217,7 +217,8 @@ function loadTranslation(translations, lang) {
         const url = filtered[0].path;
 
         importStrings(url).then((fileContent) => {
-            resolve(fileContent);
+            // Keys that are not valid identifiers (e.g. `LogLevel.Information`) exist only on the default export
+            resolve(fileContent.default);
         }).catch(() => {
             resolve({});
         });
