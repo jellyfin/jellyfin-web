@@ -53,16 +53,20 @@ async function deleteLocalSubtitle(context, index) {
 
     loading.show();
 
-    const itemId = currentItem.Id;
-    const api = ServerConnections.getApi(currentItem.ServerId);
-    await getSubtitleApi(api).deleteSubtitle({
-        itemId,
-        index
-    });
+    try {
+        const itemId = currentItem.Id;
+        const api = ServerConnections.getApi(currentItem.ServerId);
+        await getSubtitleApi(api).deleteSubtitle({
+            itemId,
+            index
+        });
 
-    hasChanges = true;
-    const { data: item } = await getLibraryApi(api).getItem({ itemId });
-    reload(context, item);
+        hasChanges = true;
+        const { data: item } = await getLibraryApi(api).getItem({ itemId });
+        reload(context, item);
+    } finally {
+        loading.hide();
+    }
 }
 
 function fillSubtitleList(context, item) {
@@ -157,7 +161,6 @@ function renderSearchResults(context, results) {
     if (!results.length) {
         context.querySelector('.noSearchResults').classList.remove('hide');
         context.querySelector('.subtitleResults').innerHTML = '';
-        loading.hide();
         return;
     }
 
@@ -256,8 +259,6 @@ function renderSearchResults(context, results) {
 
     const elem = context.querySelector('.subtitleResults');
     elem.innerHTML = html;
-
-    loading.hide();
 }
 
 async function searchForSubtitles(context, language) {
@@ -275,8 +276,9 @@ async function searchForSubtitles(context, language) {
         renderSearchResults(context, results);
     } catch (err) {
         console.error('[subtitleeditor] failed to search remote subtitles', err);
-        loading.hide();
         toast(globalize.translate('ErrorDefault'));
+    } finally {
+        loading.hide();
     }
 }
 
@@ -299,8 +301,6 @@ function reload(context, item) {
         context.querySelector('.pathValue').innerHTML = '';
         context.querySelector('.originalFile').classList.add('hide');
     }
-
-    loading.hide();
 }
 
 function onSearchSubmit(e) {
@@ -463,6 +463,7 @@ async function showEditorInternal(itemId, serverId) {
         dialogHelper.open(dlg);
 
         reload(editorContent, item);
+        loading.hide();
     });
 }
 
