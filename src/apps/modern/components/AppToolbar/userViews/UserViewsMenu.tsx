@@ -10,10 +10,21 @@ import { Link } from 'react-router-dom';
 import LibraryIcon from 'apps/modern/components/LibraryIcon';
 import { appRouter } from 'components/router/appRouter';
 import type { MenuLink } from 'types/webConfig';
+import { getPluginUrl } from 'utils/dashboard';
+
+export interface PluginConfigurationPageNavItem {
+    pluginConfigurationPage: {
+        PluginId?: string | null;
+        Name?: string;
+        DisplayName?: string | null;
+        MenuIcon?: string | null;
+    };
+}
 
 interface UserViewsMenuProps extends MenuProps {
-    userViews: (BaseItemDto | MenuLink)[]
+    userViews: (BaseItemDto | MenuLink | PluginConfigurationPageNavItem)[]
     selectedId?: string
+    selectedPluginPageName?: string
     includeGlobalViews?: boolean
     onMenuClose: () => void
 }
@@ -21,6 +32,7 @@ interface UserViewsMenuProps extends MenuProps {
 const UserViewsMenu: FC<UserViewsMenuProps> = ({
     userViews,
     selectedId,
+    selectedPluginPageName,
     onMenuClose,
     ...props
 }) => {
@@ -46,6 +58,27 @@ const UserViewsMenu: FC<UserViewsMenuProps> = ({
                             </ListItemIcon>
                             <ListItemText>
                                 {navItem.name}
+                            </ListItemText>
+                        </MenuItem>
+                    );
+                }
+
+                if ('pluginConfigurationPage' in navItem) {
+                    const page = navItem.pluginConfigurationPage;
+
+                    return (
+                        <MenuItem
+                            key={`${page.PluginId || 'plugin'}_${page.Name || 'page'}`}
+                            component={Link}
+                            to={page.Name ? `/${getPluginUrl(page.Name)}` : '/dashboard'}
+                            onClick={onMenuClose}
+                            selected={page.Name === selectedPluginPageName}
+                        >
+                            <ListItemIcon>
+                                <Icon>{page.MenuIcon || 'folder'}</Icon>
+                            </ListItemIcon>
+                            <ListItemText>
+                                {page.DisplayName || page.Name || 'Plugin'}
                             </ListItemText>
                         </MenuItem>
                     );

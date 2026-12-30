@@ -10,6 +10,7 @@ import useMediaQuery from '@mui/material/useMediaQuery';
 import React, { useCallback, useMemo, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
 
+import { useConfigurationPages } from 'apps/dashboard/features/plugins/api/useConfigurationPages';
 import LibraryIcon from 'apps/modern/components/LibraryIcon';
 import { MetaView } from 'apps/modern/constants/metaView';
 import { useAncestors } from 'apps/modern/features/libraries/hooks/api/useAncestors';
@@ -20,8 +21,9 @@ import { useApi } from 'hooks/useApi';
 import useCurrentTab from 'hooks/useCurrentTab';
 import { useWebConfig } from 'hooks/useWebConfig';
 import globalize from 'lib/globalize';
+import { getPluginUrl } from 'utils/dashboard';
 
-import UserViewsMenu from './UserViewsMenu';
+import UserViewsMenu, { type PluginConfigurationPageNavItem } from './UserViewsMenu';
 
 const MAX_USER_VIEWS_MD = 3;
 const MAX_USER_VIEWS_LG = 5;
@@ -76,11 +78,26 @@ const UserViewNav = () => {
         data: userViews,
         isPending
     } = useUserViews({ userId: user?.Id });
+    const { data: configurationPages } = useConfigurationPages(
+        { enableInMainMenu: true },
+        !!user?.Policy?.IsAdministrator
+    );
+
+    const pluginNavItems = useMemo<PluginConfigurationPageNavItem[]>(() => (
+        (configurationPages || [])
+            .filter(pageInfo => !!pageInfo.Name)
+            .map(pageInfo => ({ pluginConfigurationPage: pageInfo }))
+    ), [ configurationPages ]);
+
+    const currentPluginPageName = location.pathname === '/configurationpage'
+        ? searchParams.get('name') || undefined
+        : undefined;
 
     const navItems = useMemo(() => [
         ...(menuLinks || []),
+        ...pluginNavItems,
         ...(userViews?.Items || [])
-    ], [ menuLinks, userViews ]);
+    ], [ menuLinks, pluginNavItems, userViews ]);
 
     const {
         data: ancestors
@@ -151,6 +168,24 @@ const UserViewNav = () => {
                     );
                 }
 
+                if ('pluginConfigurationPage' in navItem) {
+                    const page = navItem.pluginConfigurationPage;
+                    const isSelected = page.Name === currentPluginPageName;
+
+                    return (
+                        <Button
+                            key={`${page.PluginId || 'plugin'}_${page.Name || 'page'}`}
+                            variant='text'
+                            color={isSelected ? 'primary' : 'inherit'}
+                            startIcon={<Icon>{page.MenuIcon || 'folder'}</Icon>}
+                            component={Link}
+                            to={page.Name ? `/${getPluginUrl(page.Name)}` : '/dashboard'}
+                        >
+                            {page.DisplayName || page.Name || 'Plugin'}
+                        </Button>
+                    );
+                }
+
                 return (
                     <Button
                         key={navItem.Id}
@@ -185,6 +220,7 @@ const UserViewNav = () => {
                         onMenuClose={onOverflowMenuClose}
                         userViews={overflowNavItems}
                         selectedId={currentUserView?.Id}
+                        selectedPluginPageName={currentPluginPageName}
                     />
                 </>
             )}
