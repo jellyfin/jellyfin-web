@@ -308,7 +308,7 @@ function supportsAnamorphicVideo() {
     // Tizen 6+ confirmed working in commit 08f8b2d2f. WebOS 5+ is similar (2020+ LG TVs).
     // Desktop browsers, Edge UWP (Xbox), and mobile platforms all handle anamorphic correctly.
     //
-    // Platforms NOT included (need testing): vidaa, hisense, ps4, titanos, operaTv, vega
+    // Platforms NOT included (need testing): vidaa, ps4, titanos, operaTv, vega
     return browser.tizenVersion >= 6
         || browser.web0sVersion >= 5
         || browser.chrome

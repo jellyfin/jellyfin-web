@@ -22,7 +22,6 @@ export interface Browser extends Partial<Record<BrowserName | PlatformName, true
     ps4: boolean;
     xboxOne: boolean;
     animate: boolean;
-    hisense: boolean;
     tizen: boolean;
     vega: boolean;
     vidaa: boolean;
@@ -364,7 +363,6 @@ export const detectBrowser = (userAgent = navigator.userAgent): Browser => {
         ps4,
         xboxOne,
         animate: typeof document !== 'undefined' && document.documentElement.animate != null,
-        hisense: normalizedUA.includes('hisense'),
         tizen: normalizedUA.includes('tizen') || window.tizen != null,
         vega,
         vidaa: normalizedUA.includes('vidaa'),

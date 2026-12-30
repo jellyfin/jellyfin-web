@@ -222,7 +222,6 @@ describe('Browser', () => {
                 ps4: false,
                 xboxOne: false,
                 animate: false,
-                hisense: false,
                 tizen: false,
                 vega: false,
                 vidaa: false,
@@ -512,10 +511,7 @@ describe('Browser', () => {
             expect(browser.tv).toBe(false);
         });
 
-        it('should identify hisense and vidaa without implying tv', () => {
-            const hisense = detect('mozilla/5.0 hisense');
-            expect(hisense.hisense).toBe(true);
-            expect(hisense.tv).toBe(false);
+        it('should identify vidaa without implying tv', () => {
             const vidaa = detect('mozilla/5.0 vidaa');
             expect(vidaa.vidaa).toBe(true);
             expect(vidaa.tv).toBe(false);
@@ -1288,7 +1284,6 @@ describe('Browser', () => {
                 ps4: false,
                 xboxOne: false,
                 animate: false,
-                hisense: false,
                 tizen: false,
                 vega: false,
                 vidaa: false,
