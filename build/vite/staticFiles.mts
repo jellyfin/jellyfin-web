@@ -11,8 +11,7 @@ const LIBRARIES = [
     '@jellyfin/libass-wasm/dist/js/default.woff2',
     '@jellyfin/libass-wasm/dist/js/subtitles-octopus-worker.js',
     '@jellyfin/libass-wasm/dist/js/subtitles-octopus-worker.wasm',
-    '@jellyfin/libass-wasm/dist/js/subtitles-octopus-worker-legacy.js',
-    'pdfjs-dist/build/pdf.worker.js'
+    '@jellyfin/libass-wasm/dist/js/subtitles-octopus-worker-legacy.js'
 ];
 
 /** Copied from node_modules, so the dev server needs to serve them too */

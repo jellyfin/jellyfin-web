@@ -67,6 +67,11 @@ export default defineConfig(({ command, mode }) => {
         resolve: {
             tsconfigPaths: true
         },
+        json: {
+            // Default exports only: named exports for every translation key slow the build and
+            // bloat the legacy bundle. Large files are still emitted as `JSON.parse()` by default.
+            namedExports: false
+        },
         server: {
             port: 8080
         },
