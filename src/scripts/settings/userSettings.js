@@ -1,7 +1,6 @@
 import { getDisplayPreferenceApi } from '@jellyfin/sdk/lib/utils/api/display-preference-api';
 
-import { getDisplayPreferencesQuery } from 'hooks/api/useDisplayPreferences';
-import { ServerConnections } from 'lib/jellyfin-apiclient';
+import { getDisplayPreferencesQuery } from '@/hooks/api/getDisplayPreferencesQuery';
 import { StillWatchingOptions } from 'plugins/stillWatching/constants';
 import Events from 'utils/events';
 import { queryClient } from 'utils/query/queryClient';
@@ -14,10 +13,43 @@ const DISPLAY_PREFERENCES_ID = 'usersettings';
 // TODO: We should really update the client ID at some point
 const CLIENT_ID = 'emby';
 
+/**
+ * Resolves the SDK Api for a server ID.
+ * NOTE: lib/jellyfin-apiclient/ServerConnections.js registers this when it is created. It is
+ * injected, rather than imported here, to avoid a runtime import cycle.
+ * @type {((serverId: string) => import('@jellyfin/sdk').Api|undefined) | null}
+ */
+let apiProvider = null;
+
+/**
+ * Registers the function used to resolve an SDK Api for a server ID.
+ * @param {(serverId: string) => import('@jellyfin/sdk').Api|undefined} provider - Api resolver.
+ */
+export function setApiProvider(provider) {
+    if (apiProvider && apiProvider !== provider) {
+        console.warn('[userSettings] replacing the registered API provider');
+    }
+
+    apiProvider = provider;
+}
+
+/**
+ * Returns the SDK Api for a server ID, using the registered provider.
+ * @param {string} serverId - The ID of the server.
+ * @returns {import('@jellyfin/sdk').Api|undefined} The Api, if the server is known.
+ * @throws {Error} If no provider has been registered.
+ */
+function getApi(serverId) {
+    if (!apiProvider) {
+        throw new Error('[userSettings] No API provider registered; call setApiProvider first');
+    }
+    return apiProvider(serverId);
+}
+
 function onSaveTimeout() {
     const self = this;
     self.saveTimeout = null;
-    const api = ServerConnections.getApi(self.currentServerId);
+    const api = getApi(self.currentServerId);
     getDisplayPreferenceApi(api)
         .updateDisplayPreferences({
             client: CLIENT_ID,
@@ -68,8 +100,9 @@ const defaultComicsPlayerSettings = {
 export class UserSettings {
     /**
      * Bind UserSettings instance to user.
-     * @param {string|undefined} userId - User ID.
-     * @param {import('jellyfin-apiclient').ApiClient|string|undefined} apiClientOrId - ApiClient instance or Server ID.
+     * @param {string|null|undefined} userId - User ID.
+     * @param {import('jellyfin-apiclient').ApiClient|string|null|undefined} apiClientOrId - ApiClient instance or Server ID.
+     * @returns {Promise<void>} Resolves once the user's display preferences are loaded.
      */
     setUserInfo(userId, apiClientOrId) {
         if (this.saveTimeout) {
@@ -89,7 +122,13 @@ export class UserSettings {
 
         const self = this;
 
-        const api = ServerConnections.getApi(serverId);
+        let api;
+        try {
+            api = getApi(serverId);
+        } catch (err) {
+            return Promise.reject(err);
+        }
+
         return queryClient
             .query(getDisplayPreferencesQuery(
                 api,
