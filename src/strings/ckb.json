@@ -675,5 +675,8 @@
     "HeaderStopRecording": "تۆمارکردن بوەستێنە",
     "HeaderSubtitleAppearance": "دەرکەوتنی ژێرنووس",
     "HeaderSubtitleDownloads": "داگرتنی ژێرنووس",
-    "HeaderSyncPlaySelectGroup": "بەشداربوون لە گرووپ"
+    "HeaderSyncPlaySelectGroup": "بەشداربوون لە گرووپ",
+    "HeaderSyncPlayPlaybackSettings": "پەخشکردن",
+    "HeaderSyncPlayTimeSyncSettings": "هاوکاتکردنی کات",
+    "HeaderTaskTriggers": "دەستپێکەرەکانی ئەرک"
 }
