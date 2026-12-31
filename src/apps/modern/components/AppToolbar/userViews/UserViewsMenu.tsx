@@ -10,7 +10,6 @@ import { Link } from 'react-router-dom';
 import LibraryIcon from 'apps/modern/components/LibraryIcon';
 import { appRouter } from 'components/router/appRouter';
 import type { MenuLink } from 'types/webConfig';
-import { getPluginUrl } from 'utils/dashboard';
 
 export interface PluginConfigurationPageNavItem {
     pluginConfigurationPage: {
@@ -70,7 +69,7 @@ const UserViewsMenu: FC<UserViewsMenuProps> = ({
                         <MenuItem
                             key={`${page.PluginId || 'plugin'}_${page.Name || 'page'}`}
                             component={Link}
-                            to={page.Name ? `/${getPluginUrl(page.Name)}` : '/dashboard'}
+                            to={page.Name ? `/pluginpage?name=${encodeURIComponent(page.Name)}` : '/dashboard'}
                             onClick={onMenuClose}
                             selected={page.Name === selectedPluginPageName}
                         >

@@ -21,7 +21,6 @@ import { useApi } from 'hooks/useApi';
 import useCurrentTab from 'hooks/useCurrentTab';
 import { useWebConfig } from 'hooks/useWebConfig';
 import globalize from 'lib/globalize';
-import { getPluginUrl } from 'utils/dashboard';
 
 import UserViewsMenu, { type PluginConfigurationPageNavItem } from './UserViewsMenu';
 
@@ -78,18 +77,21 @@ const UserViewNav = () => {
         data: userViews,
         isPending
     } = useUserViews({ userId: user?.Id });
+    const isAdministrator = !!user?.Policy?.IsAdministrator;
     const { data: configurationPages } = useConfigurationPages(
         { enableInMainMenu: true },
-        !!user?.Policy?.IsAdministrator
+        isAdministrator
     );
 
     const pluginNavItems = useMemo<PluginConfigurationPageNavItem[]>(() => (
-        (configurationPages || [])
-            .filter(pageInfo => !!pageInfo.Name)
-            .map(pageInfo => ({ pluginConfigurationPage: pageInfo }))
-    ), [ configurationPages ]);
+        isAdministrator
+            ? (configurationPages || [])
+                .filter(pageInfo => !!pageInfo.Name)
+                .map(pageInfo => ({ pluginConfigurationPage: pageInfo }))
+            : []
+    ), [ configurationPages, isAdministrator ]);
 
-    const currentPluginPageName = location.pathname === '/configurationpage'
+    const currentPluginPageName = location.pathname === '/pluginpage'
         ? searchParams.get('name') || undefined
         : undefined;
 
@@ -179,7 +181,7 @@ const UserViewNav = () => {
                             color={isSelected ? 'primary' : 'inherit'}
                             startIcon={<Icon>{page.MenuIcon || 'folder'}</Icon>}
                             component={Link}
-                            to={page.Name ? `/${getPluginUrl(page.Name)}` : '/dashboard'}
+                            to={page.Name ? `/pluginpage?name=${encodeURIComponent(page.Name)}` : '/dashboard'}
                         >
                             {page.DisplayName || page.Name || 'Plugin'}
                         </Button>

@@ -2,6 +2,7 @@ import React from 'react';
 import { Navigate, RouteObject } from 'react-router-dom';
 
 import ConnectionRequired from 'components/ConnectionRequired';
+import ServerContentPage from 'components/ServerContentPage';
 import { toAsyncPageRoute } from 'components/router/AsyncRoute';
 import { toViewManagerPageRoute } from 'components/router/LegacyRoute';
 import ErrorBoundary from 'components/router/ErrorBoundary';
@@ -32,6 +33,17 @@ export const APP_ROUTES: RouteObject[] = [
                     }
                 ],
                 ErrorBoundary
+            },
+
+            {
+                /* Native plugin pages stay inside the normal media application layout. */
+                element: <ConnectionRequired level='admin' />,
+                children: [
+                    {
+                        path: 'pluginpage',
+                        element: <ServerContentPage view='/web/configurationpage' />
+                    }
+                ]
             },
 
             {
