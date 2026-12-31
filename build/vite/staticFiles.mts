@@ -5,7 +5,6 @@ import { viteStaticCopy, type Target } from 'vite-plugin-static-copy';
 
 /** Files loaded by URL at runtime, copied as-is into `libraries/` */
 const LIBRARIES = [
-    'native-promise-only/npo.js',
     'libarchive.js/dist/worker-bundle.js',
     'libarchive.js/dist/libarchive.wasm',
     '@jellyfin/libass-wasm/dist/js/default.woff2',

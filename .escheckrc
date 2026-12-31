@@ -5,7 +5,6 @@
         "./dist/assets/*-legacy-*.js",
         "./dist/assets/blurhash.worker-*.js",
         "./dist/assets/hls.worker-*.js",
-        "./dist/libraries/npo.js",
         "./dist/libraries/subtitles-octopus-worker*.js"
     ]
 }
