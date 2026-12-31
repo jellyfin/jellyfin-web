@@ -1,5 +1,6 @@
 import { CollectionType } from '@jellyfin/sdk/lib/generated-client/models/collection-type';
 import { ItemSortBy } from '@jellyfin/sdk/lib/generated-client/models/item-sort-by';
+import shuffleArray from 'lodash-es/shuffle';
 import React, { FC, useCallback } from 'react';
 import Shuffle from '@mui/icons-material/Shuffle';
 import Button from '@mui/material/Button';
@@ -36,14 +37,17 @@ const ShuffleButton: FC<ShuffleButtonProps> = ({
     const totalRecordCount = itemsResult?.data?.TotalRecordCount ?? 0;
 
     const shuffle = useCallback(() => {
+        const isHomeVideos = viewType === LibraryTab.Videos && collectionType === CollectionType.Homevideos;
+
         // For the Homevideos library Videos tab, pass items directly to playback since
         // the playback manager hardcodes MediaTypes: 'Photo' for the Homevideos library
         // which would exclude videos from the queue
-        if (item && !hasFilters && !(viewType === LibraryTab.Videos && collectionType === CollectionType.Homevideos)) {
+        if (item && !hasFilters && !isHomeVideos) {
             playbackManager.shuffle(item);
         } else {
             playbackManager.play({
-                items,
+                // The playback manager ignores SortBy when it is given a list of items
+                items: isHomeVideos ? shuffleArray(items) : items,
                 autoplay: true,
                 queryOptions: {
                     ParentId: item?.Id ?? undefined,
