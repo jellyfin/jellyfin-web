@@ -1,12 +1,12 @@
 import * as lazyLoader from '../lazyLoader/lazyLoaderIntersectionObserver';
 import * as userSettings from '../../scripts/settings/userSettings';
+// eslint-disable-next-line import/default -- The default export comes from Vite's `?worker` suffix
+import BlurhashWorker from './blurhash.worker.ts?worker';
 import './style.scss';
 
-// The dev server serves the worker as an ES module (`import.meta.hot` only exists there). Builds
-// make it a classic script (`worker.format: 'iife'`), since older engines throw on module workers.
-const worker = import.meta.hot ?
-    new Worker(new URL('./blurhash.worker.ts', import.meta.url), { type: 'module' }) :
-    new Worker(new URL('./blurhash.worker.ts', import.meta.url));
+// Vite starts it as a module worker on the dev server, and as a classic script in builds
+// (`worker.format: 'iife'`), since older engines throw on module workers
+const worker = new BlurhashWorker();
 const targetDic = {};
 worker.addEventListener(
     'message',
