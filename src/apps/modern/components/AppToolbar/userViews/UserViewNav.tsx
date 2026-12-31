@@ -84,16 +84,16 @@ const UserViewNav = () => {
     );
 
     const pluginNavItems = useMemo<PluginConfigurationPageNavItem[]>(() => (
-        isAdministrator
-            ? (configurationPages || [])
+        isAdministrator ?
+            (configurationPages || [])
                 .filter(pageInfo => !!pageInfo.Name)
-                .map(pageInfo => ({ pluginConfigurationPage: pageInfo }))
-            : []
+                .map(pageInfo => ({ pluginConfigurationPage: pageInfo })) :
+            []
     ), [ configurationPages, isAdministrator ]);
 
-    const currentPluginPageName = location.pathname === '/pluginpage'
-        ? searchParams.get('name') || undefined
-        : undefined;
+    const currentPluginPageName = location.pathname === '/pluginpage' ?
+        searchParams.get('name') || undefined :
+        undefined;
 
     const navItems = useMemo(() => [
         ...(menuLinks || []),
