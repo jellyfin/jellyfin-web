@@ -1,6 +1,7 @@
 import escapeHtml from 'escape-html';
 
 import { PlayerEvent } from 'apps/legacy/features/playback/constants/playerEvent';
+import { isOsdIdleBlockedByDialog } from 'apps/legacy/features/playback/utils/osdIdle';
 import { AppFeature } from 'constants/appFeature';
 import { PluginType } from 'constants/pluginType';
 import { TICKS_PER_MINUTE, TICKS_PER_SECOND } from 'constants/time';
@@ -376,8 +377,8 @@ export default function (view) {
     // TODO: Move all idle-related code to `inputManager` or `idleManager` or `idleHelper` (per dialog thing) and listen event from there.
 
     function resetIdle() {
-        // Restart hide timer if OSD is currently visible and there is no opened dialog
-        if (currentVisibleMenu && !mouseIsDown && !getOpenedDialog()) {
+        // Restart hide timer if OSD is currently visible and there is no blocking dialog open
+        if (currentVisibleMenu && !mouseIsDown && !isOsdIdleBlockedByDialog(getOpenedDialog())) {
             startOsdHideTimer();
         } else {
             stopOsdHideTimer();
