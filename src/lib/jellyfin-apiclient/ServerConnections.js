@@ -3,7 +3,7 @@ import { Credentials } from 'jellyfin-apiclient';
 import { appHost } from 'components/apphost';
 import appSettings from 'scripts/settings/appSettings';
 import { setUserInfo } from 'scripts/settings/userSettings';
-import { detectBitrate, getMaxBandwidth } from 'utils/bitrateTest';
+import { detectBitrate } from 'utils/bitrateTest';
 import Dashboard from 'utils/dashboard';
 import Events from 'utils/events';
 import { createApiClient } from 'lib/jellyfin-apiclient/utils/createApiClient';
@@ -35,7 +35,6 @@ class ServerConnections extends ConnectionManager {
         });
 
         Events.on(this, 'apiclientcreated', (_e, apiClient) => {
-            apiClient.getMaxBandwidth = getMaxBandwidth;
             apiClient.normalizeImageOptions = normalizeImageOptions;
 
             // Calling getApi will ensure apiClient._sdk is initialized.
