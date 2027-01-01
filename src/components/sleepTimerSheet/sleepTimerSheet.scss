@@ -3,11 +3,11 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 1em;
     box-sizing: border-box;
     width: 100%;
     max-width: 40em;
-    padding: 1.5em 1.5em calc(1.5em + env(safe-area-inset-bottom));
+    padding: 1.5em;
+    padding-bottom: calc(1.5em + env(safe-area-inset-bottom));
     border-radius: 1.5em 1.5em 0 0;
 }
 
@@ -16,7 +16,7 @@
 }
 
 .sleepTimerRemaining {
-    margin: 0;
+    margin: 1em 0 0;
     color: var(--jf-palette-text-secondary);
     font-variant-numeric: tabular-nums;
 }
@@ -24,8 +24,8 @@
 .sleepTimerPresets {
     display: flex;
     justify-content: space-between;
-    gap: 0.75em;
     width: 100%;
+    margin-top: 1em;
 }
 
 .sleepTimerPreset {
@@ -33,8 +33,10 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    flex: 0 1 4.5em;
-    aspect-ratio: 1;
+    width: 4.5em;
+    max-width: 18vw;
+    height: 4.5em;
+    max-height: 18vw;
     padding: 0;
     border: none;
     border-radius: 50%;
@@ -68,9 +70,9 @@
 .sleepTimerCustom {
     display: flex;
     align-items: center;
-    gap: 0.25em;
     box-sizing: border-box;
     width: 100%;
+    margin-top: 1em;
     padding: 0.25em;
     border-radius: 2em;
     background-color: var(--jf-palette-action-hover);
@@ -113,9 +115,26 @@
     > .material-icons {
         font-size: 1.6em;
     }
+
+    [dir="ltr"] & {
+        margin-left: 0.25em;
+    }
+
+    [dir="rtl"] & {
+        margin-right: 0.25em;
+    }
 }
 
 .btnSleepTimerOff {
-    gap: 0.4em;
-    margin: 0;
+    margin: 1em 0 0;
+
+    > .material-icons {
+        [dir="ltr"] & {
+            margin-right: 0.3em;
+        }
+
+        [dir="rtl"] & {
+            margin-left: 0.3em;
+        }
+    }
 }

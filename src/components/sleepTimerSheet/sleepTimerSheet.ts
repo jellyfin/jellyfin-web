@@ -69,9 +69,9 @@ function bindRepeatingButton(button: HTMLElement, onStep: () => void) {
     for (const type of ['pointerup', 'pointerleave', 'pointercancel']) {
         button.addEventListener(type, stop);
     }
-    // Pointer presses are handled above, so only react to keyboard activation here
+    // Pointer presses are handled above, so only react to the keyboard or missing pointer events (iOS < 13) here
     button.addEventListener('click', (e) => {
-        if (e.detail === 0) onStep();
+        if (e.detail === 0 || !window.PointerEvent) onStep();
     });
     button.addEventListener('contextmenu', (e) => e.preventDefault());
 
