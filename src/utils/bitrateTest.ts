@@ -20,17 +20,12 @@ interface BitrateTest {
     threshold: number;
 }
 
-/** Gets a normalized maximum downlink speed (only supported on certain browsers) */
-const getMaxBandwidth = () => {
-    const connection = (navigator as unknown as { connection: { downlinkMax: number } }).connection;
-    if (connection) {
-        let max = connection.downlinkMax;
-        if (max && max > 0 && max < Number.POSITIVE_INFINITY) {
-            max /= 8;
-            max *= 1000000;
-            max *= 0.7;
-            return max;
-        }
+/** Convert the maximum browser downlink from Mbps to bps with 30% headroom. */
+export const getMaxBandwidth = () => {
+    const { connection } = navigator as Navigator & { connection?: { downlinkMax?: number } };
+    const max = connection?.downlinkMax;
+    if (max !== undefined && max > 0 && Number.isFinite(max)) {
+        return Math.round(max * 1_000_000 * 0.7);
     }
 
     return null;
