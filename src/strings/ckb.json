@@ -678,5 +678,11 @@
     "HeaderSyncPlaySelectGroup": "بەشداربوون لە گرووپ",
     "HeaderSyncPlayPlaybackSettings": "پەخشکردن",
     "HeaderSyncPlayTimeSyncSettings": "هاوکاتکردنی کات",
-    "HeaderTaskTriggers": "دەستپێکەرەکانی ئەرک"
+    "HeaderTaskTriggers": "دەستپێکەرەکانی ئەرک",
+    "HeaderTuners": "وەرگرەکان",
+    "HeaderTypeImageFetchers": "هێنەرەکانی وێنە ({0})",
+    "HeaderTypeSimilarItemProviders": "دابینکەرانی بڕگەی هاوشێوە ({0})",
+    "HeaderTypeText": "دەق بنووسە",
+    "HeaderUninstallPlugin": "لابردنی پێوەکراو",
+    "HeaderUpcomingOnTV": "داهاتوو لە تەلەڤزیۆن"
 }
