@@ -13,6 +13,7 @@ import * as userSettings from '../../scripts/settings/userSettings';
 import BookOsd from '../bookPlayer/BookOsd/BookOsd';
 import Events from '../../utils/events.ts';
 import { renderComponent } from '../../utils/reactUtils';
+import { compareArchiveFiles } from './archiveSort';
 
 import 'material-design-icons-iconfont';
 import './style.scss';
@@ -372,13 +373,7 @@ class ArchiveSource {
             const index = name.lastIndexOf('.');
             return index !== -1 && IMAGE_FORMATS.includes(name.slice(index + 1).toLowerCase());
         });
-        files.sort((a, b) => {
-            if (a.file.name < b.file.name) {
-                return -1;
-            } else {
-                return 1;
-            }
-        });
+        files.sort(compareArchiveFiles);
 
         for (const file of files) {
             const url = URL.createObjectURL(file.file);
