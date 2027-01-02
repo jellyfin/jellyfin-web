@@ -2051,6 +2051,7 @@ export class PlaybackManager {
                     }
                     if (!e.UserData.Played) {
                         episodesResult.StartIndex = index;
+                        options.startPositionTicks ||= e.UserData.PlaybackPositionTicks;
                         break;
                     }
                 }
