@@ -103,6 +103,7 @@ async function updatePlaylist(instance, queue) {
     }
 
     instance.playlist = items;
+    instance.lastQueue = queue;
 }
 
 function compareQueues(q1, q2) {
@@ -124,7 +125,8 @@ function updateCurrentQueue(instance, session) {
         return;
     }
 
-    if (instance.lastPlayerData && !compareQueues(current, instance.playlist)) {
+    // Compare with the queue that was requested, as the loaded playlist can differ from it (e.g. duplicate items are only returned once)
+    if (instance.lastPlayerData && !compareQueues(current, instance.lastQueue)) {
         return;
     }
 
@@ -135,7 +137,10 @@ function updateCurrentQueue(instance, session) {
         instance.isPlaylistRendered = true;
     };
 
-    updatePlaylist(instance, current).then(finish, finish);
+    updatePlaylist(instance, current).then(() => {
+        finish();
+        Events.trigger(instance, 'playlistitemadd');
+    }, finish);
 }
 
 function processUpdatedSessions(instance, sessions, apiClient) {
@@ -274,6 +279,7 @@ class SessionPlayer {
         this.id = 'remoteplayer';
 
         this.playlist = [];
+        this.lastQueue = [];
         this.isPlaylistRendered = true;
         this.isUpdatingPlaylist = false;
     }
