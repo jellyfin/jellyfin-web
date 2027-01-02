@@ -68,8 +68,7 @@ const config = {
                     process.env.JELLYFIN_VERSION || 'Release'),
             __PACKAGE_JSON_NAME__: JSON.stringify(packageJson.name),
             __PACKAGE_JSON_VERSION__: JSON.stringify(packageJson.version),
-            __USE_SYSTEM_FONTS__: !!JSON.parse(process.env.USE_SYSTEM_FONTS || '0'),
-            __WEBPACK_SERVE__: !!JSON.parse(process.env.WEBPACK_SERVE || '0')
+            __USE_SYSTEM_FONTS__: !!JSON.parse(process.env.USE_SYSTEM_FONTS || '0')
         }),
         new CleanWebpackPlugin(),
         new HtmlWebpackPlugin({
@@ -194,6 +193,15 @@ const config = {
     },
     module: {
         rules: [
+            // `?url` imports resolve to the URL of the emitted file (matches Vite's behaviour).
+            {
+                resourceQuery: /^\?url$/,
+                type: 'asset/resource',
+                generator: {
+                    // Keep the `?url` query out of the emitted URL.
+                    filename: '[name].[hash][ext]'
+                }
+            },
             {
                 test: /\.(html)$/,
                 use: {

@@ -123,5 +123,13 @@ export declare global {
     const __PACKAGE_JSON_NAME__: string;
     const __PACKAGE_JSON_VERSION__: string;
     const __USE_SYSTEM_FONTS__: boolean;
-    const __WEBPACK_SERVE__: boolean;
+
+    // Provided by the bundler (webpack and Vite both define these).
+    interface ImportMetaEnv {
+        DEV: boolean;
+    }
+
+    interface ImportMeta {
+        readonly env: ImportMetaEnv;
+    }
 }
