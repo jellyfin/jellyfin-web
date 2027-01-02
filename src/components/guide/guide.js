@@ -18,6 +18,7 @@ import imageLoader from '../images/imageLoader';
 import layoutManager from '../layoutManager';
 import itemShortcuts from '../shortcuts';
 import dom from '../../utils/dom';
+import { getChannelSortQuery } from './channelSort';
 
 import './guide.scss';
 import './programs.scss';
@@ -273,13 +274,7 @@ function Guide(options) {
             }
         }
 
-        if (userSettings.get('livetv-channelorder') === 'DatePlayed') {
-            channelQuery.SortBy = 'DatePlayed';
-            channelQuery.SortOrder = 'Descending';
-        } else {
-            channelQuery.SortBy = null;
-            channelQuery.SortOrder = null;
-        }
+        Object.assign(channelQuery, getChannelSortQuery(userSettings.get('livetv-channelorder')));
 
         let date = newStartDate;
         // Add one second to avoid getting programs that are just ending
