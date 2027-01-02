@@ -349,24 +349,24 @@ class QueueCore {
 
     /**
      * Gets the repeat mode.
-     * @returns {string} The repeat mode.
+     * @returns {import('@jellyfin/sdk/lib/generated-client/models/group-repeat-mode').GroupRepeatMode} The repeat mode.
      */
     getRepeatMode() {
         if (this.lastPlayQueueUpdate) {
             return this.lastPlayQueueUpdate.RepeatMode;
         } else {
-            return 'Sorted';
+            return 'RepeatNone';
         }
     }
     /**
      * Gets the shuffle mode.
-     * @returns {string} The shuffle mode.
+     * @returns {import('@jellyfin/sdk/lib/generated-client/models/group-shuffle-mode').GroupShuffleMode} The shuffle mode.
      */
     getShuffleMode() {
         if (this.lastPlayQueueUpdate) {
             return this.lastPlayQueueUpdate.ShuffleMode;
         } else {
-            return 'RepeatNone';
+            return 'Sorted';
         }
     }
 }
