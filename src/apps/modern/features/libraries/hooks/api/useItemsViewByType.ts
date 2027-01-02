@@ -133,7 +133,9 @@ const fetchGetItemsViewByType = async (
                         fields: [ItemFields.PrimaryImageAspectRatio],
                         startIndex: libraryViewSettings.StartIndex,
                         isFavorite,
-                        enableImageTypes: [ImageType.Primary]
+                        enableImageTypes: [ImageType.Primary],
+                        sortBy: libraryViewSettings.SortBy,
+                        sortOrder: libraryViewSettings.SortOrder
                     },
                     {
                         signal: options?.signal

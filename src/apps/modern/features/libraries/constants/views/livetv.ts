@@ -32,7 +32,6 @@ const recordingsTabContent: LibraryTabContent = {
 const channelsTabContent: LibraryTabContent = {
     viewType: LibraryTab.Channels,
     isBtnGridListEnabled: false,
-    isBtnSortEnabled: false,
     isAlphabetPickerEnabled: false
 };
 
