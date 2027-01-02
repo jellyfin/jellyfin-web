@@ -13,6 +13,7 @@ import { queryClient } from 'utils/query/queryClient';
 import type { UserSettings } from 'scripts/settings/userSettings';
 
 import type { SectionContainerElement, SectionOptions } from './section';
+import { getHomeSectionSkeletonHtml } from './skeleton';
 
 const dataMonitorHints: Record<string, string> = {
     Audio: 'audioplayback,markplayed',
@@ -72,7 +73,8 @@ function getItemsToResumeHtmlFn(
             allowBottomPadding: false,
             cardLayout: cardLayout,
             showYear: true,
-            lines: 2
+            lines: 2,
+            showTimeLeftBadge: true
         });
     };
 }
@@ -102,11 +104,11 @@ export function loadResume(
     }
     html += '</div>';
 
-    elem.classList.add('hide');
     elem.innerHTML = html;
 
     const itemsContainer: SectionContainerElement | null = elem.querySelector('.itemsContainer');
     if (!itemsContainer) return;
+    itemsContainer.innerHTML = getHomeSectionSkeletonHtml(options.enableOverflow ? 6 : 8);
     itemsContainer.fetchData = getItemsToResumeFn(apiClient, mediaType, options);
     itemsContainer.getItemsHtml = getItemsToResumeHtmlFn(userSettings.useEpisodeImagesInNextUpAndResume(), mediaType, options);
     itemsContainer.parentContainer = elem;

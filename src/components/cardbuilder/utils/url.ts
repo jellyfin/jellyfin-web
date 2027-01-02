@@ -96,6 +96,16 @@ export function getCardImageUrl({
         imgType = ImageType.Primary;
         imgTag = item.SeriesPrimaryImageTag;
         itemId = item.SeriesId;
+    } else if (item.SeriesPrimaryImageTag && item.Type === 'Episode') {
+        // Episode cards with a backdrop shape skip the parent poster above. Fall back to
+        // the series poster rather than rendering an empty placeholder (#8784).
+        imgType = ImageType.Primary;
+        imgTag = item.SeriesPrimaryImageTag;
+        itemId = item.SeriesId;
+    } else if (item.ParentPrimaryImageTag && item.Type === 'Episode') {
+        imgType = ImageType.Primary;
+        imgTag = item.ParentPrimaryImageTag;
+        itemId = item.ParentPrimaryImageItemId;
     } else if (item.PrimaryImageTag) {
         imgType = ImageType.Primary;
         imgTag = item.PrimaryImageTag;
