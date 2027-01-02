@@ -1,9 +1,9 @@
 import type { SessionInfoDto } from '@jellyfin/sdk/lib/generated-client/models/session-info-dto';
 import { useApi } from 'hooks/useApi';
 import { useCallback, useEffect } from 'react';
-import { QUERY_KEY, useSessions } from '../api/useSessions';
+import { QUERY_KEY, useSessions } from './useSessions';
 import { queryClient } from 'utils/query/queryClient';
-import filterSessions from '../utils/filterSessions';
+import filterSessions from 'utils/filterSessions';
 import { OutboundWebSocketMessageType } from '@jellyfin/sdk/lib/websocket';
 
 const QUERY_PARAMS = {

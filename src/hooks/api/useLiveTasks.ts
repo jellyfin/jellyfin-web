@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useApi } from 'hooks/useApi';
-import { QUERY_KEY, useTasks } from '../api/useTasks';
+import { QUERY_KEY, useTasks } from './useTasks';
 import type { ScheduledTaskApiGetTasksRequest } from '@jellyfin/sdk/lib/generated-client/api/scheduled-task-api';
 import { queryClient } from 'utils/query/queryClient';
 import { OutboundWebSocketMessageType } from '@jellyfin/sdk/lib/websocket';
