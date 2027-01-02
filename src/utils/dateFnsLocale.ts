@@ -1,87 +1,70 @@
 import enUS from 'date-fns/locale/en-US';
 
-const LOCALE_MAP: Record<string, string> = {
-    'af': 'af',
-    'ar': 'ar-DZ',
-    'be-by': 'be',
-    'bg-bg': 'bg',
-    'bn': 'bn',
-    'ca': 'ca',
-    'cs': 'cs',
-    'cy': 'cy',
-    'da': 'da',
-    'de': 'de',
-    'el': 'el',
-    'en-gb': 'en-GB',
-    'en-us': 'en-US',
-    'eo': 'eo',
-    'es': 'es',
-    'es-ar': 'es',
-    'es-do': 'es',
-    'es-mx': 'es',
-    'et': 'et',
-    'eu': 'eu',
-    'fa': 'fa-IR',
-    'fi': 'fi',
-    'fr': 'fr',
-    'fr-ca': 'fr-CA',
-    'gl': 'gl',
-    'gsw': 'de',
-    'he': 'he',
-    'hi-in': 'hi',
-    'hr': 'hr',
-    'hu': 'hu',
-    'id': 'id',
-    'is': 'is',
-    'it': 'it',
-    'ja': 'ja',
-    'kk': 'kk',
-    'ko': 'ko',
-    'lt-lt': 'lt',
-    'lv': 'lv',
-    'ms': 'ms',
-    'nb': 'nb',
-    'nl': 'nl',
-    'nn': 'nn',
-    'pl': 'pl',
-    'pt': 'pt',
-    'pt-br': 'pt-BR',
-    'pt-pt': 'pt',
-    'ro': 'ro',
-    'ru': 'ru',
-    'sk': 'sk',
-    'sl-si': 'sl',
-    'sv': 'sv',
-    'ta': 'ta',
-    'th': 'th',
-    'tr': 'tr',
-    'uk': 'uk',
-    'vi': 'vi',
-    'zh-cn': 'zh-CN',
-    'zh-hk': 'zh-HK',
-    'zh-tw': 'zh-TW'
-};
+import { getDateFnsLocaleId, LOCALES, normalizeLocaleCode } from 'constants/locales';
+
+/**
+ * Maps normalized locale codes to date-fns locale ids.
+ * Base languages (e.g. `bn` for `bn_BD`) are also mapped when every locale of
+ * that language uses the same date-fns locale, so browser languages resolve.
+ */
+function buildLocaleMap() {
+    const map: Record<string, string> = {};
+    const baseLanguages: Record<string, Set<string>> = {};
+
+    for (const locale of LOCALES) {
+        const id = getDateFnsLocaleId(locale);
+        if (!id) continue;
+
+        const code = normalizeLocaleCode(locale.code);
+        map[code] = id;
+
+        const base = code.replace(/-.*/, '');
+        baseLanguages[base] ??= new Set();
+        baseLanguages[base].add(id);
+    }
+
+    for (const [ base, ids ] of Object.entries(baseLanguages)) {
+        if (!map[base] && ids.size === 1) {
+            map[base] = [ ...ids ][0];
+        }
+    }
+
+    return map;
+}
+
+const LOCALE_MAP = buildLocaleMap();
 
 const DEFAULT_LOCALE = 'en-US';
 
-let localeString = DEFAULT_LOCALE;
 let locale = enUS;
+// Incremented by every `updateLocale` call, so only the most recent request is applied
+let latestRequest = 0;
 
 export function fetchLocale(localeName: string) {
     return import(`date-fns/locale/${localeName}/index.js`);
 }
 
 export function normalizeLocale(localeName: string) {
-    return LOCALE_MAP[localeName]
-        || LOCALE_MAP[localeName.replace(/-.*/, '')]
+    const code = normalizeLocaleCode(localeName);
+    return LOCALE_MAP[code]
+        || LOCALE_MAP[code.replace(/-.*/, '')]
         || DEFAULT_LOCALE;
 }
 
 export async function updateLocale(newLocale: string) {
+    const request = ++latestRequest;
     console.debug('[dateFnsLocale] updating date-fns locale', newLocale);
-    localeString = normalizeLocale(newLocale);
+    const localeString = normalizeLocale(newLocale);
     console.debug('[dateFnsLocale] mapped to date-fns locale', localeString);
-    locale = await fetchLocale(localeString);
+    const fetchedLocale = await fetchLocale(localeString);
+
+    // A newer request was made while this one was loading
+    if (request !== latestRequest) {
+        console.debug('[dateFnsLocale] discarding outdated date-fns locale', localeString);
+        return;
+    }
+
+    locale = fetchedLocale;
 }
 
 export function getLocale() {

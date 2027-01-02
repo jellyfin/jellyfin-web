@@ -1,6 +1,7 @@
 import escapeHtml from 'escape-html';
 
 import { AppFeature } from 'constants/appFeature';
+import { DATE_TIME_LOCALES, LOCALES } from 'constants/locales';
 import { PluginType } from 'constants/pluginType';
 import { getUserQuery } from 'hooks/api/useUser';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
@@ -18,6 +19,7 @@ import skinManager from '../../scripts/themeManager';
 import Events from '../../utils/events.ts';
 import toast from '../toast/toast';
 
+import { appendLocaleOptions } from './localeOptions';
 import template from './displaySettings.template.html';
 
 import '../../elements/emby-select/emby-select';
@@ -225,6 +227,8 @@ function onSubmit(e) {
 
 function embed(options, self) {
     options.element.innerHTML = globalize.translateHtml(template, 'core');
+    appendLocaleOptions(options.element.querySelector('#selectLanguage'), LOCALES);
+    appendLocaleOptions(options.element.querySelector('.selectDateTimeLocale'), DATE_TIME_LOCALES);
     options.element.querySelector('form').addEventListener('submit', onSubmit.bind(self));
     if (options.enableSaveButton) {
         options.element.querySelector('.btnSave').classList.remove('hide');

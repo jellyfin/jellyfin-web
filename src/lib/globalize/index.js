@@ -1,6 +1,7 @@
 import isEmpty from 'lodash-es/isEmpty';
 
 import { EventType } from 'constants/eventType';
+import { normalizeLocaleCode } from 'constants/locales';
 import { currentSettings as userSettings } from 'scripts/settings/userSettings';
 import Events from 'utils/events';
 import { updateLocale } from 'utils/dateFnsLocale';
@@ -147,7 +148,7 @@ function ensureTranslation(translationInfo, culture) {
 }
 
 export function normalizeLocaleName(culture) {
-    return culture.replace('_', '-').toLowerCase();
+    return normalizeLocaleCode(culture);
 }
 
 function getDictionary(module, locale) {
