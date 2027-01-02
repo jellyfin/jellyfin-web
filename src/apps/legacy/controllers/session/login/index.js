@@ -7,6 +7,7 @@ import { getBrandingOptionsQuery } from '@/apps/dashboard/features/branding/api/
 import { AppFeature } from 'constants/appFeature';
 import { getPublicUsersQuery } from '@/hooks/api/usePublicUsers';
 import { getQuickConnectEnabledQuery } from '@/hooks/useQuickConnect';
+import { applyAuthenticationResult } from '@/lib/jellyfin-apiclient/applyAuthenticationResult';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import { appHost } from 'components/apphost';
 import appSettings from 'scripts/settings/appSettings';
@@ -144,12 +145,9 @@ async function authenticateQuickConnect(serverId, targetUrl) {
  * @param {string} url The target URL to navigate to after login.
  */
 async function onLoginSuccessful(result, url) {
-    const serverId = result.ServerId;
-    if (!serverId) throw new Error('serverId is required');
-    // Update the state of the legacy ApiClient
-    const apiClient = ServerConnections.getOrCreateApiClient(serverId);
-    await apiClient.onAuthenticated(apiClient, result);
-    ServerConnections.setLocalApiClient(apiClient);
+    // The requested server may be unknown here (the last used server is used instead), so the result is not
+    // verified against it like the modern login page does
+    await applyAuthenticationResult(result);
 
     // Navigate to the target URL or the default home page
     Dashboard.navigate(url || 'home');
