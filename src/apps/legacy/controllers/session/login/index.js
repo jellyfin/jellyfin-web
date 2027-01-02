@@ -235,6 +235,7 @@ export default function (view, params) {
     }
 
     function showVisualForm() {
+        view.querySelector('#txtManualPassword').value = '';
         view.querySelector('.visualLoginForm').classList.remove('hide');
         view.querySelector('.manualLoginForm').classList.add('hide');
         view.querySelector('.btnManual').classList.remove('hide');
