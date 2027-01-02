@@ -2,7 +2,6 @@ import $ from 'jquery';
 import { getSystemApi } from '@jellyfin/sdk/lib/utils/api/system-api';
 import { getLiveTvApi } from '@jellyfin/sdk/lib/utils/api/live-tv-api';
 
-import { ConfigurationKey } from '@/constants/configurationKey';
 import loading from '../loading/loading';
 import globalize from '../../lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
@@ -60,7 +59,7 @@ export default function (page, providerId, options) {
         loading.show();
 
         const api = ServerConnections.getApi();
-        const { data: config } = await getSystemApi(api).getNamedConfiguration({ key: ConfigurationKey.LiveTv });
+        const { data: config } = await getSystemApi(api).getLiveTvConfiguration();
 
         const info = config.ListingProviders.filter(function (i) {
             return i.Id === providerId;
@@ -181,7 +180,7 @@ export default function (page, providerId, options) {
         loading.show();
 
         const api = ServerConnections.getApi();
-        const { data: config } = await getSystemApi(api).getNamedConfiguration({ key: ConfigurationKey.LiveTv });
+        const { data: config } = await getSystemApi(api).getLiveTvConfiguration();
 
         const id = providerId;
         const info = config.ListingProviders.filter(function (i) {

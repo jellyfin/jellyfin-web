@@ -21,7 +21,7 @@ import Alert from '@mui/material/Alert';
 import Button from '@mui/material/Button';
 import { type ActionFunctionArgs, Form, useActionData, useNavigation, useSubmit } from 'react-router-dom';
 import { QUERY_KEY, useNamedConfiguration } from 'hooks/useNamedConfiguration';
-import type { EncodingOptions } from '@jellyfin/sdk/lib/generated-client/models/encoding-options';
+import type { EncodingOptionsDto } from '@jellyfin/sdk/lib/generated-client/models/encoding-options-dto';
 import { HardwareAccelerationType } from '@jellyfin/sdk/lib/generated-client/models/hardware-acceleration-type';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import { getSystemApi } from '@jellyfin/sdk/lib/utils/api/system-api';
@@ -36,10 +36,10 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     const api = ServerConnections.getApi();
     if (!api) throw new Error('No Api instance available');
 
-    const data = await request.json() as EncodingOptions;
+    const data = await request.json() as EncodingOptionsDto;
 
     await getSystemApi(api)
-        .updateNamedConfiguration({ key: CONFIG_KEY, body: data });
+        .updateEncodingConfiguration({ encodingOptionsDto: data });
 
     void queryClient.invalidateQueries({
         queryKey: [QUERY_KEY, CONFIG_KEY]
@@ -51,8 +51,8 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 };
 
 export const Component = () => {
-    const { data: initialConfig, isPending, isError } = useNamedConfiguration<EncodingOptions>(CONFIG_KEY);
-    const [ config, setConfig ] = useState<EncodingOptions | null>(null);
+    const { data: initialConfig, isPending, isError } = useNamedConfiguration<EncodingOptionsDto>(CONFIG_KEY);
+    const [ config, setConfig ] = useState<EncodingOptionsDto | null>(null);
     const navigation = useNavigation();
     const actionData = useActionData() as ActionData | undefined;
     const submit = useSubmit();

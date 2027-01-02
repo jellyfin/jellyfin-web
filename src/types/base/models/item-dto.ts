@@ -23,5 +23,5 @@ export interface ItemDto extends BaseItem, TimerInfo, SeriesTimerInfo, SearchHin
     'Name'?: string | null;
     'ItemId'?: string | null;
     'ProgramInfo'?: ItemDto;
-    'CurrentProgram'?: ItemDto;
+    'CurrentProgram'?: ItemDto | null;
 }

@@ -5,7 +5,7 @@ import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Stack from '@mui/material/Stack';
 import { ActionFunctionArgs, Form, useActionData, useNavigation } from 'react-router-dom';
-import type { NetworkConfiguration } from '@jellyfin/sdk/lib/generated-client/models/network-configuration';
+import type { NetworkConfigurationDto } from '@jellyfin/sdk/lib/generated-client/models/network-configuration-dto';
 import TextField from '@mui/material/TextField/TextField';
 import Loading from 'components/loading/LoadingComponent';
 import Alert from '@mui/material/Alert';
@@ -36,7 +36,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     const formData = await request.formData();
     const data = Object.fromEntries(formData);
 
-    const newConfig: NetworkConfiguration = {
+    const newConfig: NetworkConfigurationDto = {
         BaseUrl: data.BaseUrl?.toString(),
         EnableHttps: data.EnableHttps?.toString() === 'on',
         RequireHttps: data.RequireHttps?.toString() === 'on',
@@ -69,7 +69,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     newConfig.PublishedServerUriBySubnet = encodePublishedServerUris(publishedServerUri);
 
     await getSystemApi(api)
-        .updateNamedConfiguration({ key: CONFIG_KEY, body: newConfig });
+        .updateNetworkConfiguration({ networkConfigurationDto: newConfig });
 
     void queryClient.invalidateQueries({
         queryKey: [ CONFIG_QUERY_KEY, CONFIG_KEY ]
@@ -81,7 +81,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
 };
 
 export const Component = () => {
-    const { data: config, isPending, isError } = useNamedConfiguration<NetworkConfiguration>(CONFIG_KEY);
+    const { data: config, isPending, isError } = useNamedConfiguration<NetworkConfigurationDto>(CONFIG_KEY);
     const navigation = useNavigation();
     const actionData = useActionData() as ActionData | undefined;
     const isSubmitting = navigation.state === 'submitting';

@@ -15,7 +15,7 @@ import Typography from '@mui/material/Typography';
 import { type ActionFunctionArgs, Form, useActionData, useNavigation } from 'react-router-dom';
 import { useServerLogs } from 'apps/dashboard/features/logs/api/useServerLogs';
 import { useConfiguration } from 'hooks/useConfiguration';
-import type { ServerConfiguration } from '@jellyfin/sdk/lib/generated-client/models/server-configuration';
+import type { ServerConfigurationDto } from '@jellyfin/sdk/lib/generated-client/models/server-configuration-dto';
 import { ActionData } from 'types/actionData';
 import LogItemList from 'apps/dashboard/features/logs/components/LogItemList';
 
@@ -35,7 +35,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     }
 
     await getSystemApi(api)
-        .updateConfiguration({ serverConfiguration: config });
+        .updateConfiguration({ serverConfigurationDto: config });
 
     return {
         isSaved: true
@@ -50,7 +50,7 @@ export const Component = () => {
     const { isPending: isLogEntriesPending, data: logs } = useServerLogs();
     const { isPending: isConfigurationPending, data: defaultConfiguration } = useConfiguration();
     const [ loading, setLoading ] = useState(true);
-    const [ configuration, setConfiguration ] = useState<ServerConfiguration>( {} );
+    const [ configuration, setConfiguration ] = useState<ServerConfigurationDto>( {} );
 
     useEffect(() => {
         if (!isConfigurationPending && defaultConfiguration) {

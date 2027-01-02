@@ -492,7 +492,7 @@ function getSeriesTimerTime(item: ItemDto) {
     }
 }
 
-function getCurrentProgramTime(CurrentProgram: ItemDto | undefined) {
+function getCurrentProgramTime(CurrentProgram: ItemDto | null | undefined) {
     if (CurrentProgram) {
         return getAirTimeText(CurrentProgram, false, true) || '';
     } else {
@@ -500,7 +500,7 @@ function getCurrentProgramTime(CurrentProgram: ItemDto | undefined) {
     }
 }
 
-function getCurrentProgramName(CurrentProgram: ItemDto | undefined) {
+function getCurrentProgramName(CurrentProgram: ItemDto | null | undefined) {
     if (CurrentProgram) {
         return CurrentProgram.Name;
     } else {

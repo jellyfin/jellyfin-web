@@ -21,7 +21,7 @@ import React, { useCallback, useState } from 'react';
 import { type ActionFunctionArgs, Form, useActionData, useNavigation } from 'react-router-dom';
 import { ActionData } from 'types/actionData';
 import { queryClient } from 'utils/query/queryClient';
-import type { XbmcMetadataOptions } from '@jellyfin/sdk/lib/generated-client/models/xbmc-metadata-options';
+import type { XbmcMetadataOptionsDto } from '@jellyfin/sdk/lib/generated-client/models/xbmc-metadata-options-dto';
 
 const CONFIG_KEY = 'xbmcmetadata';
 
@@ -32,7 +32,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     const formData = await request.formData();
     const data = Object.fromEntries(formData);
 
-    const newConfig: XbmcMetadataOptions = {
+    const newConfig: XbmcMetadataOptionsDto = {
         UserId: data.UserId?.toString(),
         ReleaseDateFormat: 'yyyy-MM-dd',
         SaveImagePathsInNfo: data.SaveImagePathsInNfo?.toString() === 'on',
@@ -41,7 +41,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     };
 
     await getSystemApi(api)
-        .updateNamedConfiguration({ key: CONFIG_KEY, body: newConfig });
+        .updateXbmcMetadataConfiguration({ xbmcMetadataOptionsDto: newConfig });
 
     void queryClient.invalidateQueries({
         queryKey: [QUERY_KEY, CONFIG_KEY]
@@ -57,7 +57,7 @@ export const Component = () => {
         data: config,
         isPending: isConfigPending,
         isError: isConfigError
-    } = useNamedConfiguration<XbmcMetadataOptions>(CONFIG_KEY);
+    } = useNamedConfiguration<XbmcMetadataOptionsDto>(CONFIG_KEY);
     const {
         data: users,
         isPending: isUsersPending,

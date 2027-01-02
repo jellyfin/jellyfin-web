@@ -27,7 +27,6 @@ import { readFileAsBase64 } from '@/utils/file';
 import { queryClient } from 'utils/query/queryClient';
 import type { ActionData } from 'types/actionData';
 
-const BRANDING_CONFIG_KEY = 'branding';
 const BrandingOption = {
     CustomCss: 'CustomCss',
     LoginDisclaimer: 'LoginDisclaimer',
@@ -48,10 +47,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
     };
 
     await getSystemApi(api)
-        .updateNamedConfiguration({
-            key: BRANDING_CONFIG_KEY,
-            body: JSON.stringify(brandingOptions)
-        });
+        .updateBrandingConfiguration({ brandingOptionsDto: brandingOptions });
 
     void queryClient.invalidateQueries({
         queryKey: [ QUERY_KEY ]
@@ -151,12 +147,11 @@ export const Component = () => {
         setIsSplashscreenEnabled(isEnabled);
 
         await getSystemApi(api!)
-            .updateNamedConfiguration({
-                key: BRANDING_CONFIG_KEY,
-                body: JSON.stringify({
+            .updateBrandingConfiguration({
+                brandingOptionsDto: {
                     ...defaultBrandingOptions,
                     SplashscreenEnabled: isEnabled
-                })
+                }
             });
 
         void queryClient.invalidateQueries({

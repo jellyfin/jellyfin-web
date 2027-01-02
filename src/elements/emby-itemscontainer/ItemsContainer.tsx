@@ -194,7 +194,7 @@ const ItemsContainer: FC<PropsWithChildren<ItemsContainerProps>> = ({
     );
 
     const onLibraryChanged = useCallback(
-        ({ Data }: { Data?: LibraryUpdateInfo }) => {
+        ({ Data }: { Data?: LibraryUpdateInfo | null }) => {
             if (eventsToMonitor.includes('seriestimers') || eventsToMonitor.includes('timers')) {
                 // yes this is an assumption
                 return;

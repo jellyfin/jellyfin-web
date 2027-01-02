@@ -10,8 +10,16 @@ export interface NamedConfiguration {
     [key: string]: unknown;
 }
 
+const configurationGetters: Record<string, (api: Api, options?: AxiosRequestConfig) => Promise<{ data: unknown }>> = {
+    encoding: (api, options) => getSystemApi(api).getEncodingConfiguration(options),
+    livetv: (api, options) => getSystemApi(api).getLiveTvConfiguration(options),
+    metadata: (api, options) => getSystemApi(api).getMetadataConfiguration(options),
+    network: (api, options) => getSystemApi(api).getNetworkConfiguration(options),
+    xbmcmetadata: (api, options) => getSystemApi(api).getXbmcMetadataConfiguration(options)
+};
+
 const fetchNamedConfiguration = async (api: Api, key: string, options?: AxiosRequestConfig) => {
-    const response = await getSystemApi(api).getNamedConfiguration({ key }, options);
+    const response = await configurationGetters[key](api, options);
 
     return response.data;
 };
