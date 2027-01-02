@@ -15,31 +15,6 @@ function setActiveTabButton(newButton) {
     newButton.classList.add(activeButtonClass);
 }
 
-function getTabPanel() {
-    return null;
-}
-
-function removeActivePanelClass() {
-    const tabPanel = getTabPanel();
-    if (tabPanel) {
-        tabPanel.classList.remove('is-active');
-    }
-}
-
-function fadeInRight(elem) {
-    const pct = browser.mobile ? '4%' : '0.5%';
-
-    const keyframes = [
-        { opacity: '0', transform: 'translate3d(' + pct + ', 0, 0)', offset: 0 },
-        { opacity: '1', transform: 'none', offset: 1 }];
-
-    elem.animate(keyframes, {
-        duration: 160,
-        iterations: 1,
-        easing: 'ease-out'
-    });
-}
-
 function triggerBeforeTabChange(tabs, index, previousIndex) {
     tabs.dispatchEvent(new CustomEvent('beforetabchange', {
         detail: {
@@ -47,20 +22,6 @@ function triggerBeforeTabChange(tabs, index, previousIndex) {
             previousIndex: previousIndex
         }
     }));
-    if (previousIndex != null && previousIndex !== index) {
-        removeActivePanelClass();
-    }
-
-    const newPanel = getTabPanel();
-
-    if (newPanel) {
-        // animate new panel ?
-        if (newPanel.animate) {
-            fadeInRight(newPanel);
-        }
-
-        newPanel.classList.add('is-active');
-    }
 }
 
 function onClick(e) {

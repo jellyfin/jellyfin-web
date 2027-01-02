@@ -709,6 +709,32 @@ function sortPlayerTargets(a, b) {
     return aVal.localeCompare(bVal);
 }
 
+function getPlayerData(player) {
+    if (!player) {
+        throw new Error('player cannot be null');
+    }
+    if (!player.name) {
+        throw new Error('player name cannot be null');
+    }
+
+    return player;
+}
+
+function getCurrentTicks(player) {
+    if (!player) {
+        throw new Error('player cannot be null');
+    }
+
+    let playerTime = Math.floor(10000 * (player).currentTime());
+
+    const streamInfo = getPlayerData(player).streamInfo;
+    if (streamInfo) {
+        playerTime += getPlayerData(player).streamInfo.transcodingOffsetTicks || 0;
+    }
+
+    return playerTime;
+}
+
 export class PlaybackManager {
     constructor() {
         const self = this;
@@ -718,7 +744,6 @@ export class PlaybackManager {
         let currentPairingId = null;
 
         this._playNextAfterEnded = true;
-        const playerStates = {};
 
         this._playQueueManager = new PlayQueueManager();
 
@@ -2178,24 +2203,6 @@ export class PlaybackManager {
             return playWithIntros(items, options);
         };
 
-        function getPlayerData(player) {
-            if (!player) {
-                throw new Error('player cannot be null');
-            }
-            if (!player.name) {
-                throw new Error('player name cannot be null');
-            }
-            let state = playerStates[player.name];
-
-            if (!state) {
-                playerStates[player.name] = {};
-                // eslint-disable-next-line sonarjs/no-dead-store
-                state = playerStates[player.name];
-            }
-
-            return player;
-        }
-
         self.getPlayerState = function (player, item, mediaSource) {
             player = player || self._currentPlayer;
 
@@ -2286,21 +2293,6 @@ export class PlaybackManager {
 
             return playerDuration;
         };
-
-        function getCurrentTicks(player) {
-            if (!player) {
-                throw new Error('player cannot be null');
-            }
-
-            let playerTime = Math.floor(10000 * (player).currentTime());
-
-            const streamInfo = getPlayerData(player).streamInfo;
-            if (streamInfo) {
-                playerTime += getPlayerData(player).streamInfo.transcodingOffsetTicks || 0;
-            }
-
-            return playerTime;
-        }
 
         // Only used internally
         self.getCurrentTicks = getCurrentTicks;

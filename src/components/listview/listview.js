@@ -206,10 +206,6 @@ export function getListViewHtml(options) {
             const itemGroupTitle = getIndex(item, options);
 
             if (itemGroupTitle !== groupTitle) {
-                if (html) {
-                    html += '</div>';
-                }
-
                 if (i === 0) {
                     html += '<h2 class="listGroupHeader listGroupHeader-first">';
                 } else {
