@@ -71,6 +71,16 @@ class MediaSegmentManager extends PlaybackSubscriber {
         this.playbackManager.promptToSkip(mediaSegment);
     }
 
+    willPromptAtEnd(durationTicks: number) {
+        return this.mediaSegments.some(segment => (
+            !!segment.Type
+            && this.mediaSegmentTypeActions?.[segment.Type] === MediaSegmentAction.AskToSkip
+            && segment.EndTicks != null
+            && segment.EndTicks >= durationTicks
+            && !(segment.StartTicks && segment.EndTicks - segment.StartTicks < TICKS_PER_SECOND * 3)
+        ));
+    }
+
     private performAction(mediaSegment: MediaSegmentDto) {
         if (!this.mediaSegmentTypeActions || !mediaSegment.Type || !this.mediaSegmentTypeActions[mediaSegment.Type]) {
             console.error('[MediaSegmentManager] segment type missing from action map', mediaSegment, this.mediaSegmentTypeActions);

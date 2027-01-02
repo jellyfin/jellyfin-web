@@ -3868,6 +3868,13 @@ export class PlaybackManager {
         this._skipSegment = bindSkipSegment(self);
     }
 
+    willPromptForSegmentAtEnd(player) {
+        if (!player || player !== this._currentPlayer || !this._mediaSegmentManager) {
+            return false;
+        }
+        return this._mediaSegmentManager.willPromptAtEnd(this.duration(player));
+    }
+
     getCurrentPlayer() {
         return this._currentPlayer;
     }
@@ -4442,7 +4449,7 @@ export class PlaybackManager {
 }
 
 export const playbackManager = new PlaybackManager();
-bindMediaSegmentManager(playbackManager);
+playbackManager._mediaSegmentManager = bindMediaSegmentManager(playbackManager);
 bindMediaSessionSubscriber(playbackManager);
 
 window.addEventListener('beforeunload', function () {
