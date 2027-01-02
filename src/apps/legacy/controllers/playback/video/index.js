@@ -33,6 +33,7 @@ import { appRouter } from 'components/router/appRouter';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import LibraryMenu from 'scripts/libraryMenu';
 import { setBackdropTransparency, TRANSPARENCY_LEVEL } from 'components/backdrop/backdrop';
+import { getChapterButtonState, getTrackButtonState } from './osdButtonState';
 import { pluginManager } from 'components/pluginManager';
 
 function getOpenedDialog() {
@@ -198,6 +199,10 @@ export default function (view) {
             nowPlayingPositionSlider.disabled = true;
             btnFastForward.disabled = true;
             btnRewind.disabled = true;
+            if (userSettings.alwaysShowChapterButtons()) {
+                updateChapterButtons(null);
+                updateTrackButtons(null);
+            }
             view.querySelector('.btnSubtitles').classList.add('hide');
             view.querySelector('.btnAudio').classList.add('hide');
             view.querySelector('.osdTitle').innerHTML = '';
@@ -226,12 +231,25 @@ export default function (view) {
             view.querySelector('.btnAudio').classList.add('hide');
         }
 
-        if (currentItem.Chapters?.length > 1) {
-            view.querySelector('.btnPreviousChapter').classList.remove('hide');
-            view.querySelector('.btnNextChapter').classList.remove('hide');
-        } else {
-            view.querySelector('.btnPreviousChapter').classList.add('hide');
-            view.querySelector('.btnNextChapter').classList.add('hide');
+        updateChapterButtons(currentItem);
+    }
+
+    function updateChapterButtons(item) {
+        const state = getChapterButtonState(userSettings.alwaysShowChapterButtons(), item?.Chapters?.length > 1);
+
+        for (const btn of view.querySelectorAll('.btnPreviousChapter, .btnNextChapter')) {
+            btn.classList.toggle('hide', state.hidden);
+            btn.disabled = state.disabled;
+        }
+    }
+
+    function updateTrackButtons(playlist) {
+        const alwaysShow = userSettings.alwaysShowChapterButtons();
+
+        for (const btn of view.querySelectorAll('.btnPreviousTrack, .btnNextTrack')) {
+            const state = getTrackButtonState(alwaysShow, playlist?.length > 1, btn.classList.contains('hide'));
+            btn.classList.toggle('hide', state.hidden);
+            btn.disabled = state.disabled;
         }
     }
 
@@ -942,14 +960,7 @@ export default function (view) {
         try {
             const playlist = await playbackManager.getPlaylist();
 
-            if (playlist && playlist.length > 1) {
-                const btnPreviousTrack = view.querySelector('.btnPreviousTrack');
-                const btnNextTrack = view.querySelector('.btnNextTrack');
-                btnPreviousTrack.classList.remove('hide');
-                btnNextTrack.classList.remove('hide');
-                btnPreviousTrack.disabled = false;
-                btnNextTrack.disabled = false;
-            }
+            updateTrackButtons(playlist);
         } catch (err) {
             console.error('[VideoPlayer] failed to get playlist', err);
         }
