@@ -169,6 +169,7 @@ function updateNowPlayingInfo(context, state, serverId) {
             queue: false,
             stopPlayback: true,
             clearQueue: true,
+            sleepTimer: true,
             openAlbum: false,
             positionTo: contextButton
         };

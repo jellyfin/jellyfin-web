@@ -2,9 +2,11 @@ import { BaseItemKind } from '@jellyfin/sdk/lib/generated-client/models/base-ite
 import { getLibraryApi } from '@jellyfin/sdk/lib/utils/api/library-api';
 
 import { AppFeature } from 'constants/appFeature';
+import { TICKS_PER_MILLISECOND } from 'constants/time';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 
 import browser from '../scripts/browser';
+import datetime from '../scripts/datetime';
 import { copy } from '../scripts/clipboard';
 import dom from '../utils/dom';
 import globalize from '../lib/globalize';
@@ -12,7 +14,9 @@ import actionsheet from './actionSheet/actionSheet';
 import { appHost } from './apphost';
 import { appRouter } from './router/appRouter';
 import itemHelper, { canEditPlaylist } from './itemHelper';
-import { playbackManager } from './playback/playbackmanager';
+import layoutManager from './layoutManager';
+import { playbackManager, sleepTimer } from './playback/playbackmanager';
+import sleepTimerSheet from './sleepTimerSheet/sleepTimerSheet';
 import toast from './toast/toast';
 import * as userSettings from '../scripts/settings/userSettings';
 import { getPlaylistApi } from '@jellyfin/sdk/lib/utils/api/playlist-api';
@@ -82,6 +86,15 @@ export async function getCommands(options) {
                 name: globalize.translate('ClearQueue'),
                 id: 'clearQueue',
                 icon: 'clear_all'
+            });
+        }
+        if (options.sleepTimer && layoutManager.mobile && !playbackManager.isPlayingVideo()) {
+            const remainingTime = sleepTimer.getRemainingTime();
+            commands.push({
+                name: globalize.translate('SleepTimer'),
+                id: 'sleepTimer',
+                icon: 'bedtime',
+                asideText: remainingTime === undefined ? undefined : datetime.getDisplayRunningTime(remainingTime * TICKS_PER_MILLISECOND)
             });
         }
     }
@@ -568,6 +581,9 @@ function executeCommand(item, id, options) {
                 break;
             case 'clearQueue':
                 playbackManager.clearQueue();
+                break;
+            case 'sleepTimer':
+                sleepTimerSheet.show().then(getResolveFunction(resolve, id));
                 break;
             case 'record':
                 import('./recordingcreator/recordingcreator').then(({ default: recordingCreator }) => {

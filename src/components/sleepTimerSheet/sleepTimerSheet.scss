@@ -1,0 +1,140 @@
+.sleepTimerSheet {
+    align-self: flex-end;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 40em;
+    padding: 1.5em;
+    padding-bottom: calc(1.5em + env(safe-area-inset-bottom));
+    border-radius: 1.5em 1.5em 0 0;
+}
+
+.sleepTimerSheetTitle {
+    margin: 0;
+}
+
+.sleepTimerRemaining {
+    margin: 1em 0 0;
+    color: var(--jf-palette-text-secondary);
+    font-variant-numeric: tabular-nums;
+}
+
+.sleepTimerPresets {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 1em;
+}
+
+.sleepTimerPreset {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    width: 4.5em;
+    max-width: 18vw;
+    height: 4.5em;
+    max-height: 18vw;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background-color: var(--jf-palette-primary-main);
+    color: var(--jf-palette-primary-contrastText);
+    font: inherit;
+    line-height: 1.1;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    &:nth-child(even) {
+        background-color: var(--jf-palette-primary-dark);
+        color: var(--jf-palette-common-white);
+    }
+
+    &:active,
+    &:focus-visible {
+        filter: brightness(1.15);
+    }
+}
+
+.sleepTimerPresetValue {
+    font-size: 1.4em;
+    font-weight: 600;
+}
+
+.sleepTimerPresetUnit {
+    font-size: 0.8em;
+}
+
+.sleepTimerCustom {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 1em;
+    padding: 0.25em;
+    border-radius: 2em;
+    background-color: var(--jf-palette-action-hover);
+}
+
+.sleepTimerCustomValue {
+    flex-grow: 1;
+    text-align: center;
+    font-size: 1.1em;
+    font-variant-numeric: tabular-nums;
+}
+
+.btnSleepTimerDecrement,
+.btnSleepTimerIncrement {
+    touch-action: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+.btnSleepTimerStart {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.8em;
+    height: 2.8em;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background-color: var(--jf-palette-primary-main);
+    color: var(--jf-palette-primary-contrastText);
+    font: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+
+    &:active,
+    &:focus-visible {
+        background-color: var(--jf-palette-primary-dark);
+    }
+
+    > .material-icons {
+        font-size: 1.6em;
+    }
+
+    [dir="ltr"] & {
+        margin-left: 0.25em;
+    }
+
+    [dir="rtl"] & {
+        margin-right: 0.25em;
+    }
+}
+
+.btnSleepTimerOff {
+    margin: 1em 0 0;
+
+    > .material-icons {
+        [dir="ltr"] & {
+            margin-right: 0.3em;
+        }
+
+        [dir="rtl"] & {
+            margin-left: 0.3em;
+        }
+    }
+}

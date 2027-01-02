@@ -28,6 +28,7 @@ import { toItemsRequest } from 'lib/jellyfin-apiclient/utils/legacyItemsQuery';
 import { PlayerEvent } from 'apps/legacy/features/playback/constants/playerEvent';
 import { bindMediaSegmentManager } from 'apps/legacy/features/playback/utils/mediaSegmentManager';
 import { bindMediaSessionSubscriber } from 'apps/legacy/features/playback/utils/mediaSessionSubscriber';
+import { bindSleepTimer } from 'apps/legacy/features/playback/utils/sleepTimer';
 import { AppFeature } from 'constants/appFeature';
 import { PluginType } from 'constants/pluginType';
 import { TICKS_PER_SECOND } from 'constants/time';
@@ -4444,6 +4445,7 @@ export class PlaybackManager {
 export const playbackManager = new PlaybackManager();
 bindMediaSegmentManager(playbackManager);
 bindMediaSessionSubscriber(playbackManager);
+export const sleepTimer = bindSleepTimer(playbackManager);
 
 window.addEventListener('beforeunload', function () {
     try {
