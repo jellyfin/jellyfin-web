@@ -198,27 +198,107 @@ function onSuccessfulPlay(elem, onErrorFn) {
     elem.addEventListener('error', onErrorFn);
 }
 
+/** How long after the 'playing' event a still pending play() promise is reported. */
+const PENDING_PLAY_WARNING_DELAY = 1000;
+
+/** The pending play attempt of each media element, to stop listening when a new attempt replaces it. */
+const pendingPlayAttempts = new WeakMap();
+
+/**
+ * Plays the media element and resolves once playback has started.
+ *
+ * Playback counts as started on whichever comes first: the play() promise, or the element's 'playing' event.
+ * Per the HTML spec, 'playing' is fired just before the pending play() promises are resolved, so the event is
+ * usually what settles this promise. It also covers browsers that leave the play() promise pending even though
+ * playback has started (seen in Chrome, see https://github.com/jellyfin/jellyfin-web/issues/8938).
+ *
+ * A new call on the same element replaces the previous attempt: that attempt stops listening for 'playing' and
+ * stays pending until its own play() promise settles.
+ * @param {HTMLMediaElement} elem - The media element to play.
+ * @param {EventListener} onErrorFn - The error handler attached to the element once playback has started.
+ * @returns {Promise<void>} Resolves when playback has started, rejects if play() fails or throws.
+ */
 export function playWithPromise(elem, onErrorFn) {
-    try {
-        return elem.play()
-            .catch((e) => {
-                const errorName = (e.name || '').toLowerCase();
-                // safari uses aborterror
-                if (errorName === 'notallowederror'
-                        || errorName === 'aborterror') {
-                    // swallow this error because the user can still click the play button on the video element
-                    return Promise.resolve();
-                }
-                return Promise.reject(e);
-            })
-            .then(() => {
+    // A new attempt on the same element replaces the previous one: stop listening for its 'playing' event,
+    // so that it can't be resolved by the playback of the new source.
+    pendingPlayAttempts.get(elem)?.();
+
+    return new Promise((resolve, reject) => {
+        let isSettled = false;
+        let pendingPlayWarning;
+
+        function stopListening() {
+            elem.removeEventListener('playing', onPlaying);
+
+            if (pendingPlayAttempts.get(elem) === stopListening) {
+                pendingPlayAttempts.delete(elem);
+            }
+        }
+
+        function settle(callback) {
+            if (isSettled) return;
+            isSettled = true;
+            stopListening();
+            callback();
+        }
+
+        function onPlaySuccess() {
+            settle(() => {
                 onSuccessfulPlay(elem, onErrorFn);
-                return Promise.resolve();
+                resolve();
             });
-    } catch (err) {
-        console.error('error calling video.play: ' + err);
-        return Promise.reject();
-    }
+        }
+
+        function onPlayPromiseSettled() {
+            clearTimeout(pendingPlayWarning);
+        }
+
+        function onPlaying() {
+            // This listener is gone once the play() promise settled, so the promise is still pending here.
+            // The timer is cleared as soon as it settles.
+            pendingPlayWarning = setTimeout(() => {
+                console.warn('[htmlMediaHelper] play() promise still pending after playback started');
+            }, PENDING_PLAY_WARNING_DELAY);
+
+            onPlaySuccess();
+        }
+
+        elem.addEventListener('playing', onPlaying);
+        pendingPlayAttempts.set(elem, stopListening);
+
+        let playPromise;
+
+        // play() can throw synchronously (or return nothing), which .catch() doesn't capture.
+        // That only happens without the legacy play() polyfill (src/lib/legacy/htmlMediaElement.ts),
+        // so this is kept defensively.
+        // eslint-disable-next-line sonarjs/no-try-promise
+        try {
+            playPromise = elem.play()
+                .catch((e) => {
+                    const errorName = (e?.name || '').toLowerCase();
+                    // safari uses aborterror
+                    if (errorName === 'notallowederror'
+                            || errorName === 'aborterror') {
+                        // swallow this error because the user can still click the play button on the video element
+                        return Promise.resolve();
+                    }
+                    return Promise.reject(e);
+                });
+        } catch (err) {
+            console.error('error calling video.play: ' + err);
+            onPlayPromiseSettled();
+            settle(() => reject());
+            return;
+        }
+
+        playPromise.then(() => {
+            onPlayPromiseSettled();
+            onPlaySuccess();
+        }, (e) => {
+            onPlayPromiseSettled();
+            settle(() => reject(e));
+        });
+    });
 }
 
 export function destroyCastPlayer(instance) {
