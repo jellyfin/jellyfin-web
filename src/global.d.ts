@@ -108,6 +108,8 @@ export declare global {
         TaskButton: typeof import('./scripts/taskbutton').default;
         appMode?: string;
         NativeShell?: NativeShell;
+        /** Samsung Tizen web API, only present on Tizen devices. */
+        tizen?: unknown;
         Loading: {
             show();
             hide();

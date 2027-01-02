@@ -205,9 +205,9 @@ export function enable() {
                 inputManager.handleCommand('back');
                 break;
 
-            // HACK: Hisense TV (VIDAA OS) uses Backspace for Back action
+            // HACK: VIDAA TVs (Hisense and licensed brands) use Backspace for Back action
             case 'Backspace':
-                if (browser.tv && browser.hisense && browser.vidaa) {
+                if (browser.tv && browser.vidaa) {
                     inputManager.handleCommand('back');
                 } else {
                     capture = false;
