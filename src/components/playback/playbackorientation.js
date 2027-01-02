@@ -17,11 +17,13 @@ Events.on(playbackManager, 'playbackstart', function (e, player) {
     const isLocalVideo = player.isLocalPlayer && !player.isExternalPlayer && playbackManager.isPlayingVideo(player);
 
     if (isLocalVideo && layoutManager.mobile) {
-        const lockOrientation = window.screen.lockOrientation || window.screen.mozLockOrientation || window.screen.msLockOrientation || (window.screen.orientation?.lock);
+        const legacyLock = window.screen.lockOrientation || window.screen.mozLockOrientation || window.screen.msLockOrientation;
+        const lockOrientation = legacyLock || window.screen.orientation?.lock;
+        const lockTarget = legacyLock ? window.screen : window.screen.orientation;
 
         if (lockOrientation) {
             try {
-                const promise = lockOrientation('landscape');
+                const promise = lockOrientation.call(lockTarget, 'landscape');
                 if (promise.then) {
                     promise.then(onOrientationChangeSuccess, onOrientationChangeError);
                 } else {
@@ -37,11 +39,13 @@ Events.on(playbackManager, 'playbackstart', function (e, player) {
 
 Events.on(playbackManager, 'playbackstop', function (e, playbackStopInfo) {
     if (orientationLocked && !playbackStopInfo.nextMediaType) {
-        const unlockOrientation = window.screen.unlockOrientation || window.screen.mozUnlockOrientation || window.screen.msUnlockOrientation || (window.screen.orientation?.unlock);
+        const legacyUnlock = window.screen.unlockOrientation || window.screen.mozUnlockOrientation || window.screen.msUnlockOrientation;
+        const unlockOrientation = legacyUnlock || window.screen.orientation?.unlock;
+        const unlockTarget = legacyUnlock ? window.screen : window.screen.orientation;
 
         if (unlockOrientation) {
             try {
-                unlockOrientation();
+                unlockOrientation.call(unlockTarget);
             } catch (err) {
                 console.error('error unlocking orientation: ' + err);
             }
