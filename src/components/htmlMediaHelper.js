@@ -2,6 +2,7 @@ import { Events as HlsEvents, ErrorTypes as HlsErrorTypes } from 'hls.js/dist/hl
 
 import appSettings from '../scripts/settings/appSettings';
 import browser from '../scripts/browser';
+import { getHlsPlayerType, HlsPlayerType, isHlsJsPlayerType } from '../scripts/hlsPlayerType';
 import Events from '../utils/events.ts';
 import { MediaError } from 'types/mediaError';
 
@@ -67,6 +68,15 @@ export function enableHlsJsPlayer(runTimeTicks, mediaType) {
     // hls.js is only in beta. needs more testing.
     if (browser.iOS) {
         return false;
+    }
+
+    // Honor the HLS player implementation selected by the user (LG webOS only).
+    const hlsPlayerType = getHlsPlayerType();
+    if (hlsPlayerType === HlsPlayerType.Native) {
+        return false;
+    }
+    if (isHlsJsPlayerType(hlsPlayerType)) {
+        return true;
     }
 
     // The native players on these devices support seeking live streams, no need to use hls.js here

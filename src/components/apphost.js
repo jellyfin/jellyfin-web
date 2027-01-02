@@ -1,5 +1,6 @@
 import appSettings from '../scripts/settings/appSettings';
 import browser from '../scripts/browser';
+import { getHlsPlayerType, HlsPlayerType } from '../scripts/hlsPlayerType';
 import Events from '../utils/events.ts';
 import * as htmlMediaHelper from '../components/htmlMediaHelper';
 import * as webSettings from '../scripts/settings/webSettings';
@@ -33,7 +34,8 @@ function getBaseProfileOptions(item) {
         if (browser.edge) {
             disableHlsVideoAudioCodecs.push('mp3');
         }
-        if (!browser.edgeChromium) {
+        // The user may explicitly ask to keep AC-3/E-AC-3 with hls.js (LG webOS only).
+        if (!browser.edgeChromium && getHlsPlayerType() !== HlsPlayerType.HlsJsPassthrough) {
             disableHlsVideoAudioCodecs.push('ac3');
             disableHlsVideoAudioCodecs.push('eac3');
         }
