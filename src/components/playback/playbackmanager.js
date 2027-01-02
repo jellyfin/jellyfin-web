@@ -3228,7 +3228,7 @@ export class PlaybackManager {
             return mediaSources.find(source => source.Name === versionName);
         }
 
-        self.nextTrack = function (player) {
+        self.nextTrack = function (player, isAutoplay = false) {
             player = player || self._currentPlayer;
             if (player && !enableLocalPlaylistManagement(player)) {
                 return player.nextTrack();
@@ -3241,6 +3241,7 @@ export class PlaybackManager {
 
                 const prevSource = getPreviousSource(player);
                 const newItemPlayOptions = newItemInfo.item.playOptions || getDefaultPlayOptions();
+                newItemPlayOptions.isAutoplay = isAutoplay;
                 const versionSource = getMatchingMediaSource(newItemInfo.item.MediaSources, prevSource);
 
                 if (versionSource) {
@@ -3268,6 +3269,7 @@ export class PlaybackManager {
                     const prevSource = getPreviousSource(player);
                     const newItemPlayOptions = newItem.playOptions || getDefaultPlayOptions();
                     newItemPlayOptions.startPositionTicks = 0;
+                    newItemPlayOptions.isAutoplay = false;
                     const versionSource = getMatchingMediaSource(newItem.MediaSources, prevSource);
 
                     if (versionSource) {
@@ -3617,7 +3619,7 @@ export class PlaybackManager {
 
                 apiClient.getCurrentUser().then(function (user) {
                     if (user.Configuration.EnableNextEpisodeAutoPlay || nextMediaType !== MediaType.Video) {
-                        self.nextTrack();
+                        self.nextTrack(self._currentPlayer, true);
 
                         if (newPlayer !== player) {
                             Events.trigger(self, 'playbackstop', [{
