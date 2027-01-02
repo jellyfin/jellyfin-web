@@ -247,8 +247,9 @@ const LibraryToolbar: FC = () => {
                             {isBtnSortEnabled && (
                                 <SortButton
                                     viewType={viewType}
-                                    libraryViewSettings={libraryViewSettings}
-                                    setLibraryViewSettings={setLibraryViewSettings}
+                                    collectionType={collectionType}
+                                    hasFilters={hasFilters}
+                                    isTextVisible={isSmallScreen && !isBtnPlayAllEnabled}
                                 />
                             )}
 
