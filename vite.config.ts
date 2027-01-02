@@ -6,6 +6,7 @@ import tsconfigPaths from 'vite-tsconfig-paths';
 export default defineConfig({
     plugins: [ tsconfigPaths() ],
     test: {
+        alias: [{ find: /\.template\.html$/, replacement: '.template.html?raw' }],
         coverage: {
             include: [ 'src' ]
         },
