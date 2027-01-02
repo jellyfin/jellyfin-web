@@ -2065,7 +2065,13 @@ export default function (view, params) {
             selectedItem = item;
 
             apiClient.getCurrentUser().then(function (user) {
-                itemContextMenu.show(getContextMenuOptions(selectedItem, user, button))
+                const { mediaSourceId, audioStreamIndex, subtitleStreamIndex } = getPlayOptions();
+                itemContextMenu.show({
+                    ...getContextMenuOptions(selectedItem, user, button),
+                    mediaSourceId,
+                    audioStreamIndex,
+                    subtitleStreamIndex
+                })
                     .then(function (result) {
                         if (result.deleted) {
                             const parentId = selectedItem.SeasonId || selectedItem.SeriesId || selectedItem.ParentId;
