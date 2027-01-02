@@ -742,7 +742,7 @@
     "OptionNew": "Nuovo…",
     "OptionOnInterval": "Su intervallo",
     "OptionParentalRating": "Classificazione per genitori",
-    "OptionPlayCount": "Riproduzioni",
+    "OptionPlayCount": "Numero Riproduzioni",
     "OptionPremiereDate": "Data della prima",
     "OptionReleaseDate": "Data di Uscita",
     "OptionRequirePerfectSubtitleMatch": "Scarica solo i sottotitoli che corrispondono perfettamente ai file video",
@@ -774,7 +774,7 @@
     "PlaceFavoriteChannelsAtBeginning": "Mostra prima i canali preferiti",
     "Play": "Riproduci",
     "PlayAllFromHere": "Riproduci tutto da qui in poi",
-    "PlayCount": "Riproduzioni",
+    "PlayCount": "Numero riproduzioni",
     "PlayFromBeginning": "Riproduci dall'inizio",
     "PlayNext": "Riproduci prossimo",
     "PlayNextEpisodeAutomatically": "Riproduci automaticamente l'episodio successivo",
@@ -1437,7 +1437,7 @@
     "AllowEmbeddedSubtitlesHelp": "Disabilita i sottotitoli contenuti all'interno dei media. Richiede una nuova scansione della libreria.",
     "AllowEmbeddedSubtitles": "Disabilita i sottotitoli integrati",
     "ShowParentImages": "Visualizza le immagini",
-    "MixedMoviesShows": "Film e serie TV",
+    "MixedMoviesShows": "Film e serie TV mescolati",
     "AddToFavorites": "Aggiungi ai preferiti",
     "GoogleCastUnsupported": "Google Cast non supportato",
     "CopyFailed": "Impossibile copiare",
@@ -1948,5 +1948,5 @@
     "MessageItemMetadataLocked": "I metadati di questo oggetto sono bloccati. Sbloccali prima di usare la funzione identifica.",
     "ManageServer": "Gestisci server",
     "ManageMetadata": "Gestisci metadati",
-    "MessageSubtitleFileTypeAllowed": "The file \"{0}\" is not a supported subtitle type. Supported types are: {1}"
+    "MessageSubtitleFileTypeAllowed": "Il file \"{0}\" non è un tipo di subtitle supportato. I tipi supportati sono: {1}"
 }
