@@ -1,3 +1,5 @@
+import { PlaybackManagerEvent } from 'apps/legacy/features/playback/constants/playbackManagerEvent';
+import { PlayerEvent } from 'apps/legacy/features/playback/constants/playerEvent';
 import { getImageUrl } from 'apps/legacy/features/playback/utils/image';
 import { getItemTextLines } from 'apps/legacy/features/playback/utils/itemText';
 import { appRouter, isLyricsPage } from 'components/router/appRouter';
@@ -684,15 +686,15 @@ function releaseCurrentPlayer() {
     const player = currentPlayer;
 
     if (player) {
-        Events.off(player, 'playbackstart', onPlaybackStart);
-        Events.off(player, 'statechange', onPlaybackStart);
-        Events.off(player, 'repeatmodechange', onRepeatModeChange);
-        Events.off(player, 'shufflequeuemodechange', onQueueShuffleModeChange);
-        Events.off(player, 'playbackstop', onPlaybackStopped);
-        Events.off(player, 'volumechange', onVolumeChanged);
-        Events.off(player, 'pause', onPlayPauseStateChanged);
-        Events.off(player, 'unpause', onPlayPauseStateChanged);
-        Events.off(player, 'timeupdate', onTimeUpdate);
+        Events.off(player, PlayerEvent.PlaybackStart, onPlaybackStart);
+        Events.off(player, PlayerEvent.StateChange, onPlaybackStart);
+        Events.off(player, PlayerEvent.RepeatModeChange, onRepeatModeChange);
+        Events.off(player, PlayerEvent.ShuffleModeChange, onQueueShuffleModeChange);
+        Events.off(player, PlayerEvent.PlaybackStop, onPlaybackStopped);
+        Events.off(player, PlayerEvent.VolumeChange, onVolumeChanged);
+        Events.off(player, PlayerEvent.Pause, onPlayPauseStateChanged);
+        Events.off(player, PlayerEvent.Unpause, onPlayPauseStateChanged);
+        Events.off(player, PlayerEvent.TimeUpdate, onTimeUpdate);
 
         currentPlayer = null;
         hideNowPlayingBar();
@@ -731,18 +733,18 @@ function bindToPlayer(player) {
 
     refreshFromPlayer(player, 'init');
 
-    Events.on(player, 'playbackstart', onPlaybackStart);
-    Events.on(player, 'statechange', onPlaybackStart);
-    Events.on(player, 'repeatmodechange', onRepeatModeChange);
-    Events.on(player, 'shufflequeuemodechange', onQueueShuffleModeChange);
-    Events.on(player, 'playbackstop', onPlaybackStopped);
-    Events.on(player, 'volumechange', onVolumeChanged);
-    Events.on(player, 'pause', onPlayPauseStateChanged);
-    Events.on(player, 'unpause', onPlayPauseStateChanged);
-    Events.on(player, 'timeupdate', onTimeUpdate);
+    Events.on(player, PlayerEvent.PlaybackStart, onPlaybackStart);
+    Events.on(player, PlayerEvent.StateChange, onPlaybackStart);
+    Events.on(player, PlayerEvent.RepeatModeChange, onRepeatModeChange);
+    Events.on(player, PlayerEvent.ShuffleModeChange, onQueueShuffleModeChange);
+    Events.on(player, PlayerEvent.PlaybackStop, onPlaybackStopped);
+    Events.on(player, PlayerEvent.VolumeChange, onVolumeChanged);
+    Events.on(player, PlayerEvent.Pause, onPlayPauseStateChanged);
+    Events.on(player, PlayerEvent.Unpause, onPlayPauseStateChanged);
+    Events.on(player, PlayerEvent.TimeUpdate, onTimeUpdate);
 }
 
-Events.on(playbackManager, 'playerchange', function () {
+Events.on(playbackManager, PlaybackManagerEvent.PlayerChange, function () {
     bindToPlayer(playbackManager.getCurrentPlayer());
 });
 

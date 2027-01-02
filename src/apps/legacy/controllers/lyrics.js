@@ -2,6 +2,8 @@ import { getLyricApi } from '@jellyfin/sdk/lib/utils/api/lyric-api';
 import escapeHtml from 'escape-html';
 
 import { AutoScroll } from 'apps/legacy/features/lyrics/constants/autoScroll';
+import { PlaybackManagerEvent } from 'apps/legacy/features/playback/constants/playbackManagerEvent';
+import { PlayerEvent } from 'apps/legacy/features/playback/constants/playerEvent';
 import autoFocuser from 'components/autoFocuser';
 import { appRouter } from 'components/router/appRouter';
 import layoutManager from 'components/layoutManager';
@@ -159,18 +161,18 @@ export default function (view) {
             return;
         }
 
-        Events.on(player, 'timeupdate', onTimeUpdate);
-        Events.on(player, 'playbackstart', onPlaybackStart);
-        Events.on(player, 'playbackstop', onPlaybackStop);
+        Events.on(player, PlayerEvent.TimeUpdate, onTimeUpdate);
+        Events.on(player, PlayerEvent.PlaybackStart, onPlaybackStart);
+        Events.on(player, PlayerEvent.PlaybackStop, onPlaybackStop);
     }
 
     function releaseCurrentPlayer() {
         const player = currentPlayer;
 
         if (player) {
-            Events.off(player, 'timeupdate', onTimeUpdate);
-            Events.off(player, 'playbackstart', onPlaybackStart);
-            Events.off(player, 'playbackstop', onPlaybackStop);
+            Events.off(player, PlayerEvent.TimeUpdate, onTimeUpdate);
+            Events.off(player, PlayerEvent.PlaybackStart, onPlaybackStart);
+            Events.off(player, PlayerEvent.PlaybackStop, onPlaybackStop);
             currentPlayer = null;
         }
     }
@@ -245,7 +247,7 @@ export default function (view) {
     }
 
     view.addEventListener('viewshow', function () {
-        Events.on(playbackManager, 'playerchange', onPlayerChange);
+        Events.on(playbackManager, PlaybackManagerEvent.PlayerChange, onPlayerChange);
         autoScroll = AutoScroll.Instant;
         document.addEventListener('wheel', onWheelOrTouchMove);
         document.addEventListener('touchmove', onWheelOrTouchMove);
@@ -258,7 +260,7 @@ export default function (view) {
     });
 
     view.addEventListener('viewbeforehide', function () {
-        Events.off(playbackManager, 'playerchange', onPlayerChange);
+        Events.off(playbackManager, PlaybackManagerEvent.PlayerChange, onPlayerChange);
         document.removeEventListener('wheel', onWheelOrTouchMove);
         document.removeEventListener('touchmove', onWheelOrTouchMove);
         document.removeEventListener('keydown', onKeyDown);

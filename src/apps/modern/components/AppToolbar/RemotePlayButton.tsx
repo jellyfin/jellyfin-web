@@ -7,6 +7,7 @@ import IconButton from '@mui/material/IconButton';
 import type {} from '@mui/material/themeCssVarsAugmentation';
 import Tooltip from '@mui/material/Tooltip';
 
+import { PlaybackManagerEvent } from 'apps/legacy/features/playback/constants/playbackManagerEvent';
 import { playbackManager } from 'components/playback/playbackmanager';
 import globalize from 'lib/globalize';
 import Events from 'utils/events';
@@ -22,10 +23,10 @@ const RemotePlayButton = () => {
     }, [ setPlayerInfo ]);
 
     useEffect(() => {
-        Events.on(playbackManager, 'playerchange', updatePlayerInfo);
+        Events.on(playbackManager, PlaybackManagerEvent.PlayerChange, updatePlayerInfo);
 
         return () => {
-            Events.off(playbackManager, 'playerchange', updatePlayerInfo);
+            Events.off(playbackManager, PlaybackManagerEvent.PlayerChange, updatePlayerInfo);
         };
     }, [ updatePlayerInfo ]);
 

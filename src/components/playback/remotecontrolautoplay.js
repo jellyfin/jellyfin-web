@@ -1,3 +1,4 @@
+import { PlaybackManagerEvent } from 'apps/legacy/features/playback/constants/playbackManagerEvent';
 import { playbackManager } from '../playback/playbackmanager';
 import Events from '../../utils/events.ts';
 
@@ -26,7 +27,7 @@ function transferPlayback(oldPlayer, newPlayer) {
     });
 }
 
-Events.on(playbackManager, 'playerchange', (e, newPlayer, newTarget, oldPlayer) => {
+Events.on(playbackManager, PlaybackManagerEvent.PlayerChange, (e, newPlayer, newTarget, oldPlayer) => {
     if (!oldPlayer || !newPlayer) {
         return;
     }

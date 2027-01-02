@@ -1,8 +1,13 @@
 /**
  * Events triggered by media player plugins.
- * TODO: This list is incomplete
  */
 export enum PlayerEvent {
+    BeginFetch = 'beginFetch',
+    BrightnessChange = 'brightnesschange',
+    CanPlay = 'canplay',
+    Click = 'click',
+    DblClick = 'dblclick',
+    EndFetch = 'endFetch',
     Error = 'error',
     FullscreenChange = 'fullscreenchange',
     ItemStarted = 'itemstarted',
@@ -11,6 +16,7 @@ export enum PlayerEvent {
     Pause = 'pause',
     PlaybackStart = 'playbackstart',
     PlaybackStop = 'playbackstop',
+    Playing = 'playing',
     PlaylistItemAdd = 'playlistitemadd',
     PlaylistItemMove = 'playlistitemmove',
     PlaylistItemRemove = 'playlistitemremove',
@@ -21,5 +27,6 @@ export enum PlayerEvent {
     Stopped = 'stopped',
     TimeUpdate = 'timeupdate',
     Unpause = 'unpause',
-    VolumeChange = 'volumechange'
+    VolumeChange = 'volumechange',
+    Waiting = 'waiting'
 }

@@ -3,6 +3,7 @@ import { OutboundWebSocketMessageType, PeriodicListenerInterval } from '@jellyfi
 import { PlaybackOrder } from '@jellyfin/sdk/lib/generated-client/models/playback-order';
 import { RepeatMode } from '@jellyfin/sdk/lib/generated-client/models/repeat-mode';
 
+import { PlayerEvent } from 'apps/legacy/features/playback/constants/playerEvent';
 import { playbackManager } from 'components/playback/playbackmanager';
 import { PluginType } from 'constants/pluginType';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
@@ -174,17 +175,17 @@ function processUpdatedSessions(instance, sessions, apiClient) {
 function getBasicEvents(oldPlayerData, newPlayerData) {
     const names = [];
     if (oldPlayerData.PlayState.PositionTicks !== newPlayerData.PlayState.PositionTicks) {
-        names.push('timeupdate');
+        names.push(PlayerEvent.TimeUpdate);
     }
     if (oldPlayerData.PlayState.IsPaused !== newPlayerData.PlayState.IsPaused) {
-        names.push(newPlayerData.PlayState.IsPaused ? 'pause' : 'unpause');
+        names.push(newPlayerData.PlayState.IsPaused ? PlayerEvent.Pause : PlayerEvent.Unpause);
     }
     if (oldPlayerData.PlayState.IsMuted !== newPlayerData.PlayState.IsMuted
         || oldPlayerData.PlayState.VolumeLevel !== newPlayerData.PlayState.VolumeLevel) {
-        names.push('volumechange');
+        names.push(PlayerEvent.VolumeChange);
     }
     if (oldPlayerData.PlayState.RepeatMode !== newPlayerData.PlayState.RepeatMode) {
-        names.push('repeatmodechange');
+        names.push(PlayerEvent.RepeatModeChange);
     }
     return names;
 }
@@ -218,7 +219,7 @@ function copyNewStateOfBasicEvents(oldPlayerData, newPlayerData) {
 function getChangedEvents(oldPlayerData, newPlayerData) {
     if (!oldPlayerData?.PlayState || !newPlayerData?.PlayState
         || (oldPlayerData.TranscodingInfo !== newPlayerData.TranscodingInfo && (!oldPlayerData.TranscodingInfo || !newPlayerData.TranscodingInfo))) {
-        return ['statechange'];
+        return [PlayerEvent.StateChange];
     }
 
     const names = getBasicEvents(oldPlayerData, newPlayerData);
@@ -226,7 +227,7 @@ function getChangedEvents(oldPlayerData, newPlayerData) {
     copyNewStateOfBasicEvents(oldPlayerData, newPlayerData);
 
     if (!isEqual(oldPlayerData, newPlayerData)) {
-        return ['statechange'];
+        return [PlayerEvent.StateChange];
     }
 
     return names;

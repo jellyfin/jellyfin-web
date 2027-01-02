@@ -7,6 +7,7 @@ import Box from '@mui/material/Box';
 import Sortable from 'sortablejs';
 import { type QueryKey, useQueryClient } from '@tanstack/react-query';
 
+import { PlaybackManagerEvent } from 'apps/legacy/features/playback/constants/playbackManagerEvent';
 import { usePlaylistsMoveItemMutation } from 'apps/modern/features/libraries/hooks/api/useMovePlaylistItem';
 import { useApi } from 'hooks/useApi';
 import Events, { type Event } from 'utils/events';
@@ -355,7 +356,7 @@ const ItemsContainer: FC<PropsWithChildren<ItemsContainerProps>> = ({
             unsubscribeRef.current = [];
         };
 
-        Events.on(playbackManager, 'playbackstop', onPlaybackStopped);
+        Events.on(playbackManager, PlaybackManagerEvent.PlaybackStop, onPlaybackStopped);
 
         return () => {
             if (timerRef.current) {
@@ -373,7 +374,7 @@ const ItemsContainer: FC<PropsWithChildren<ItemsContainerProps>> = ({
             // Unsubscribe from websocket messages
             unSubAll();
 
-            Events.off(playbackManager, 'playbackstop', onPlaybackStopped);
+            Events.off(playbackManager, PlaybackManagerEvent.PlaybackStop, onPlaybackStopped);
         };
     }, [
         api,

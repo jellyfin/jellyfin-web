@@ -11,6 +11,7 @@ import escapeHtml from 'escape-html';
 import markdownIt from 'markdown-it';
 import isEqual from 'lodash-es/isEqual';
 
+import { PlaybackManagerEvent } from 'apps/legacy/features/playback/constants/playbackManagerEvent';
 import { appHost } from 'components/apphost';
 import { clearBackdrop, setBackdrops } from 'components/backdrop/backdrop';
 import cardBuilder from 'components/cardbuilder/cardBuilder';
@@ -2152,7 +2153,7 @@ export default function (view, params) {
                 [OutboundWebSocketMessageType.UserDataChanged],
                 onUserDataChanged
             );
-            Events.on(playbackManager, 'playerchange', onPlayerChange);
+            Events.on(playbackManager, PlaybackManagerEvent.PlayerChange, onPlayerChange);
 
             itemShortcuts.on(view.querySelector('.nameContainer'));
         });
@@ -2160,7 +2161,7 @@ export default function (view, params) {
             itemShortcuts.off(view.querySelector('.nameContainer'));
             self._unsubscribeUserData?.();
             self._unsubscribeUserData = null;
-            Events.off(playbackManager, 'playerchange', onPlayerChange);
+            Events.off(playbackManager, PlaybackManagerEvent.PlayerChange, onPlayerChange);
             libraryMenu.setTransparentMenu(false);
         });
         view.addEventListener('viewdestroy', function () {
