@@ -1450,6 +1450,7 @@
     "PleaseEnterNameOrId": "Please enter a name or an external ID.",
     "PleaseRestartServerName": "Please restart Jellyfin on {0}.",
     "PleaseSelectTwoItems": "Please select at least two items.",
+    "PluginControllerLoadError": "An error occurred while loading the plugin page.",
     "PluginDisableError": "An error occurred while disabling the plugin.",
     "PluginEnableError": "An error occurred while enabling the plugin.",
     "PluginLoadConfigError": "An error occurred while getting the plugin configuration pages.",
