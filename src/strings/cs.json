@@ -1096,7 +1096,7 @@
     "PathNotFound": "Cesta nebyla nalezena. Zkontrolujte, zda je platná a zkuste to znovu.",
     "WeeklyAt": "V {0} v {1}",
     "LastSeen": "Poslední aktivita {0}",
-    "Yadif": "Yet Another DeInterlacing Filter (YADIF)",
+    "Yadif": "Další filtr pro odstraňování prokladu (YADIF)",
     "LabelLibraryPageSizeHelp": "Počet položek k zobrazení na stránce knihovny. Nastavením na 0 zakážete stránkování. Upozorňujeme, že nastavení této hodnoty na 0 nebo hodnotu větší než 100 může vést k chybám a sníženému výkonu.",
     "LabelLibraryPageSize": "Velikost stránky knihovny",
     "LabelDeinterlaceMethod": "Metoda odstranění prokládání",
@@ -1683,7 +1683,7 @@
     "Creator": "Tvůrce",
     "Editor": "Editor",
     "Illustrator": "Ilustrátor",
-    "Inker": "Inker",
+    "Inker": "Tušér",
     "Letterer": "Lettrista",
     "Penciller": "Výtvarník",
     "Translator": "Překladatel",
@@ -1947,5 +1947,6 @@
     "MessageForgotPasswordRedirect": "Byli jste přesměrováni na stránku externího poskytovatele za účelem resetování hesla.",
     "MessageItemMetadataLocked": "Metadata této položky jsou uzamčena. Odemkněte je před použitím funkce Identifikovat.",
     "ManageMetadata": "Správa metadat",
-    "ManageServer": "Správa serveru"
+    "ManageServer": "Správa serveru",
+    "MessageSubtitleFileTypeAllowed": "Soubor \"{0}\" nemá podporovaný typ titulků. Podporované typy jsou: {1}"
 }

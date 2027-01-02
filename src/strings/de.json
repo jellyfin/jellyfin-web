@@ -654,7 +654,7 @@
     "MessagePluginConfigurationRequiresLocalAccess": "Melde dich bitte direkt an deinem lokalen Server an, um dieses Plugin einzurichten.",
     "MessagePluginInstallDisclaimer": "WARNUNG: Das Installieren eines Drittanbieterplugins birgt Risiken. Es könnte instabilen oder bösartigen Code enthalten und kann jederzeit verändert werden. Installiere daher nur Plugins von Entwicklern, denen du vertraust. Sei dir den möglichen Auswirkungen bewusst, die eine Installation haben kann, einschließlich Anfragen an externe Dienste, verlängerte Scans von Bibliotheken oder zusätzliche Hintergrundverarbeitungen.",
     "MessageReenableUser": "Siehe unten zur Reaktivierung",
-    "MessageTheFollowingLocationWillBeRemovedFromLibrary": "Die folgenden Medienverzeichnisse werden aus der Bibliothek entfernt",
+    "MessageTheFollowingLocationWillBeRemovedFromLibrary": "Die folgenden Medienverzeichnisse werden aus deiner Bibliothek entfernt",
     "MessageUnableToConnectToServer": "Wir können gerade keine Verbindung zum gewählten Server herstellen. Bitte stelle sicher, dass dieser läuft und versuche es erneut.",
     "MessageUnsetContentHelp": "Der Inhalt wird als einfacher Ordner angezeigt. Für optimale Ergebnisse verwende den Metadaten-Manager, um die Inhaltstypen der Unterordner einzustellen.",
     "MetadataManager": "Metadaten-Manager",
@@ -1947,5 +1947,6 @@
     "LabelBitmapSubtitleAspectMode": "Bitmap Untertitel Seitenverhältnismodus",
     "MessageItemMetadataLocked": "Die Metadaten des Elements sind gesperrt. Entsperre sie, bevor die Identifitätsfunktion genutzt wird.",
     "ManageMetadata": "Metadaten verwalten",
-    "ManageServer": "Server verwalten"
+    "ManageServer": "Server verwalten",
+    "MessageSubtitleFileTypeAllowed": "Die Datei \"{0}\" ist kein unterstützter Untertiteltyp. Unterstützte Typen sind: {1}"
 }

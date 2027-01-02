@@ -1895,5 +1895,11 @@
     "NetworkingPageLoadError": "네트워크 세팅을 불러오는 데 실패했습니다",
     "NewPlaylist": "새로운 플레이리스트",
     "OriginalLanguage": "원본 언어",
-    "MessageItemMetadataLocked": "이 항목의 메타데이터가 잠겨 있습니다. 식별 기능을 사용하기 전에 잠금을 해제하세요."
+    "MessageItemMetadataLocked": "이 항목의 메타데이터가 잠겨 있습니다. 식별 기능을 사용하기 전에 잠금을 해제하세요.",
+    "ManageMetadata": "메타데이터 관리",
+    "ManageServer": "서버 관리",
+    "BitmapSubtitleAspectModeHelp": "보이는 영상 영역에서 클라이언트가 렌더한 PGS와 VobSub 자막의 크기를 조절합니다.",
+    "BitmapSubtitleAspectModeStretch": "늘리기",
+    "BitmapSubtitleAspectModeCover": "씌우기",
+    "BitmapSubtitleAspectModeContain": "담기"
 }

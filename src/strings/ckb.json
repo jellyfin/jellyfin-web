@@ -669,5 +669,20 @@
     "HeaderSortBy": "ڕیزکردن بەپێی",
     "HeaderSortOrder": "ڕیزبەندیی ڕیزکردن",
     "HeaderSpecialEpisodeInfo": "زانیاریی ئەڵقەی تایبەت",
-    "HeaderSplitMedia": "جیاکردنەوەی مێدیا"
+    "HeaderSplitMedia": "جیاکردنەوەی مێدیا",
+    "HeaderStartNow": "ئێستا دەستپێبکە",
+    "HeaderStatus": "دۆخ",
+    "HeaderStopRecording": "تۆمارکردن بوەستێنە",
+    "HeaderSubtitleAppearance": "دەرکەوتنی ژێرنووس",
+    "HeaderSubtitleDownloads": "داگرتنی ژێرنووس",
+    "HeaderSyncPlaySelectGroup": "بەشداربوون لە گرووپ",
+    "HeaderSyncPlayPlaybackSettings": "پەخشکردن",
+    "HeaderSyncPlayTimeSyncSettings": "هاوکاتکردنی کات",
+    "HeaderTaskTriggers": "دەستپێکەرەکانی ئەرک",
+    "HeaderTuners": "وەرگرەکان",
+    "HeaderTypeImageFetchers": "هێنەرەکانی وێنە ({0})",
+    "HeaderTypeSimilarItemProviders": "دابینکەرانی بڕگەی هاوشێوە ({0})",
+    "HeaderTypeText": "دەق بنووسە",
+    "HeaderUninstallPlugin": "لابردنی پێوەکراو",
+    "HeaderUpcomingOnTV": "داهاتوو لە تەلەڤزیۆن"
 }
