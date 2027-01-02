@@ -266,10 +266,14 @@ async function showIdentificationForm(page, item) {
     const api = ServerConnections.getApi(currentServerId);
     const { data: idList } = await getItemLookupApi(api).getExternalIdInfos({ itemId: item.Id });
 
-    let html = '';
+    const uniqueIds = new Map();
     for (let i = 0, length = idList.length; i < length; i++) {
         const idInfo = idList[i];
+        uniqueIds.set(idInfo.Key, idInfo);
+    }
 
+    let html = '';
+    for (const idInfo of uniqueIds.values()) {
         const id = `txtLookup${idInfo.Key}`;
 
         html += '<div class="inputContainer">';
