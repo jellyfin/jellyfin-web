@@ -1,5 +1,6 @@
 import cardBuilder from 'components/cardbuilder/cardBuilder';
 import imageLoader from 'components/images/imageLoader';
+import globalize from 'lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
 import libraryBrowser from 'scripts/libraryBrowser';
 import loading from 'components/loading/loading';
@@ -9,15 +10,20 @@ import { setFilterStatus } from 'components/filterdialog/filterIndicator';
 
 import 'elements/emby-itemscontainer/emby-itemscontainer';
 
+const SETTINGS_KEY = 'livetvchannels';
+
 export default function (view, params, tabContent) {
     function getPageData() {
         if (!pageData) {
             pageData = {
                 query: {
+                    SortBy: 'SortName',
+                    SortOrder: 'Ascending',
                     StartIndex: 0,
                     Fields: 'PrimaryImageAspectRatio'
                 }
             };
+            userSettings.loadQuerySettings(SETTINGS_KEY, pageData.query);
         }
 
         if (userSettings.libraryPageSize() > 0) {
@@ -115,6 +121,32 @@ export default function (view, params, tabContent) {
         });
     }
 
+    function showSortMenu(context, button) {
+        const query = getQuery();
+        libraryBrowser.showSortMenu({
+            items: [{
+                name: globalize.translate('ChannelNumber'),
+                id: 'SortName'
+            }, {
+                name: globalize.translate('Name'),
+                id: 'Name'
+            }, {
+                name: globalize.translate('ChannelOriginalOrder'),
+                id: 'IndexNumber,SortName'
+            }, {
+                name: globalize.translate('OptionDatePlayed'),
+                id: 'DatePlayed,SortName'
+            }],
+            callback: function () {
+                const { SortBy, SortOrder } = query;
+                userSettings.saveQuerySettings(SETTINGS_KEY, { SortBy, SortOrder });
+                reloadItems(context);
+            },
+            query,
+            button
+        });
+    }
+
     function reloadItems(context) {
         loading.show();
         isLoading = true;
@@ -139,6 +171,9 @@ export default function (view, params, tabContent) {
     let isLoading = false;
     tabContent.querySelector('.btnFilter').addEventListener('click', function () {
         showFilterMenu(tabContent);
+    });
+    tabContent.querySelector('.btnSort').addEventListener('click', function (e) {
+        showSortMenu(tabContent, e.target);
     });
 
     self.renderTab = function () {

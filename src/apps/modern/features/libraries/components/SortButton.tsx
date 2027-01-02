@@ -67,6 +67,12 @@ const sortOptionsMapping: SortOptionsMapping = {
     [LibraryTab.Movies]: movieOrFavoriteOptions,
     [LibraryTab.Collections]: collectionMovieOptions,
     [LibraryTab.Favorites]: movieOrFavoriteOptions,
+    [LibraryTab.Channels]: [
+        { label: 'ChannelNumber', value: [ItemSortBy.SortName] },
+        { label: 'Name', value: [ItemSortBy.Name] },
+        { label: 'ChannelOriginalOrder', value: [ItemSortBy.IndexNumber, ItemSortBy.SortName] },
+        { label: 'OptionDatePlayed', value: [ItemSortBy.DatePlayed, ItemSortBy.SortName] }
+    ],
     [LibraryTab.Series]: [
         { label: 'Name', value: [ItemSortBy.SortName] },
         { label: 'OptionRandom', value: [ItemSortBy.Random] },
