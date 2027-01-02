@@ -393,13 +393,19 @@ function renderSimilarItemProviders(page, availableOptions, libraryOptions) {
 async function populateMetadataSettings(parent, libraryContentType) {
     const isNewLibrary = parent.classList.contains('newlibrary');
     const api = ServerConnections.getApi();
+    // Content type can change while a request is in flight; only the latest may render.
+    parent.metadataRequestId = (parent.metadataRequestId || 0) + 1;
+    const requestId = parent.metadataRequestId;
     try {
         const { data: availableOptions } = await getLibraryApi(api).getLibraryOptionsInfo({
             libraryContentType,
             isNewLibrary
         });
+        if (requestId !== parent.metadataRequestId) {
+            // Superseded by a newer request, which will render instead.
+            return true;
+        }
 
-        currentAvailableOptions = availableOptions;
         parent.availableOptions = availableOptions;
         renderMetadataSavers(parent, availableOptions.MetadataSavers);
         renderMetadataReaders(parent, availableOptions.MetadataReaders);
@@ -410,8 +416,14 @@ async function populateMetadataSettings(parent, libraryContentType) {
         renderImageFetchers(parent, availableOptions, {});
         renderSimilarItemProviders(parent, availableOptions, {});
         parent.querySelector('.subtitleProviderSettings').classList.toggle('hide', !availableOptions.SubtitleFetchers.length);
+        return true;
     } catch (e) {
+        if (requestId !== parent.metadataRequestId) {
+            // Superseded: the newer request decides the outcome.
+            return true;
+        }
         console.warn('[populateMetadataSettings] Failed to populate metadata settings', e);
+        return false;
     }
 }
 
@@ -433,28 +445,28 @@ function adjustSortableListElement(elem) {
     }
 }
 
-function showImageOptionsForType(type) {
+function showImageOptionsForType(parent, type) {
     import('../imageOptionsEditor/imageOptionsEditor').then(({ default: ImageOptionsEditor }) => {
-        let typeOptions = getTypeOptions(currentLibraryOptions, type);
+        let typeOptions = getTypeOptions(parent.currentLibraryOptions, type);
         if (!typeOptions) {
             typeOptions = {
                 Type: type
             };
-            currentLibraryOptions.TypeOptions.push(typeOptions);
+            parent.currentLibraryOptions.TypeOptions.push(typeOptions);
         }
-        const availableOptions = getTypeOptions(currentAvailableOptions || {}, type);
+        const availableOptions = getTypeOptions(parent.availableOptions || {}, type);
         const imageOptionsEditor = new ImageOptionsEditor();
         imageOptionsEditor.show(type, typeOptions, availableOptions);
     });
 }
 
-function onImageFetchersContainerClick(e) {
+function onImageFetchersContainerClick(parent, e) {
     const btnImageOptionsForType = dom.parentWithClass(e.target, 'btnImageOptionsForType');
     if (btnImageOptionsForType) {
-        showImageOptionsForType(dom.parentWithClass(btnImageOptionsForType, 'imageFetcher').getAttribute('data-type'));
+        showImageOptionsForType(parent, dom.parentWithClass(btnImageOptionsForType, 'imageFetcher').getAttribute('data-type'));
         return;
     }
-    onSortableContainerClick.call(this, e);
+    onSortableContainerClick(e);
 }
 
 function onSortableContainerClick(e) {
@@ -485,7 +497,7 @@ function bindEvents(parent) {
     parent.querySelector('.metadataFetchers').addEventListener('click', onSortableContainerClick);
     parent.querySelector('.lyricFetchers').addEventListener('click', onSortableContainerClick);
     parent.querySelector('.mediaSegmentProviders').addEventListener('click', onSortableContainerClick);
-    parent.querySelector('.imageFetchers').addEventListener('click', onImageFetchersContainerClick);
+    parent.querySelector('.imageFetchers').addEventListener('click', (e) => onImageFetchersContainerClick(parent, e));
     parent.querySelector('.similarItemProviders').addEventListener('click', onSortableContainerClick);
 
     parent.querySelector('#chkEnableEmbeddedTitles').addEventListener('change', (e) => {
@@ -494,22 +506,30 @@ function bindEvents(parent) {
 }
 
 export async function embed(parent, contentType, libraryOptions) {
-    currentLibraryOptions = {
+    // Per-dialog state lives on `parent` so a still-loading, closed dialog
+    // can't clobber the state of a dialog opened after it.
+    parent.currentLibraryOptions = {
         TypeOptions: []
     };
-    currentAvailableOptions = null;
+    // Strict null check on purpose: the creator passes undefined, so it never
+    // requests the server's isNewLibrary defaults, which are outdated (they
+    // assume a built-in TheTVDB and turn off savers and TheMovieDb for episodes).
     const isNewLibrary = libraryOptions === null;
     isNewLibrary && parent.classList.add('newlibrary');
 
     parent.innerHTML = globalize.translateHtml(template);
+    // Listeners are delegated on static template containers, so bind them before
+    // loading: a failed first load must not leave the controls dead.
+    bindEvents(parent);
     populateRefreshInterval(parent.querySelector('#selectAutoRefreshInterval'));
-    const promises = [populateLanguages(parent), populateCountries(parent.querySelector('#selectCountry'))];
-    Promise.all(promises).then(function() {
-        return setContentType(parent, contentType).then(function() {
-            libraryOptions && setLibraryOptions(parent, libraryOptions);
-            bindEvents(parent);
-        });
-    });
+    await Promise.all([populateLanguages(parent), populateCountries(parent.querySelector('#selectCountry'))]);
+    const hasAvailableOptions = await setContentType(parent, contentType);
+    if (!hasAvailableOptions) {
+        throw new Error('Failed to load available library options');
+    }
+    if (libraryOptions) {
+        setLibraryOptions(parent, libraryOptions);
+    }
 }
 
 const CHAPTER_CONTENT_TYPES = [
@@ -686,8 +706,8 @@ function setSimilarItemProvidersIntoOptions(parent, options) {
     }
 }
 
-function setImageOptionsIntoOptions(options) {
-    const originalTypeOptions = currentLibraryOptions?.TypeOptions || [];
+function setImageOptionsIntoOptions(parent, options) {
+    const originalTypeOptions = parent.currentLibraryOptions?.TypeOptions || [];
     for (const originalTypeOption of originalTypeOptions) {
         let typeOptions = getTypeOptions(options, originalTypeOption.Type);
 
@@ -758,7 +778,7 @@ export function getLibraryOptions(parent) {
     setMetadataFetchersIntoOptions(parent, options);
     setImageFetchersIntoOptions(parent, options);
     setSimilarItemProvidersIntoOptions(parent, options);
-    setImageOptionsIntoOptions(options);
+    setImageOptionsIntoOptions(parent, options);
 
     return options;
 }
@@ -774,8 +794,7 @@ function getOrderedPlugins(plugins = [], configuredOrder = []) {
 }
 
 export function setLibraryOptions(parent, options) {
-    currentLibraryOptions = options;
-    currentAvailableOptions = parent.availableOptions;
+    parent.currentLibraryOptions = options;
     parent.querySelector('#selectLanguage').value = options.PreferredMetadataLanguage || '';
     parent.querySelector('#selectCountry').value = options.MetadataCountryCode || '';
     parent.querySelector('#selectAutoRefreshInterval').value = options.AutomaticRefreshIntervalDays || '0';
@@ -820,9 +839,6 @@ export function setLibraryOptions(parent, options) {
     renderLyricFetchers(parent, parent.availableOptions, options);
     renderMediaSegmentProviders(parent, parent.availableOptions, options);
 }
-
-let currentLibraryOptions;
-let currentAvailableOptions;
 
 export default {
     embed,

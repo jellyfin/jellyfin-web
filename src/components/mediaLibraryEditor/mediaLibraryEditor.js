@@ -35,6 +35,7 @@ function onEditLibrary() {
     // when the library has moved or symlinked, the ItemId is not correct anymore
     // this can lead to a forever spinning value on edit the library parameters
     if (!currentOptions.library.ItemId) {
+        isCreating = false;
         loading.hide();
         dialogHelper.close(dlg);
         alert({
@@ -204,8 +205,19 @@ function initEditor(dlg, options) {
     renderLibrary(dlg, options);
     dlg.querySelector('.btnAddFolder').addEventListener('click', onAddButtonClick);
     dlg.querySelector('.folderList').addEventListener('click', onListItemClick);
-    dlg.querySelector('.btnSubmit').addEventListener('click', onEditLibrary);
-    libraryoptionseditor.embed(dlg.querySelector('.libraryOptions'), options.library.CollectionType, options.library.LibraryOptions);
+    const btnSubmit = dlg.querySelector('.btnSubmit');
+    btnSubmit.addEventListener('click', onEditLibrary);
+    // Keep OK disabled until the saved options are in the form, so an early
+    // click can't save the unpopulated template over the library's settings.
+    btnSubmit.disabled = true;
+    libraryoptionseditor.embed(dlg.querySelector('.libraryOptions'), options.library.CollectionType, options.library.LibraryOptions).then(() => {
+        btnSubmit.disabled = false;
+    }, (err) => {
+        console.error('[MediaLibraryEditor] failed to load library options', err);
+        if (dlg.isConnected) {
+            toast(globalize.translate('ErrorDefault'));
+        }
+    });
 }
 
 function onDialogClosed() {
