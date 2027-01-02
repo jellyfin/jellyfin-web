@@ -6,6 +6,7 @@ import { LocationType } from '@jellyfin/sdk/lib/generated-client/models/location
 import { MediaType } from '@jellyfin/sdk/lib/generated-client/models/media-type';
 import { PlaybackOrder } from '@jellyfin/sdk/lib/generated-client/models/playback-order';
 import { PlaybackErrorCode } from '@jellyfin/sdk/lib/generated-client/models/playback-error-code';
+import { getLiveTvApi } from '@jellyfin/sdk/lib/utils/api/live-tv-api';
 import { getMediaInfoApi } from '@jellyfin/sdk/lib/utils/api/media-info-api';
 import Screenfull from 'screenfull';
 
@@ -2161,6 +2162,8 @@ export class PlaybackManager {
 
             // Prepare the list of items
             items = await translateItemsForPlayback(items, options);
+            // Play a single live TV channel in a queue of all channels
+            items = await getChannelQueue(items, options);
             // Add any additional parts for movies or episodes
             items = await getAdditionalParts(items, options.mediaSourceId, options.startIndex || 0);
             // Adjust the start index for additional parts added to the queue
@@ -2341,6 +2344,39 @@ export class PlaybackManager {
 
             return Promise.all(items.map((item, index) => getItemAndParts(item, index === (startIndex || 0))));
         };
+
+        /**
+         * Gets a queue of all live TV channels to play a single channel in, so the previous/next
+         * track controls switch channels. Any other list of items is returned unchanged.
+         */
+        async function getChannelQueue(items, options) {
+            const channel = items[0];
+
+            if (items.length !== 1 || channel.Type !== BaseItemKind.TvChannel) {
+                return items;
+            }
+
+            try {
+                const apiClient = ServerConnections.getApiClient(channel.ServerId);
+                const { data } = await getLiveTvApi(ServerConnections.getApi(channel.ServerId)).getLiveTvChannels({
+                    userId: apiClient.getCurrentUserId(),
+                    addCurrentProgram: false
+                });
+                const channels = data.Items || [];
+                const index = channels.findIndex(i => i.Id === channel.Id);
+
+                if (index !== -1) {
+                    // Keep the requested item, the queue starts with it
+                    channels[index] = channel;
+                    options.startIndex = index;
+                    return channels;
+                }
+            } catch (err) {
+                console.error('[PlaybackManager] failed to get the live TV channels', err);
+            }
+
+            return items;
+        }
 
         function playWithIntros(items, options) {
             let playStartIndex = options.startIndex || 0;
@@ -2749,7 +2785,8 @@ export class PlaybackManager {
                     isIdFallbackNeeded = true;
                 }
 
-                if (isIdFallbackNeeded) {
+                // A live TV channel's media source id is not the channel id, the server picks the source
+                if (isIdFallbackNeeded && !isLiveTv) {
                     mediaSourceId ||= item.Id;
                 }
 
