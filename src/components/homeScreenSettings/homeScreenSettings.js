@@ -178,7 +178,7 @@ function getLandingScreenOptions(type) {
                 value: LibraryTab.Schedule
             },
             {
-                name: globalize.translate('Series'),
+                name: globalize.translate('SeriesTimers'),
                 value: LibraryTab.SeriesTimers
             }
         );

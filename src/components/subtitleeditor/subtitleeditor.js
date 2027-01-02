@@ -9,6 +9,7 @@ import dialogHelper from '../dialogHelper/dialogHelper';
 import layoutManager from '../layoutManager';
 import globalize from '../../lib/globalize';
 import { ServerConnections } from 'lib/jellyfin-apiclient';
+import { formatFrameRate } from 'utils/units';
 import * as userSettings from '../../scripts/settings/userSettings';
 import loading from '../loading/loading';
 import focusManager from '../focusManager';
@@ -204,7 +205,7 @@ function renderSearchResults(context, results) {
         }
 
         if (result.FrameRate) {
-            html += '<span>' + globalize.translate('Framerate') + ': ' + result.FrameRate + '</span>';
+            html += '<span>' + escapeHtml(globalize.translate('LabelFramerateValue', formatFrameRate(result.FrameRate))) + '</span>';
         }
 
         html += '</div>';

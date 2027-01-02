@@ -1,6 +1,7 @@
 import { LocationType } from '@jellyfin/sdk/lib/generated-client/models/location-type';
 
 import { PluginType } from 'constants/pluginType';
+import { getPlaybackErrorKey } from 'utils/playbackError';
 
 import appSettings from '../../scripts/settings/appSettings';
 import * as userSettings from '../../scripts/settings/userSettings';
@@ -169,9 +170,10 @@ class CastPlayer {
         }
 
         if (message.type === 'playbackerror') {
-            const errorCode = message.data;
+            // The receiver sends the error code in `message` (not `data`)
+            const errorCode = message.message;
             setTimeout(function () {
-                alertText(globalize.translate('MessagePlaybackError' + errorCode), globalize.translate('HeaderPlaybackError'));
+                alertText(globalize.translate(getPlaybackErrorKey(errorCode, 'MessagePlaybackError')), globalize.translate('HeaderPlaybackError'));
             }, 300);
         } else if (message.type === 'connectionerror') {
             setTimeout(function () {

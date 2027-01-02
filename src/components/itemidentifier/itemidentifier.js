@@ -274,12 +274,9 @@ async function showIdentificationForm(page, item) {
 
         html += '<div class="inputContainer">';
 
-        let fullName = idInfo.Name;
-        if (idInfo.Type) {
-            fullName = `${idInfo.Name} ${globalize.translate(idInfo.Type)}`;
-        }
-
-        const idLabel = globalize.translate('LabelDynamicExternalId', escapeHtml(fullName));
+        const idLabel = idInfo.Type ?
+            globalize.translate('LabelDynamicExternalIdWithType', escapeHtml(idInfo.Name), escapeHtml(globalize.translate(idInfo.Type))) :
+            globalize.translate('LabelDynamicExternalId', escapeHtml(idInfo.Name));
 
         html += `<input is="emby-input" class="txtLookupId" data-providerkey="${idInfo.Key}" id="${id}" label="${idLabel}"/>`;
 
