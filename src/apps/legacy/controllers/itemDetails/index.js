@@ -515,6 +515,131 @@ function setTrailerButtonVisibility(page, item) {
     }
 }
 
+function addIndicatorImage(childrenItemsContainer) {
+    childrenItemsContainer ??= document.querySelector('#itemDetailPage:not(.hide) #listChildrenCollapsible .itemsContainer');
+    if (!childrenItemsContainer) return;
+
+    let playerState;
+
+    try {
+        playerState = playbackManager.getPlayerState();
+    } catch {
+        return;
+    }
+
+    const id = playerState?.MediaSource?.Id;
+    if (!id) return;
+
+    try {
+        const listIndex = childrenItemsContainer.querySelector(`.listItem[data-id="${id}"]:not([data-playlistitemid]) > .listItem-indexnumberleft`);
+
+        if (listIndex) {
+            import('components/remotecontrol/remotecontrol.scss');
+
+            const listBody = listIndex.nextElementSibling;
+            if (!listBody) return;
+
+            const listIndexRect = listIndex.getBoundingClientRect();
+            const marginRight = parseFloat(getComputedStyle(listIndex).marginRight);
+            const listItemRect = listIndex.parentElement.getBoundingClientRect();
+            const range = document.createRange();
+            range.selectNodeContents(listIndex);
+            const glyphRect = range.getBoundingClientRect();
+            const glyphCenterOffset = (glyphRect.top + glyphRect.height / 2) - (listItemRect.top + listItemRect.height / 2);
+
+            const img = document.createElement('div');
+            img.className = 'listItemImage playlistIndexIndicatorImage playlistIndexIndicatorImage-small';
+            img.style.width = `${listIndexRect.width}px`;
+            img.style.marginRight = `${marginRight}px`;
+            img.style.transform = `translateY(${glyphCenterOffset}px)`;
+            img.classList.toggle('playlistIndexIndicatorPausedImage', playbackManager.paused());
+
+            img.appendChild(listIndex);
+            listBody.parentElement.insertBefore(img, listBody);
+        }
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+function removeIndicatorImage(childrenItemsContainer) {
+    try {
+        childrenItemsContainer ??= document.querySelector('#itemDetailPage:not(.hide) #listChildrenCollapsible .itemsContainer');
+        if (!childrenItemsContainer) return;
+
+        const img = childrenItemsContainer.querySelector('.listItem:not([data-playlistitemid]) > .listItemImage.playlistIndexIndicatorImage');
+        const listIndex = img?.firstElementChild;
+
+        if (!img || !listIndex) return;
+
+        img.parentElement.insertBefore(listIndex, img);
+        img.remove();
+
+        const listBody = listIndex.nextElementSibling;
+        if (listBody) {
+            listBody.classList.add('listItemBody-noleftpadding');
+        }
+    } catch (error) {
+        console.error(error);
+    }
+}
+
+/**
+ * @param { { type: 'pause' | 'unpause'| 'playbackstart' | 'playbackstop' | 'playbackcancelled' } } evtType
+ * @returns {void}
+ */
+function onPlayerStateChange(evtType) {
+    const { type } = evtType;
+
+    if (type === 'playbackstop' || type === 'playbackcancelled') {
+        removeIndicatorImage();
+        return;
+    }
+
+    if (type === 'pause' || type === 'unpause') {
+        const img = document.querySelector('#itemDetailPage:not(.hide) #listChildrenCollapsible .itemsContainer .listItem:not([data-playlistitemid]) > .listItemImage.playlistIndexIndicatorImage');
+        if (!img) return;
+
+        img.classList.toggle('playlistIndexIndicatorPausedImage', playbackManager.paused());
+        return;
+    }
+
+    if (type === 'playbackstart') {
+        removeIndicatorImage();
+        addIndicatorImage();
+    }
+}
+
+function addIndicatorImageEventListener(player) {
+    ['pause', 'unpause', 'playbackstart', 'playbackstop'].forEach((evtType)=>{
+        Events.on(player, evtType, onPlayerStateChange);
+    });
+    Events.on(playbackManager, 'playbackcancelled', onPlayerStateChange);
+}
+
+function removeIndicatorImageEventListener(player) {
+    ['pause', 'unpause', 'playbackstart', 'playbackstop'].forEach((evtType)=>{
+        Events.off(player, evtType, onPlayerStateChange);
+    });
+    Events.off(playbackManager, 'playbackcancelled', onPlayerStateChange);
+}
+
+/**
+ * @param { {} | null } newPlayer
+ * @param { {} | undefined | null } previousPlayer
+ */
+function updateIndicatorImageEventListener(newPlayer, previousPlayer) {
+    console.log('Debug:updateIndicatorImageEventListener', !!newPlayer, !!previousPlayer);
+
+    if (newPlayer && newPlayer.id === 'htmlaudioplayer') {
+        addIndicatorImageEventListener(newPlayer);
+    }
+
+    if (previousPlayer && previousPlayer.id === 'htmlaudioplayer') {
+        removeIndicatorImageEventListener(previousPlayer);
+    }
+}
+
 function renderBackdrop(page, item) {
     if (!layoutManager.mobile && dom.getWindowSize().innerWidth >= 1000) {
         const isBannerEnabled = !layoutManager.tv && userSettings.detailsBanner();
@@ -1515,6 +1640,10 @@ function renderChildren(page, item) {
             }];
             renderCollectionItems(page, item, collectionItemTypes, result.Items);
         }
+
+        if (item.Type === 'MusicAlbum') {
+            addIndicatorImage(childrenItemsContainer);
+        }
     });
 
     let childrenTitle = globalize.translate('Items');
@@ -2084,9 +2213,10 @@ export default function (view, params) {
         });
     }
 
-    function onPlayerChange() {
+    function onPlayerChange(evtType, newPlayer, newTarget, previousPlayer) {
         renderTrackSelections(view, self, currentItem);
         setTrailerButtonVisibility(view, currentItem);
+        updateIndicatorImageEventListener(newPlayer, previousPlayer);
     }
 
     function onUserDataChanged({ Data }) {
@@ -2155,6 +2285,12 @@ export default function (view, params) {
             Events.on(playbackManager, 'playerchange', onPlayerChange);
 
             itemShortcuts.on(view.querySelector('.nameContainer'));
+
+            const player = playbackManager.getCurrentPlayer();
+            if (player?.id === 'htmlaudioplayer') {
+                addIndicatorImage(view); // when view is hidden once but not destroyed.
+                addIndicatorImageEventListener(player);
+            }
         });
         view.addEventListener('viewbeforehide', function () {
             itemShortcuts.off(view.querySelector('.nameContainer'));
@@ -2162,6 +2298,12 @@ export default function (view, params) {
             self._unsubscribeUserData = null;
             Events.off(playbackManager, 'playerchange', onPlayerChange);
             libraryMenu.setTransparentMenu(false);
+
+            const player = playbackManager.getCurrentPlayer();
+            if (player?.id === 'htmlaudioplayer') {
+                removeIndicatorImage(view);
+                removeIndicatorImageEventListener(player);
+            }
         });
         view.addEventListener('viewdestroy', function () {
             unmount(self);
