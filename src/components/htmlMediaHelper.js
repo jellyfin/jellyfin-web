@@ -1,4 +1,5 @@
 import { Events as HlsEvents, ErrorTypes as HlsErrorTypes } from 'hls.js/dist/hls.js';
+import hlsWorkerUrl from 'hls.js/dist/hls.worker.js?url';
 
 import appSettings from '../scripts/settings/appSettings';
 import browser from '../scripts/browser';
@@ -8,13 +9,14 @@ import { MediaError } from 'types/mediaError';
 /**
  * Lazy-loads hls.js and applies the shared default configuration.
  *
- * The worker is loaded from the standalone `hls.worker.js` build, emitted as an asset by webpack.
+ * The worker is loaded from the standalone `hls.worker.js` build, emitted as a separate asset by the
+ * bundler (`?url` import).
  * Without `workerPath`, hls.js builds an inline worker by stringifying its own UMD wrapper, which
- * breaks once webpack has wrapped and rewritten that code.
+ * breaks once the bundler has wrapped and rewritten that code.
  */
 export function requireHlsPlayer() {
     return import('hls.js/dist/hls.js').then(({ default: hls }) => {
-        hls.DefaultConfig.workerPath = new URL('hls.js/dist/hls.worker.js', import.meta.url).toString();
+        hls.DefaultConfig.workerPath = hlsWorkerUrl;
         hls.DefaultConfig.lowLatencyMode = false;
         hls.DefaultConfig.backBufferLength = Infinity;
         // deprecated with no viable replacement

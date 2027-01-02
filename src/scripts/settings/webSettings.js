@@ -34,8 +34,8 @@ export function getIncludeCorsCredentials() {
 }
 
 export function getMultiServer() {
-    // Enable multi-server support when served by webpack
-    if (__WEBPACK_SERVE__) {
+    // Enable multi-server support in development builds
+    if (import.meta.env.DEV) {
         return Promise.resolve(true);
     }
 

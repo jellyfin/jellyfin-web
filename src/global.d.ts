@@ -1,3 +1,5 @@
+/// <reference types="vite/client" />
+
 export declare global {
     import { ApiClient, Events } from 'jellyfin-apiclient';
     import type { BaseItemDto } from '@jellyfin/sdk/lib/generated-client/models/base-item-dto';
@@ -123,5 +125,4 @@ export declare global {
     const __PACKAGE_JSON_NAME__: string;
     const __PACKAGE_JSON_VERSION__: string;
     const __USE_SYSTEM_FONTS__: boolean;
-    const __WEBPACK_SERVE__: boolean;
 }

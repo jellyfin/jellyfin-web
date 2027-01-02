@@ -8,7 +8,15 @@ interface ThemeCssProps {
     dashboard?: boolean
 }
 
-const getThemeUrl = (id: string) => `themes/${id}/theme.css`;;
+// Vite compiles each theme to its own stylesheet, which builds emit as `themes/<id>/theme.css`
+const THEME_URLS = import.meta.glob<string>('../themes/*/theme.scss', {
+    eager: true,
+    import: 'default',
+    query: '?url'
+});
+
+// Themes that are not bundled (e.g. added to config.json by an admin) use the path they always had
+const getThemeUrl = (id: string) => THEME_URLS[`../themes/${id}/theme.scss`] ?? `themes/${id}/theme.css`;
 
 const DEFAULT_THEME_URL = getThemeUrl(getDefaultTheme().id);
 

@@ -1,7 +1,5 @@
-// Load the polyfills before anything else. This file must stay free of JSX: TypeScript hoists the
-// synthetic `react/jsx-runtime` import above every other import of a module that uses JSX, and
-// React 18 calls `Symbol.for` as soon as it loads, which throws in browsers without a native Symbol
-// (Chrome < 38) when core-js has not run yet.
+// Apply the browser patches before anything else. Polyfills are not needed here: the legacy
+// build loads them in a separate chunk that runs before this entry.
 import '@/lib/legacy';
 
 import React from 'react';

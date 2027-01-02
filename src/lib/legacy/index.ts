@@ -1,15 +1,7 @@
-import 'core-js/stable';
-import 'regenerator-runtime/runtime';
+// ECMAScript and DOM API polyfills are added by @vitejs/plugin-legacy (see vite.config.mts).
 import './jquery';
-import 'element-closest-polyfill';
-import 'fast-text-encoding';
-import 'intersection-observer';
-import 'classlist.js';
-import 'whatwg-fetch';
-import 'abortcontroller-polyfill'; // requires fetch
-import 'resize-observer-polyfill';
-import 'proxy-polyfill';
 
+// These patches adjust browser behavior rather than supplying missing APIs, so every build needs them.
 import './domParserTextHtml';
 import './elementAppendPrepend';
 import './focusPreventScroll';

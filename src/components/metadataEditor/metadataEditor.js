@@ -26,7 +26,7 @@ import '../../styles/flexstyles.scss';
 import './style.scss';
 import toast from '../toast/toast';
 import { appRouter } from '../router/appRouter';
-import template from './metadataEditor.template.html';
+import template from './metadataEditor.template.html?raw';
 
 let currentContext;
 let metadataEditorInfo;

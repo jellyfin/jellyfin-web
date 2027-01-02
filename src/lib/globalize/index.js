@@ -1,9 +1,11 @@
 import isEmpty from 'lodash-es/isEmpty';
 
 import { EventType } from 'constants/eventType';
+import { normalizeLocaleCode } from 'constants/locales';
 import { currentSettings as userSettings } from 'scripts/settings/userSettings';
 import Events from 'utils/events';
 import { updateLocale } from 'utils/dateFnsLocale';
+import { importStrings } from 'utils/moduleLoaders';
 
 const Direction = {
     rtl: 'rtl',
@@ -147,7 +149,7 @@ function ensureTranslation(translationInfo, culture) {
 }
 
 export function normalizeLocaleName(culture) {
-    return culture.replace('_', '-').toLowerCase();
+    return normalizeLocaleCode(culture);
 }
 
 function getDictionary(module, locale) {
@@ -214,8 +216,9 @@ function loadTranslation(translations, lang) {
 
         const url = filtered[0].path;
 
-        import(/* webpackChunkName: "[request]" */ `../../strings/${url}`).then((fileContent) => {
-            resolve(fileContent);
+        importStrings(url).then((fileContent) => {
+            // Keys that are not valid identifiers (e.g. `LogLevel.Information`) exist only on the default export
+            resolve(fileContent.default);
         }).catch(() => {
             resolve({});
         });

@@ -59,7 +59,7 @@ Jellyfin Web is the frontend used for most of the clients available for end user
    npm install
    ```
 
-3. Run the web client with webpack for local development.
+3. Run the web client with the Vite development server.
 
    ```sh
    npm start
