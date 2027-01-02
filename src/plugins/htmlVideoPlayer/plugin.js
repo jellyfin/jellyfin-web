@@ -337,6 +337,18 @@ export class HtmlVideoPlayer {
      * @type {number | null | undefined}
      */
     #currentTime;
+    /**
+     * @type {TextTrack | null | undefined}
+     */
+    #pipSubtitleTrack;
+    /**
+     * @type {TextTrack | null | undefined}
+     */
+    #pipSecondarySubtitleTrack;
+    /**
+     * @type {boolean | undefined}
+     */
+    #pipSubtitleEventsBound;
 
     /**
      * @private (used in other files)
@@ -2255,7 +2267,94 @@ export class HtmlVideoPlayer {
     }
 
     togglePictureInPicture() {
+        this.#bindPictureInPictureSubtitleEvents();
+
         return this.setPictureInPictureEnabled(!this.isPictureInPictureEnabled());
+    }
+
+    /**
+     * Subtitles rendered as DOM overlays are not visible in the
+     * picture-in-picture window, so mirror them into native text
+     * tracks while picture-in-picture is active.
+     *
+     * @private
+     */
+    #bindPictureInPictureSubtitleEvents() {
+        const mediaElement = this.#mediaElement;
+        if (!mediaElement || this.#pipSubtitleEventsBound) {
+            return;
+        }
+
+        this.#pipSubtitleEventsBound = true;
+        mediaElement.addEventListener('enterpictureinpicture', () => {
+            this.#setPictureInPictureSubtitleTracks(true);
+        });
+        mediaElement.addEventListener('leavepictureinpicture', () => {
+            this.#setPictureInPictureSubtitleTracks(false);
+        });
+    }
+
+    /**
+     * @private
+     */
+    #setPictureInPictureSubtitleTracks(enabled) {
+        this.#pipSubtitleTrack = this.#updatePictureInPictureSubtitleTrack(
+            this.#pipSubtitleTrack,
+            this.#currentTrackEvents,
+            enabled
+        );
+        this.#pipSecondarySubtitleTrack = this.#updatePictureInPictureSubtitleTrack(
+            this.#pipSecondarySubtitleTrack,
+            this.#currentSecondaryTrackEvents,
+            enabled
+        );
+    }
+
+    /**
+     * @private
+     */
+    #updatePictureInPictureSubtitleTrack(existingTrack, trackEvents, enabled) {
+        if (!enabled) {
+            if (existingTrack) {
+                existingTrack.mode = 'disabled';
+            }
+            return existingTrack;
+        }
+
+        if (!trackEvents || !trackEvents.length) {
+            return existingTrack;
+        }
+
+        const mediaElement = this.#mediaElement;
+        if (!mediaElement) {
+            return existingTrack;
+        }
+
+        let track = existingTrack;
+        if (!track) {
+            track = mediaElement.addTextTrack('subtitles', 'jellyfin-pip-subtitles', 'und');
+        }
+
+        // (Re)fill the track with the current subtitle events
+        while (track.cues.length) {
+            track.removeCue(track.cues[0]);
+        }
+
+        const offset = getSubtitleTimeOffset(this._currentPlayOptions, this.#currentTrackOffset);
+        for (const event of trackEvents) {
+            const start = (event.StartPositionTicks / 10000000) - offset;
+            const end = (event.EndPositionTicks / 10000000) - offset;
+            if (isValidDuration(start) && isValidDuration(end)) {
+                track.addCue(new VTTCue(
+                    Math.max(start, 0),
+                    Math.max(end, 0),
+                    normalizeTrackEventText(event.Text, false)
+                ));
+            }
+        }
+
+        track.mode = 'showing';
+        return track;
     }
 
     toggleAirPlay() {
