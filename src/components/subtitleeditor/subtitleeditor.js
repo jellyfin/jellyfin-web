@@ -263,19 +263,32 @@ function renderSearchResults(context, results) {
 async function searchForSubtitles(context, language) {
     userSettings.set('subtitleeditor-language', language);
 
+    context.querySelector('.noSearchResults').classList.add('hide');
+    context.querySelector('.searchError').classList.add('hide');
+
     loading.show();
 
-    const api = ServerConnections.getApi(currentItem.ServerId);
-    const { data: results } = await getSubtitleApi(api).searchRemoteSubtitles({
-        itemId: currentItem.Id,
-        language
-    });
+    try {
+        const api = ServerConnections.getApi(currentItem.ServerId);
+        const { data: results } = await getSubtitleApi(api).searchRemoteSubtitles({
+            itemId: currentItem.Id,
+            language
+        });
 
-    renderSearchResults(context, results);
+        renderSearchResults(context, results);
+    } catch (error) {
+        console.error('Failed to search for subtitles', error);
+        context.querySelector('.subtitleResults').innerHTML = '';
+        context.querySelector('.searchError').classList.remove('hide');
+        toast(globalize.translate('SubtitleSearchError'));
+    } finally {
+        loading.hide();
+    }
 }
 
 function reload(context, item) {
     context.querySelector('.noSearchResults').classList.add('hide');
+    context.querySelector('.searchError').classList.add('hide');
 
     currentItem = item;
 

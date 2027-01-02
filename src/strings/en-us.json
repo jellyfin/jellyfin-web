@@ -1649,6 +1649,7 @@
     "SubtitleMagenta": "Magenta",
     "SubtitleOffset": "Subtitle Offset",
     "SubtitleRed": "Red",
+    "SubtitleSearchError": "Failed to search for subtitles. Please try again.",
     "Subtitles": "Subtitles",
     "SubtitleVerticalPositionHelp": "Line number where text appears. Positive numbers indicate top down. Negative numbers indicate bottom up.",
     "SubtitleWhite": "White",
