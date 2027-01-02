@@ -375,6 +375,10 @@ export function show(options: Options) {
             console.warn('DialogHelper.open error', e);
         });
 
+        // The polyfill upgrades emby-button elements asynchronously, and the
+        // upgrade changes their size, so upgrade them now before measuring
+        window.CustomElements?.upgradeSubtree(dlg);
+
         const pos = options.positionTo && dialogOptions.size !== 'fullscreen' ? getPosition(options.positionTo, options, dlg) : null;
 
         if (pos) {
