@@ -2,7 +2,7 @@ import { Credentials } from 'jellyfin-apiclient';
 
 import { appHost } from 'components/apphost';
 import appSettings from 'scripts/settings/appSettings';
-import { setUserInfo } from 'scripts/settings/userSettings';
+import { setApiProvider, setUserInfo } from 'scripts/settings/userSettings';
 import { detectBitrate } from 'utils/bitrateTest';
 import Dashboard from 'utils/dashboard';
 import Events from 'utils/events';
@@ -149,10 +149,15 @@ const credentialProvider = new Credentials();
 
 const capabilities = Dashboard.capabilities(appHost);
 
-export default new ServerConnections(
+const serverConnections = new ServerConnections(
     credentialProvider,
     () => appHost.appName(),
     () => appHost.appVersion(),
     () => appHost.deviceName(),
     () => appHost.deviceId(),
     capabilities);
+
+// Inject Api resolution into userSettings (avoids a userSettings -> ServerConnections import cycle)
+setApiProvider(serverId => serverConnections.getApi(serverId));
+
+export default serverConnections;
