@@ -114,6 +114,7 @@
 - [TheDreadPirate](https://github.com/thedreaddpirate)
 - [bymoxb](https://github.com/bymoxb)
 - [maxileith](https://github.com/maxileith)
+- [ShirayukiRin](https://github.com/ShirayukiRin)
 
 ## Emby Contributors
 

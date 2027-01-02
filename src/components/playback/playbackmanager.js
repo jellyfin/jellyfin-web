@@ -3568,7 +3568,8 @@ export class PlaybackManager {
 
             const errorOccurred = displayErrorCode && typeof (displayErrorCode) === 'string';
 
-            const nextItem = self._playNextAfterEnded && !errorOccurred ? self._playQueueManager.getNextItemInfo() : null;
+            const useQueue = streamInfo?.item?.MediaType !== MediaType.Book;
+            const nextItem = useQueue && self._playNextAfterEnded && !errorOccurred ? self._playQueueManager.getNextItemInfo() : null;
 
             const nextMediaType = (nextItem ? nextItem.item.MediaType : null);
 
@@ -3594,7 +3595,7 @@ export class PlaybackManager {
 
             state.NextItem = playbackStopInfo.nextItem;
 
-            if (!nextItem) {
+            if (useQueue && !nextItem) {
                 self._playQueueManager.reset();
             }
 
