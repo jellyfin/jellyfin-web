@@ -672,6 +672,46 @@ export class UserSettings {
     }
 
     /**
+     * Get cached CFI locations.
+     * @param {string} mediaSourceId - Media source ID.
+     * @param {string} eTag - ETag to invalidate the cache when the file changes.
+     * @return {Array|undefined} CFI locations unless they are missing or stale.
+     */
+    getBookPlayerLocations(mediaSourceId, eTag) {
+        const settings = JSON.parse(this.get('bookPlayerLocations', false) || '{}');
+        const cache = settings[mediaSourceId];
+
+        if (cache === undefined) {
+            console.debug(`cache miss for CFI locations: ${mediaSourceId}`);
+            return undefined;
+        }
+
+        if (cache.eTag !== eTag) {
+            console.debug(`invalidating cache due to media changes: ${mediaSourceId} ${eTag}`);
+            delete settings[mediaSourceId];
+            this.set('bookPlayerLocations', JSON.stringify(settings), false);
+            return undefined;
+        }
+
+        console.debug(`found locations for book: ${mediaSourceId} ${cache.locations.length}`);
+        return cache.locations;
+    }
+
+    /**
+     * Set book player CFI locations.
+     * @param {string} mediaSourceId - Media source ID.
+     * @param {string} eTag - ETag to invalidate the cache when the file changes.
+     * @param {Array} locations - CFI locations for an EPUB file.
+     */
+    setBookPlayerLocations(mediaSourceId, eTag, locations) {
+        console.debug(`caching CFI locations for book: ${mediaSourceId}`);
+
+        const settings = JSON.parse(this.get('bookPlayerLocations', false) || '{}');
+        settings[mediaSourceId] = { eTag, locations };
+        return this.set('bookPlayerLocations', JSON.stringify(settings), false);
+    }
+
+    /**
      * Set filter.
      * @param {string} key - Filter key.
      * @param {string} value - Filter value.
@@ -747,6 +787,8 @@ export const getSubtitleAppearanceSettings = currentSettings.getSubtitleAppearan
 export const setSubtitleAppearanceSettings = currentSettings.setSubtitleAppearanceSettings.bind(currentSettings);
 export const getComicsPlayerSettings = currentSettings.getComicsPlayerSettings.bind(currentSettings);
 export const setComicsPlayerSettings = currentSettings.setComicsPlayerSettings.bind(currentSettings);
+export const getBookPlayerLocations = currentSettings.getBookPlayerLocations.bind(currentSettings);
+export const setBookPlayerLocations = currentSettings.setBookPlayerLocations.bind(currentSettings);
 export const setFilter = currentSettings.setFilter.bind(currentSettings);
 export const getFilter = currentSettings.getFilter.bind(currentSettings);
 export const customCss = currentSettings.customCss.bind(currentSettings);
