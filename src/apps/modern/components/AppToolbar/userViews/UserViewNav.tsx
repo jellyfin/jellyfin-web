@@ -17,7 +17,6 @@ import { isDetailsPath, isLibraryPath } from 'apps/modern/features/libraries/uti
 import { appRouter } from 'components/router/appRouter';
 import { useUserViews } from 'hooks/api/useUserViews';
 import { useApi } from 'hooks/useApi';
-import useCurrentTab from 'hooks/useCurrentTab';
 import { useWebConfig } from 'hooks/useWebConfig';
 import globalize from 'lib/globalize';
 
@@ -29,24 +28,23 @@ const MAX_USER_VIEWS_XL = 8;
 
 const OVERFLOW_MENU_ID = 'user-view-overflow-menu';
 
-const HOME_PATH = '/home';
+const FAVORITES_PATH = '/favorites';
 const LIST_PATH = '/list';
 
 const getCurrentUserView = (
     userViews: BaseItemDto[] | undefined,
     pathname: string,
     libraryId: string | null,
-    collectionType: string | null,
-    tab: number
+    collectionType: string | null
 ) => {
-    const isUserViewPath = isDetailsPath(pathname) || isLibraryPath(pathname) || [HOME_PATH, LIST_PATH].includes(pathname);
+    const isUserViewPath = isDetailsPath(pathname) || isLibraryPath(pathname) || [FAVORITES_PATH, LIST_PATH].includes(pathname);
     if (!isUserViewPath) return undefined;
 
     if (collectionType === CollectionType.Livetv) {
         return userViews?.find(({ CollectionType: type }) => type === CollectionType.Livetv);
     }
 
-    if (pathname === HOME_PATH && tab === 1) {
+    if (pathname === FAVORITES_PATH) {
         return MetaView.Favorites;
     }
 
@@ -60,7 +58,6 @@ const UserViewNav = () => {
     const itemId = searchParams.get('id') || undefined;
     const libraryId = searchParams.get('topParentId') || searchParams.get('parentId');
     const collectionType = searchParams.get('collectionType');
-    const { activeTab } = useCurrentTab();
     const { menuLinks } = useWebConfig();
 
     const isExtraLargeScreen = useMediaQuery((t: Theme) => t.breakpoints.up('xl'));
@@ -116,8 +113,8 @@ const UserViewNav = () => {
     }, []);
 
     const currentUserView = useMemo(() => (
-        getCurrentUserView(userViews?.Items, location.pathname, libraryId || ancestorLibraryId, collectionType, activeTab)
-    ), [ activeTab, collectionType, libraryId, ancestorLibraryId, location.pathname, userViews ]);
+        getCurrentUserView(userViews?.Items, location.pathname, libraryId || ancestorLibraryId, collectionType)
+    ), [ collectionType, libraryId, ancestorLibraryId, location.pathname, userViews ]);
 
     if (isPending) return null;
 
@@ -128,7 +125,7 @@ const UserViewNav = () => {
                 color={(currentUserView?.Id === MetaView.Favorites.Id) ? 'primary' : 'inherit'}
                 startIcon={<Favorite />}
                 component={Link}
-                to='/home?tab=1'
+                to={FAVORITES_PATH}
             >
                 {globalize.translate(MetaView.Favorites.Name)}
             </Button>

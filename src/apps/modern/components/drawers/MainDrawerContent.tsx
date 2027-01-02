@@ -28,7 +28,7 @@ const MainDrawerContent = () => {
     const userViews = userViewsData?.Items || [];
     const webConfig = useWebConfig();
 
-    const isHomeSelected = location.pathname === '/home' && (!location.search || location.search === '?tab=0');
+    const isHomeSelected = location.pathname === '/home';
 
     return (
         <>
@@ -46,7 +46,7 @@ const MainDrawerContent = () => {
                     </ListItemLink>
                 </ListItem>
                 <ListItem disablePadding>
-                    <ListItemLink to='/home?tab=1'>
+                    <ListItemLink to='/favorites' selected={location.pathname === '/favorites'}>
                         <ListItemIcon>
                             <Favorite />
                         </ListItemIcon>

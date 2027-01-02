@@ -13,7 +13,7 @@ import { queryClient } from 'utils/query/queryClient';
 import { history } from 'RootAppRouter';
 
 /** Pages of "no return" (when "Go back" should behave differently, probably quitting the application). */
-const START_PAGE_PATHS = ['/home', '/login', '/selectserver'];
+const START_PAGE_PATHS = ['/home', '/favorites', '/login', '/selectserver'];
 
 /** Pages that do not require a user to be logged in to view. */
 export const PUBLIC_PATHS = [
