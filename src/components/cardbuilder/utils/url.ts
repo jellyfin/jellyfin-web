@@ -143,6 +143,15 @@ export function getCardImageUrl({
         imgType = ImageType.Backdrop;
         imgTag = item.ParentBackdropImageTags[0];
         itemId = item.ParentBackdropItemId;
+    } else if (skipEpisodeParentPoster && item.SeriesPrimaryImageTag) {
+        // Landscape episode cards prefer a thumb or backdrop, but the poster beats a blank card
+        imgType = ImageType.Primary;
+        imgTag = item.SeriesPrimaryImageTag;
+        itemId = item.SeriesId;
+    } else if (skipEpisodeParentPoster && item.ParentPrimaryImageTag) {
+        imgType = ImageType.Primary;
+        imgTag = item.ParentPrimaryImageTag;
+        itemId = item.ParentPrimaryImageItemId;
     }
     /* eslint-enable sonarjs/no-duplicated-branches */
 
