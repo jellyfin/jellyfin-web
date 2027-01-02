@@ -5,6 +5,7 @@ import debounce from 'lodash-es/debounce';
 import Screenfull from 'screenfull';
 
 import { useCustomSubtitles } from 'apps/legacy/features/playback/utils/subtitleStyles';
+import loading from '@/components/loading/loading';
 import subtitleAppearanceHelper from 'components/subtitlesettings/subtitleappearancehelper';
 import { AppFeature } from 'constants/appFeature';
 import { PluginType } from 'constants/pluginType';
@@ -15,7 +16,6 @@ import { MediaError } from 'types/mediaError';
 import browser from '../../scripts/browser';
 import appSettings from '../../scripts/settings/appSettings';
 import { appHost } from '../../components/apphost';
-import loading from '../../components/loading/loading';
 import dom from '../../utils/dom';
 import { playbackManager } from '../../components/playback/playbackmanager';
 import { appRouter } from '../../components/router/appRouter';
@@ -337,6 +337,10 @@ export class HtmlVideoPlayer {
      * @type {number | null | undefined}
      */
     #currentTime;
+    /**
+     * @type {number | undefined}
+     */
+    #loadingTimeout;
 
     /**
      * @private (used in other files)
@@ -1167,11 +1171,20 @@ export class HtmlVideoPlayer {
     };
 
     onWaiting = () => {
+        if (this._currentPlayOptions?.fullscreen) {
+            this.#loadingTimeout = setTimeout(() => {
+                loading.show();
+            }, 500);
+        }
         Events.trigger(this, 'waiting');
     };
 
     onCanPlay = () => {
-        Events.trigger(this, 'canplay');
+        if (this.#loadingTimeout) {
+            clearTimeout(this.#loadingTimeout);
+            this.#loadingTimeout = undefined;
+        }
+        loading.hide();
     };
 
     /**
