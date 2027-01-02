@@ -15,7 +15,7 @@ import AppHeader from 'components/AppHeader';
 import Backdrop from 'components/Backdrop';
 import layoutManager from 'components/layoutManager';
 import BangRedirect from 'components/router/BangRedirect';
-import { createRouterHistory } from 'components/router/routerHistory';
+import { history } from 'components/router/routerHistory';
 import appTheme from 'themes';
 import { ThemeStorageManager } from 'themes/themeStorageManager';
 
@@ -34,7 +34,7 @@ const router = createHashRouter([
     }
 ]);
 
-export const history = createRouterHistory(router);
+history.attachRouter(router);
 
 export default function RootAppRouter() {
     return <RouterProvider router={router} />;

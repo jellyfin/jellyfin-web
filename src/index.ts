@@ -163,6 +163,11 @@ async function loadPlugins() {
     console.groupCollapsed('loading installed plugins');
     console.dir(pluginManager);
 
+    // Load the plugin dependencies while fetching the plugin list, so that they are ready before
+    // any plugin registered via `window` is created and those plugins keep registering first
+    const dependenciesLoaded = pluginManager.loadDependencies()
+        .catch((err: unknown) => console.warn('failed loading plugin dependencies', err));
+
     let list = await getPlugins();
     if (!appHost.supports(AppFeature.RemoteControl)) {
         // Disable remote player plugins if not supported
@@ -177,6 +182,8 @@ async function loadPlugins() {
     if (window.NativeShell) {
         list = list.concat(window.NativeShell.getPlugins());
     }
+
+    await dependenciesLoaded;
 
     try {
         await Promise.all(list.map(plugin => pluginManager.loadPlugin(plugin)));
