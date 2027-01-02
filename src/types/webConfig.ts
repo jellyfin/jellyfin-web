@@ -2,7 +2,7 @@ export interface Theme {
     name: string
     default?: boolean;
     id: string
-    color: string
+    color?: string
 }
 
 export interface MenuLink {
