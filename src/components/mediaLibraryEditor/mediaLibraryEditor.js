@@ -137,7 +137,7 @@ function getFolderHtml(pathInfo, index) {
     }
 
     html += '</div>';
-    html += `<button type="button" is="paper-icon-button-light" class="listItemButton btnRemovePath" data-index="${index}"><span class="material-icons remove_circle" aria-hidden="true"></span></button>`;
+    html += `<button type="button" is="paper-icon-button-light" class="listItemButton btnRemovePath" data-index="${index}" title="${globalize.translate('ButtonRemove')}"><span class="material-icons remove_circle" aria-hidden="true"></span></button>`;
     html += '</div>';
     return html;
 }
