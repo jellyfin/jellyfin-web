@@ -42,7 +42,7 @@ viewContainer.setOnBeforeChange(function (newView, isRestored, options) {
 /** Sets the title that is defined in the HTML of a view, like the Page component does for React pages. */
 function setInitialDocumentTitle(view) {
     // The title of the tab can be different from the title in the header, i.e. if the header displays the logo
-    const title = view.getAttribute('data-document-title') || view.getAttribute('data-title');
+    const title = view.dataset.documentTitle || view.dataset.title;
 
     // A dash leaves the header blank, so it is not a title
     viewManager.setDocumentTitle(view, title === '-' ? '' : title);
