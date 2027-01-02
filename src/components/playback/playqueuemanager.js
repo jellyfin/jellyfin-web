@@ -1,11 +1,23 @@
 import { randomInt } from '../../utils/number.ts';
 
 let currentId = 0;
-function addUniquePlaylistItemId(item) {
-    if (!item.PlaylistItemId) {
-        item.PlaylistItemId = 'playlistItem' + currentId;
-        currentId++;
-    }
+function createPlaylistItems(items, playlist = []) {
+    const usedIds = new Set(playlist.map(item => item.PlaylistItemId));
+    const incomingIds = new Set(items.map(item => item.PlaylistItemId));
+
+    return items.map(item => {
+        if (item.PlaylistItemId && !usedIds.has(item.PlaylistItemId)) {
+            usedIds.add(item.PlaylistItemId);
+            return item;
+        }
+
+        // The server can return the same PlaylistItemId for multiple occurrences of a track.
+        let id;
+        do {
+            id = 'playlistItem' + currentId++;
+        } while (usedIds.has(id) || incomingIds.has(id));
+        return { ...item, PlaylistItemId: id };
+    });
 }
 
 function findPlaylistIndex(playlistItemId, list) {
@@ -30,23 +42,25 @@ class PlayQueueManager {
         return this._playlist.slice(0);
     }
 
+    preparePlaylist(items, startIndex = -1) {
+        const playlist = createPlaylistItems(items);
+        return {
+            item: playlist[startIndex],
+            start: () => {
+                this._playlist = playlist;
+                this._repeatMode = 'RepeatNone';
+                this.setPlaylistIndex(startIndex);
+            }
+        };
+    }
+
     setPlaylist(items) {
-        items = items.slice(0);
-
-        for (let i = 0, length = items.length; i < length; i++) {
-            addUniquePlaylistItemId(items[i]);
-        }
-
-        this._currentPlaylistItemId = null;
-        this._playlist = items;
-        this._repeatMode = 'RepeatNone';
+        this.preparePlaylist(items).start();
     }
 
     queue(items) {
-        for (let i = 0, length = items.length; i < length; i++) {
-            addUniquePlaylistItemId(items[i]);
-
-            this._playlist.push(items[i]);
+        for (const item of createPlaylistItems(items, this._playlist)) {
+            this._playlist.push(item);
         }
     }
 
@@ -85,10 +99,6 @@ class PlayQueueManager {
     }
 
     queueNext(items) {
-        for (let i = 0, length = items.length; i < length; i++) {
-            addUniquePlaylistItemId(items[i]);
-        }
-
         let currentIndex = this.getCurrentPlaylistIndex();
 
         if (currentIndex === -1) {
@@ -97,7 +107,7 @@ class PlayQueueManager {
             currentIndex++;
         }
 
-        arrayInsertAt(this._playlist, currentIndex, items);
+        arrayInsertAt(this._playlist, currentIndex, createPlaylistItems(items, this._playlist));
     }
 
     getCurrentPlaylistIndex() {
