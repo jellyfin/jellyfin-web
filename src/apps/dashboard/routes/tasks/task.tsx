@@ -143,6 +143,7 @@ export const Component = () => {
     return (
         <Page
             id='scheduledTaskPage'
+            title={task.Name || undefined}
             className='mainAnimatedPage type-interior'
         >
             <ConfirmDialog

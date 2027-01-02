@@ -3,11 +3,13 @@ import globalize from 'lib/globalize';
 import 'elements/emby-tabs/emby-tabs';
 import 'elements/emby-button/emby-button';
 import 'elements/emby-scroller/emby-scroller';
+import viewManager from 'components/viewManager/viewManager';
 import LibraryMenu from 'scripts/libraryMenu';
 
 class HomeView extends TabbedView {
-    setTitle() {
+    setTitle(tabIndex) {
         LibraryMenu.setTitle(null);
+        viewManager.setDocumentTitle(this.view, tabIndex === 1 ? globalize.translate('Favorites') : '');
     }
 
     onPause() {

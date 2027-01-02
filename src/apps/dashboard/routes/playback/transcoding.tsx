@@ -161,7 +161,7 @@ export const Component = () => {
         <Page
             id='encodingSettingsPage'
             className='mainAnimatedPage type-interior'
-            title={globalize.translate('TitlePlayback')}
+            title={globalize.translate('Transcoding')}
         >
             <SimpleAlert
                 open={isAlertOpen}

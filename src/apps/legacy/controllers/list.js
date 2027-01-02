@@ -12,10 +12,48 @@ import { ServerConnections } from 'lib/jellyfin-apiclient';
 import 'elements/emby-itemscontainer/emby-itemscontainer';
 import 'elements/emby-scroller/emby-scroller';
 import LibraryMenu from 'scripts/libraryMenu';
+import { getItemTypeTitle } from 'utils/itemTitle';
 import { CollectionType } from '@jellyfin/sdk/lib/generated-client/models/collection-type';
 import { PersonKind } from '@jellyfin/sdk/lib/generated-client/models/person-kind';
 import { ItemSortBy } from '@jellyfin/sdk/lib/generated-client/models/item-sort-by';
 import { stopMultiSelect } from 'components/multiSelect/multiSelect';
+import viewManager from 'components/viewManager/viewManager';
+
+/** The collection types of sections that are not created by an administrator. */
+const BUILT_IN_SECTIONS = new Set([
+    CollectionType.Boxsets,
+    CollectionType.Folders,
+    CollectionType.Playlists
+]);
+
+/** The translation keys for the titles of lists that display all items of a type. */
+const LIST_TITLE_KEYS = new Map([
+    [ 'Audio', 'Songs' ],
+    [ 'Book', 'Books' ],
+    [ 'BoxSet', 'Collections' ],
+    [ 'Episode', 'Episodes' ],
+    [ 'LiveTVChannel', 'Channels' ],
+    [ 'Movie', 'Movies' ],
+    [ 'MusicAlbum', 'Albums' ],
+    [ 'MusicArtist', 'Artists' ],
+    [ 'MusicVideo', 'MusicVideos' ],
+    [ 'Person', 'People' ],
+    [ 'Photo', 'Photos' ],
+    [ 'PhotoAlbum', 'HeaderPhotoAlbums' ],
+    [ 'Playlist', 'Playlists' ],
+    [ 'Season', 'HeaderSeasons' ],
+    [ 'Series', 'Shows' ],
+    [ 'Studio', 'Studios' ],
+    [ 'Video', 'HeaderVideos' ],
+    [ 'Video,MusicVideo', 'HeaderVideos' ]
+]);
+
+/** Gets the title of the section that a list belongs to, or the type of the item that contains it. */
+function getSectionTitle(params, item) {
+    if (params.IsFavorite === 'true') return globalize.translate('Favorites');
+    if (params.type === 'tag') return globalize.translate('LabelTag');
+    return BUILT_IN_SECTIONS.has(item?.CollectionType) ? '' : getItemTypeTitle(item);
+}
 
 function getInitialLiveTvQuery(instance, params, startIndex = 0, limit = 300) {
     const query = {
@@ -655,7 +693,9 @@ class ItemsView {
         }
 
         function setTitle(item) {
-            LibraryMenu.setTitle(getTitle(item) || '');
+            const title = getTitle(item) || '';
+            LibraryMenu.setTitle(title);
+            viewManager.setDocumentTitle(view, title, getSectionTitle(params, item));
 
             if (item && item.CollectionType === CollectionType.Playlists) {
                 hideOrShowAll(view.querySelectorAll('.btnNewItem'), false);
@@ -709,36 +749,9 @@ class ItemsView {
                 return item.Name;
             }
 
-            if (params.type === 'Movie') {
-                return globalize.translate('Movies');
-            }
-
-            if (params.type === 'Series') {
-                return globalize.translate('Shows');
-            }
-
-            if (params.type === 'Season') {
-                return globalize.translate('Seasons');
-            }
-
-            if (params.type === 'Episode') {
-                return globalize.translate('Episodes');
-            }
-
-            if (params.type === 'MusicArtist') {
-                return globalize.translate('Artists');
-            }
-
-            if (params.type === 'MusicAlbum') {
-                return globalize.translate('Albums');
-            }
-
-            if (params.type === 'Audio') {
-                return globalize.translate('Songs');
-            }
-
-            if (params.type === 'Video') {
-                return globalize.translate('Videos');
+            const listTitleKey = LIST_TITLE_KEYS.get(params.type);
+            if (listTitleKey) {
+                return globalize.translate(listTitleKey);
             }
 
             if (params.tag) {

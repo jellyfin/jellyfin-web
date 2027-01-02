@@ -62,6 +62,7 @@ const ConnectionErrorPage: FC<ConnectionErrorPageProps> = ({
     return (
         <Page
             id='connectionErrorPage'
+            documentTitle={title}
             className='mainAnimatedPage standalonePage'
             isBackButtonEnabled={false}
             shouldAutoFocus

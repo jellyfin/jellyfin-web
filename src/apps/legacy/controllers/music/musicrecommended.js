@@ -13,6 +13,7 @@ import imageLoader from 'components/images/imageLoader';
 import layoutManager from 'components/layoutManager';
 import loading from 'components/loading/loading';
 import * as mainTabsManager from 'components/maintabsmanager';
+import viewManager from 'components/viewManager/viewManager';
 import { getItemQuery } from '@/hooks/useItem';
 import browser from 'scripts/browser';
 import dom from 'utils/dom';
@@ -395,10 +396,12 @@ export default function (view, params) {
                 queryClient.query(getItemQuery(api, parentId, userId)).then(item => {
                     view.setAttribute('data-title', item.Name);
                     libraryMenu.setTitle(item.Name);
+                    viewManager.setDocumentTitle(view, item.Name);
                 });
             } else {
                 view.setAttribute('data-title', globalize.translate('TabMusic'));
                 libraryMenu.setTitle(globalize.translate('TabMusic'));
+                viewManager.setDocumentTitle(view, globalize.translate('TabMusic'));
             }
         }
 

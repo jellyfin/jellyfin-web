@@ -166,6 +166,7 @@ const Home = () => {
         <div ref={element}>
             <Page
                 id='indexPage'
+                documentTitle={initialTabIndex === 1 ? globalize.translate('Favorites') : undefined}
                 className='mainAnimatedPage homePage libraryPage allLibraryPage pageWithAbsoluteTabs withTabs'
                 isBackButtonEnabled={false}
                 backDropType={[

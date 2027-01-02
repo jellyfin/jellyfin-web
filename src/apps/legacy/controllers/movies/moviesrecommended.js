@@ -15,6 +15,7 @@ import imageLoader from 'components/images/imageLoader';
 import layoutManager from 'components/layoutManager';
 import * as mainTabsManager from 'components/maintabsmanager';
 import { playbackManager } from 'components/playback/playbackmanager';
+import viewManager from 'components/viewManager/viewManager';
 import { getItemQuery } from '@/hooks/useItem';
 import dom from 'utils/dom';
 import globalize from 'lib/globalize';
@@ -391,10 +392,12 @@ export default function (view, params) {
                 queryClient.query(getItemQuery(api, parentId, userId)).then(item => {
                     view.setAttribute('data-title', item.Name);
                     libraryMenu.setTitle(item.Name);
+                    viewManager.setDocumentTitle(view, item.Name);
                 });
             } else {
                 view.setAttribute('data-title', globalize.translate('Movies'));
                 libraryMenu.setTitle(globalize.translate('Movies'));
+                viewManager.setDocumentTitle(view, globalize.translate('Movies'));
             }
         }
 

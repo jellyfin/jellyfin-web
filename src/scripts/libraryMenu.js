@@ -22,6 +22,7 @@ import browser from './browser';
 import imageHelper from '../utils/image';
 import { getMenuLinks } from '../scripts/settings/webSettings';
 import Dashboard, { pageClassOn } from '../utils/dashboard';
+import { setDefaultDocumentTitle } from '../utils/documentTitle';
 import Events from '../utils/events.ts';
 import { getParameterByName } from '../utils/url.ts';
 import datetime from '../scripts/datetime';
@@ -689,7 +690,6 @@ let navDrawerInstance;
 let mainDrawerButton;
 let headerHomeButton;
 let currentDrawerType;
-let documentTitle = 'Jellyfin';
 let pageTitleElement;
 let headerBackButton;
 let headerUserButton;
@@ -726,8 +726,7 @@ const fetchServerName = (_apiClient) => {
     _apiClient
         ?.getPublicSystemInfo()
         .then(({ ServerName }) => {
-            documentTitle = ServerName || documentTitle;
-            document.title = documentTitle;
+            setDefaultDocumentTitle(ServerName);
         })
         .catch(err => {
             console.error('[LibraryMenu] failed to fetch system info', err);
@@ -745,8 +744,6 @@ function setDefaultTitle () {
         pageTitleElement.style.backgroundImage = null;
         pageTitleElement.innerHTML = '';
     }
-
-    document.title = documentTitle;
 }
 
 function setTitle (title) {
@@ -771,8 +768,6 @@ function setTitle (title) {
         pageTitleElement.style.backgroundImage = null;
         pageTitleElement.innerText = html || '';
     }
-
-    document.title = title || documentTitle;
 }
 
 function setTransparentMenu (transparent) {

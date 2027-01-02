@@ -213,6 +213,7 @@ const UserNew = () => {
     return (
         <Page
             id='newUserPage'
+            title={globalize.translate('HeaderAddUser')}
             className='mainAnimatedPage type-interior'
         >
             <Toast

@@ -1,8 +1,12 @@
 import viewContainer from '../viewContainer';
 import focusManager from '../focusManager';
 import layoutManager from '../layoutManager';
+import { getSectionTitleKeys } from '../router/pathTitles';
+import globalize from '../../lib/globalize';
+import { setDocumentTitle } from '../../utils/documentTitle';
 
 let currentView;
+let currentPath;
 let dispatchPageEvents;
 
 viewContainer.setOnBeforeChange(function (newView, isRestored, options) {
@@ -35,6 +39,15 @@ viewContainer.setOnBeforeChange(function (newView, isRestored, options) {
     dispatchViewEvent(newView, eventDetail, 'viewbeforeshow');
 });
 
+/** Sets the title that is defined in the HTML of a view, like the Page component does for React pages. */
+function setInitialDocumentTitle(view) {
+    // The title of the tab can be different from the title in the header, i.e. if the header displays the logo
+    const title = view.dataset.documentTitle || view.dataset.title;
+
+    // A dash leaves the header blank, so it is not a title
+    viewManager.setDocumentTitle(view, title === '-' ? '' : title);
+}
+
 function onViewChange(view, options, isRestore) {
     const lastView = currentView;
     if (lastView) {
@@ -42,6 +55,8 @@ function onViewChange(view, options, isRestore) {
     }
 
     currentView = view;
+    currentPath = options.url.split('?')[0];
+    setInitialDocumentTitle(view);
 
     const eventDetail = getViewEventDetail(view, options, isRestore);
 
@@ -170,6 +185,20 @@ class ViewManager {
             if (onViewChanging) onViewChanging();
             onViewChange(view, options, true);
         });
+    }
+
+    /**
+     * Sets the title of the browser tab for a view. Views call this if their title depends on their content.
+     * @param {HTMLElement} view The view.
+     * @param {string} [title] The title of the view.
+     * @param {...string} sections The titles of what the content belongs to, starting with the closest one.
+     */
+    setDocumentTitle(view, title, ...sections) {
+        // The content may finish loading after the user has left the page
+        if (view !== currentView) return;
+
+        const pathSections = getSectionTitleKeys(currentPath).map(key => globalize.translate(key));
+        setDocumentTitle(title, [ ...sections, ...pathSections ]);
     }
 
     currentView() {

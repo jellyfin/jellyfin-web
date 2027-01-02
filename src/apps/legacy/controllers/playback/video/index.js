@@ -15,7 +15,9 @@ import datetime from 'scripts/datetime';
 import itemHelper from 'components/itemHelper';
 import mediaInfo from 'components/mediainfo/mediainfo';
 import focusManager from 'components/focusManager';
+import viewManager from 'components/viewManager/viewManager';
 import Events from 'utils/events';
+import { getItemTypeTitle } from 'utils/itemTitle';
 import globalize from 'lib/globalize';
 import { appHost } from 'components/apphost';
 import layoutManager from 'components/layoutManager';
@@ -193,6 +195,7 @@ export default function (view) {
         if (!item) {
             updateRecordingButton(null);
             LibraryMenu.setTitle('');
+            viewManager.setDocumentTitle(view);
             Events.trigger(document, EventType.VIDEO_TITLE_CHANGE, [ '' ]);
             nowPlayingVolumeSlider.disabled = true;
             nowPlayingPositionSlider.disabled = true;
@@ -265,7 +268,9 @@ export default function (view) {
         LibraryMenu.setTitle(title);
         Events.trigger(document, EventType.VIDEO_TITLE_CHANGE, [ title ]);
 
-        document.title = title;
+        // The header displays the current program of a channel, but the tab only the name of the channel
+        const documentTitle = currentItem.Type === 'TvChannel' ? itemHelper.getDisplayName(currentItem) : title;
+        viewManager.setDocumentTitle(view, documentTitle, getItemTypeTitle(currentItem));
     }
 
     let mouseIsDown = false;
