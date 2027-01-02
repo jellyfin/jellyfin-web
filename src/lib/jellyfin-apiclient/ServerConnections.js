@@ -16,20 +16,6 @@ const normalizeImageOptions = options => {
     }
 };
 
-const getMaxBandwidth = () => {
-    if (navigator.connection) {
-        let max = navigator.connection.downlinkMax;
-        if (max && max > 0 && max < Number.POSITIVE_INFINITY) {
-            max /= 8;
-            max *= 1000000;
-            max *= 0.7;
-            return parseInt(max, 10);
-        }
-    }
-
-    return null;
-};
-
 class ServerConnections extends ConnectionManager {
     firstConnection = false;
 
@@ -49,7 +35,6 @@ class ServerConnections extends ConnectionManager {
         });
 
         Events.on(this, 'apiclientcreated', (_e, apiClient) => {
-            apiClient.getMaxBandwidth = getMaxBandwidth;
             apiClient.normalizeImageOptions = normalizeImageOptions;
 
             // Calling getApi will ensure apiClient._sdk is initialized.
