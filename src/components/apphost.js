@@ -292,6 +292,10 @@ const supportedFeatures = function () {
         features.push(AppFeature.Chromecast);
     }
 
+    if ('wakeLock' in navigator) {
+        features.push(AppFeature.ScreenWakeLock);
+    }
+
     return features;
 }();
 

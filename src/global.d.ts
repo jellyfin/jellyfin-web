@@ -92,6 +92,7 @@ export declare global {
         findServers?(timeout: number): Promise<ServerDiscoveryInfo[]>;
         getPlugins(): string[];
         hideMediaSession?(): void;
+        keepScreenAwake?(enabled: boolean): void;
         onLocalUserSignedIn?(user: UserDto, accessToken: string): void | Promise<void>;
         onLocalUserSignedOut?(logoutInfo: { serverId?: string }): void;
         openClientSettings?(): void;
